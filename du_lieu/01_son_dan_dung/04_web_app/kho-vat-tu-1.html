@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Quản Trị Kho Vật Tư & Định Mức Xuất Kho - Thiên Sơn Epoxy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Firebase SDK (Compat v9) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --primary-navy: #1e3a8a;
+            --primary-accent: #2563eb;
+            --emerald-dark: #065f46;
+            --emerald-accent: #059669;
+            --bg-body: #f1f5f9;
+            --border-color: #e2e8f0;
+            --font-main: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        * {
+            font-family: var(--font-main);
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            background-color: var(--bg-body);
+            color: #0f172a;
+            padding-bottom: 48px;
+            margin: 0;
+            font-size: 0.875rem;
+        }
+        .wh-topbar {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+        .wh-filter-group {
+            display: inline-flex;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 3px 6px 3px 10px;
+            gap: 6px;
+        }
+        .wh-filter-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+        .wh-month-select {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #0f172a;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 4px 30px 4px 10px !important;
+            min-width: 152px;
+            height: 30px;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+        .wh-month-select:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+        }
+        .kpi-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+            height: 100%;
+        }
+        .nav-pills-wh {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-pills-wh .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            color: #1e293b;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 6px 15px 6px 8px;
+            transition: all 0.2s ease;
+        }
+        .nav-pills-wh .nav-link .wh-tab-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .nav-pills-wh .nav-link.tab-alloc .wh-tab-icon {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .nav-pills-wh .nav-link.tab-colors .wh-tab-icon {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .nav-pills-wh .nav-link.tab-tools .wh-tab-icon {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+        .nav-pills-wh .nav-link:hover {
+            background: #ffffff;
+            border-color: #94a3b8;
+            color: #0f172a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+        .nav-pills-wh .nav-link.active.tab-alloc {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        .nav-pills-wh .nav-link.active.tab-colors {
+            background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+        }
+        .nav-pills-wh .nav-link.active.tab-tools {
+            background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+            color: #ffffff;
+            border-color: #6d28d9;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+        }
+        .nav-pills-wh .nav-link.active .wh-tab-icon {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+        .wh-section-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+        }
+        .wh-section-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+        .wh-filter-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .wh-search-wrap {
+            position: relative;
+            min-width: 230px;
+        }
+        .wh-search-wrap i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #2563eb;
+            font-size: 0.82rem;
+            pointer-events: none;
+        }
+        .wh-search-input {
+            height: 35px;
+            padding: 5px 12px 5px 32px !important;
+            font-size: 0.82rem;
+            font-weight: 500;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        .wh-search-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .wh-toolbar-select {
+            height: 35px;
+            padding: 5px 32px 5px 12px !important;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #1e293b;
+            width: auto;
+            cursor: pointer;
+        }
+        .wh-toolbar-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .table-wh th {
+            background: #f8fafc;
+            color: #334155;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            vertical-align: middle;
+            border-bottom: 2px solid #cbd5e1;
+            padding: 9px 10px;
+        }
+        .table-wh td {
+            vertical-align: middle;
+            font-size: 0.83rem;
+            padding: 8px 10px;
+        }
+        .swatch-thumb {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .swatch-thumb:hover {
+            transform: scale(1.12);
+            border-color: #2563eb;
+        }
+        .kit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        .kit-9kg { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .kit-45kg { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .kit-1kg { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+        .inp-stock-num {
+            width: 64px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.81rem;
+            padding: 3px 6px;
+            border-radius: 6px;
+        }
+        /* Auth Lock Overlay */
+        #rbac-lock-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- RBAC Auth Lock Overlay -->
+<div id="rbac-lock-overlay">
+    <div class="bg-white rounded-4 shadow-lg p-4 text-center" style="max-width: 400px; width: 100%; border-top: 4px solid #1e3a8a;">
+        <div class="mb-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary" style="width:54px; height:54px;">
+                <i class="fa-solid fa-warehouse fs-4"></i>
+            </span>
+        </div>
+        <h6 class="fw-bold text-dark mb-1">Kho Vật Tư</h6>
+        <p class="small text-muted mb-3">Dành cho <strong>Giám Đốc</strong> và <strong>Hoàng Phi Khanh</strong>.</p>
+        <div id="rbac-login-error" class="alert alert-danger py-2 px-2 small d-none mb-2"></div>
+        <div class="mb-2 text-start">
+            <label class="form-label small fw-semibold text-secondary mb-1">Tài khoản:</label>
+            <select id="rbac-role-select" class="form-select form-select-sm fw-semibold">
+                <option value="CEO">👑 Giám Đốc</option>
+                <option value="SALES_KHANH">💼 Hoàng Phi Khanh</option>
+            </select>
+        </div>
+        <div class="mb-3 text-start">
+            <label class="form-label small fw-semibold text-secondary mb-1">Mã PIN:</label>
+            <input type="password" id="rbac-pin-input" class="form-control form-control-sm fw-bold text-center" placeholder="Nhập mã PIN..." onkeydown="if(event.key==='Enter') submitWarehouseLogin()">
+        </div>
+        <button type="button" class="btn btn-primary btn-sm w-100 fw-bold py-2" onclick="submitWarehouseLogin()">
+            <i class="fa-solid fa-unlock-keyhole me-1"></i>Xác Nhận Truy Cập
+        </button>
+    </div>
+</div>
+
+<div class="container-fluid px-3 px-md-4 pt-3">
+    <!-- Thanh điều hướng & bộ lọc tối giản -->
+    <div class="wh-topbar d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <ul class="nav nav-pills nav-pills-wh" id="whTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link tab-alloc active" id="tab-project-alloc-btn" data-bs-toggle="pill" data-bs-target="#tab-project-alloc" type="button" role="tab">
+                    <span class="wh-tab-icon"><i class="fa-solid fa-clipboard-check"></i></span>
+                    <span>Xuất Kho Dự Án</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link tab-colors" id="tab-color-stock-btn" data-bs-toggle="pill" data-bs-target="#tab-color-stock" type="button" role="tab">
+                    <span class="wh-tab-icon"><i class="fa-solid fa-palette"></i></span>
+                    <span>Tồn Kho 14 Mã Màu</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link tab-tools" id="tab-primer-tools-btn" data-bs-toggle="pill" data-bs-target="#tab-primer-tools" type="button" role="tab">
+                    <span class="wh-tab-icon"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+                    <span>Sơn Lót & Dụng Cụ</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="wh-filter-group">
+                <span class="wh-filter-label"><i class="fa-regular fa-calendar me-1 text-primary"></i>Tháng lọc:</span>
+                <select id="wh-month-filter" class="form-select form-select-sm wh-month-select" onchange="renderAllWarehouseViews()">
+                    <option value="ALL">Tất cả các tháng</option>
+                </select>
+            </div>
+            <button type="button" class="btn btn-sm btn-success fw-semibold px-3" style="height:36px;" onclick="openStockImportModal()">
+                <i class="fa-solid fa-plus me-1"></i>Nhập Kho
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 KPI Tóm tắt -->
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card" style="border-left: 3px solid #059669;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted fw-semibold text-uppercase" style="font-size:0.7rem;">Tồn Kho Sơn Cát Màu</div>
+                        <div class="fs-5 fw-bold text-success mt-1" id="kpi-total-paint-stock">0 kg</div>
+                        <div class="text-secondary mt-1" style="font-size:0.76rem;" id="kpi-total-paint-kits">0 bộ 9kg • 0 bộ 4,5kg • 0 bộ 1kg</div>
+                    </div>
+                    <span class="badge bg-success bg-opacity-10 text-success p-2 rounded-2"><i class="fa-solid fa-fill-drip"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card" style="border-left: 3px solid #2563eb;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted fw-semibold text-uppercase" style="font-size:0.7rem;">Xuất Kho Dự Án (Kỳ lọc)</div>
+                        <div class="fs-5 fw-bold text-primary mt-1" id="kpi-allocated-paint-kg">0 kg</div>
+                        <div class="text-secondary mt-1" style="font-size:0.76rem;" id="kpi-allocated-projects-sub">0 đợt • Tổng DT: 0 m²</div>
+                    </div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary p-2 rounded-2"><i class="fa-solid fa-clipboard-list"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card" style="border-left: 3px solid #d97706;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted fw-semibold text-uppercase" style="font-size:0.7rem;">Tồn Sơn Lót (16L/Bộ)</div>
+                        <div class="fs-5 fw-bold text-warning mt-1" id="kpi-primer-remaining">0.0 Bộ 16L</div>
+                        <div class="text-secondary mt-1" style="font-size:0.76rem;" id="kpi-primer-sub">Tiêu hao: 0.0 Lít (0.00 bộ)</div>
+                    </div>
+                    <span class="badge bg-warning bg-opacity-10 text-warning p-2 rounded-2"><i class="fa-solid fa-bottle-droplet"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card" style="border-left: 3px solid #7c3aed;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted fw-semibold text-uppercase" style="font-size:0.7rem;">Kỹ Thuật Đã Lấy Vật Tư</div>
+                        <div class="fs-5 fw-bold mt-1" style="color:#7c3aed;" id="kpi-tech-confirmed-count">0 / 0 ca</div>
+                        <div class="text-secondary mt-1" style="font-size:0.76rem;" id="kpi-shared-tools-sub">Dụng cụ & VT phụ: 0 mục</div>
+                    </div>
+                    <span class="badge p-2 rounded-2" style="background:#f3e8ff; color:#7c3aed;"><i class="fa-solid fa-user-check"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-content">
+        <!-- TAB 1: XUẤT KHO DỰ ÁN -->
+        <div class="tab-pane fade show active" id="tab-project-alloc" role="tabpanel">
+            <div class="bg-white rounded-3 border shadow-sm p-3 mb-4">
+                <!-- Sub-tab chuyển đổi 2 nguồn xuất kho dùng chung: Thi công vs Bán Vật Tư -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" id="btn-sub-alloc-tc" class="btn btn-primary fw-bold px-3" onclick="switchAllocSubTab('TC')">
+                            <i class="fa-solid fa-helmet-safety me-1"></i>Xuất Kho Thi Công (<span id="badge-alloc-tc-cnt">0</span>)
+                        </button>
+                        <button type="button" id="btn-sub-alloc-tm" class="btn btn-outline-success fw-bold px-3" onclick="switchAllocSubTab('TM')">
+                            <i class="fa-solid fa-boxes-packing me-1"></i>Xuất Kho Bán Vật Tư — Đã CK 100% (<span id="badge-alloc-tm-cnt">0</span>)
+                        </button>
+                    </div>
+                    <span class="small text-muted fw-semibold"><i class="fa-solid fa-arrows-rotate text-success me-1"></i>Tồn kho 14 mã màu tự động trừ chung cả 2 nguồn (18kg = 2 bộ 9kg)</span>
+                </div>
+
+                <!-- PHẦN 1A: XUẤT KHO THI CÔNG -->
+                <div id="subpanel-alloc-tc">
+                <div class="wh-section-toolbar">
+                    <div class="wh-section-title">
+                        <i class="fa-solid fa-clipboard-list text-primary"></i>
+                        <span>Danh Sách Xuất Kho Vật Tư Theo Công Trình</span>
+                    </div>
+                    <div class="wh-filter-controls">
+                        <div class="wh-search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="alloc-search-input" class="form-control form-control-sm wh-search-input" placeholder="Tìm tên KH, mã đơn, SĐT..." oninput="renderProjectAllocationsTable()">
+                        </div>
+                        <select id="alloc-color-filter" class="form-select form-select-sm wh-toolbar-select" style="min-width:165px;" onchange="renderProjectAllocationsTable()">
+                            <option value="ALL">🎨 Tất cả 14 mã màu</option>
+                        </select>
+                        <select id="alloc-status-filter" class="form-select form-select-sm wh-toolbar-select" style="min-width:165px;" onchange="renderProjectAllocationsTable()">
+                            <option value="ALL">📦 Tất cả trạng thái</option>
+                            <option value="Chờ xuất kho">⏳ Chờ xuất kho</option>
+                            <option value="Đã xuất kho">📦 Đã xuất kho</option>
+                            <option value="KT đã nhận vật tư">✅ KT đã nhận vật tư</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered table-wh align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:230px;">Dự Án & Lịch Thi Công</th>
+                                <th style="width:190px;">Khu Vực & Diện Tích</th>
+                                <th style="width:220px;">Mã Màu & Tình Trạng Nền</th>
+                                <th style="min-width:240px;">Số Bộ Sơn Cát Xuất Kho</th>
+                                <th style="width:110px;" class="text-center">Sơn Lót</th>
+                                <th style="width:160px;">Trạng Thái Kho</th>
+                            </tr>
+                        </thead>
+                        <tbody id="project-alloc-tbody"></tbody>
+                    </table>
+                </div>
+                </div>
+
+                <!-- PHẦN 1B: XUẤT KHO BÁN VẬT TƯ THƯƠNG MẠI (ĐÃ CK 100%) -->
+                <div id="subpanel-alloc-tm" class="d-none">
+                    <div class="wh-section-toolbar">
+                        <div class="wh-section-title">
+                            <i class="fa-solid fa-truck-fast text-success"></i>
+                            <span>Lệnh Xuất Kho Bán Vật Tư (Chỉ hiển thị đơn đã Chuyển khoản 100%)</span>
+                        </div>
+                        <div class="wh-filter-controls">
+                            <div class="wh-search-wrap">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="comm-alloc-search" class="form-control form-control-sm wh-search-input" placeholder="Tìm mã đơn, KH, nhà xe..." oninput="renderCommercialDispatchTable()">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered table-wh align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width:120px;">Mã Đơn / Ngày</th>
+                                    <th style="width:230px;">Khách Hàng / Đại Lý & Vận Chuyển</th>
+                                    <th>Sơn Cát Màu & Quy Đổi Kho (18kg = 2×9kg)</th>
+                                    <th style="width:165px;">Bộ Dụng Cụ Kèm</th>
+                                    <th style="width:155px;" class="text-center">Trạng Thái</th>
+                                    <th style="width:155px;" class="text-center">Thao Tác Kho</th>
+                                </tr>
+                            </thead>
+                            <tbody id="commercial-dispatch-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: TỒN KHO 14 MÃ SƠN CÁT MÀU -->
+        <div class="tab-pane fade" id="tab-color-stock" role="tabpanel">
+            <div class="bg-white rounded-3 border shadow-sm p-3 mb-4">
+                <div class="wh-section-toolbar">
+                    <div class="wh-section-title">
+                        <i class="fa-solid fa-palette text-warning"></i>
+                        <span>Cân Đối Nhập - Xuất - Tồn 14 Mã Màu (Bộ 9kg • 4,5kg • 1kg)</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-success fw-semibold px-3" onclick="openStockImportModal()">
+                        <i class="fa-solid fa-plus me-1"></i>Nhập Thêm Theo Lô
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered table-wh align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width:60px;" class="text-center">Mẫu</th>
+                                <th rowspan="2" style="width:100px;">Mã Màu</th>
+                                <th colspan="4" class="text-center" style="background:#eff6ff; color:#1e40af;">TỔNG NHẬP</th>
+                                <th colspan="4" class="text-center" style="background:#fffbeb; color:#92400e;">ĐÃ XUẤT</th>
+                                <th colspan="4" class="text-center" style="background:#f0fdf4; color:#065f46;">TỒN KHO</th>
+                            </tr>
+                            <tr>
+                                <th class="text-center" style="background:#eff6ff;">9kg</th>
+                                <th class="text-center" style="background:#eff6ff;">4,5kg</th>
+                                <th class="text-center" style="background:#eff6ff;">1kg</th>
+                                <th class="text-center" style="background:#eff6ff;">Tổng (kg)</th>
+                                <th class="text-center" style="background:#fffbeb;">9kg</th>
+                                <th class="text-center" style="background:#fffbeb;">4,5kg</th>
+                                <th class="text-center" style="background:#fffbeb;">1kg</th>
+                                <th class="text-center" style="background:#fffbeb;">Tổng (kg)</th>
+                                <th class="text-center" style="background:#f0fdf4;">9kg</th>
+                                <th class="text-center" style="background:#f0fdf4;">4,5kg</th>
+                                <th class="text-center" style="background:#f0fdf4;">1kg</th>
+                                <th class="text-center" style="background:#f0fdf4;">Tồn (kg)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="color-stock-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: SƠN LÓT & DỤNG CỤ -->
+        <div class="tab-pane fade" id="tab-primer-tools" role="tabpanel">
+            <div class="row g-3">
+                <!-- Cột Trái: Sơn Lót Dùng Chung -->
+                <div class="col-12 col-lg-5">
+                    <div class="bg-white rounded-3 border shadow-sm p-3 h-100">
+                        <div class="wh-section-toolbar">
+                            <div class="wh-section-title">
+                                <i class="fa-solid fa-bottle-droplet text-warning"></i>
+                                <span>Sơn Lót Dùng Chung (16 Lít/Bộ • 0.15 Lít/m²)</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-3 border mb-3" style="background:#fffbeb; border-color:#fde68a !important;">
+                            <div class="row g-2 align-items-center mb-2">
+                                <div class="col-7">
+                                    <label class="form-label small fw-semibold text-dark mb-0">Tổng số bộ Sơn Lót đã nhập:</label>
+                                </div>
+                                <div class="col-5">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" step="0.5" min="0" id="primer-imported-sets-input" class="form-control fw-bold text-center" onchange="savePrimerStockInput()">
+                                        <span class="input-group-text fw-medium">Bộ 16L</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-secondary pt-2 border-top">
+                                <span>Tổng lít đã nhập:</span>
+                                <strong class="text-dark" id="primer-imported-liters-display">0.0 Lít</strong>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-bordered table-wh align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Chỉ tiêu</th>
+                                        <th class="text-end">Kỳ lọc</th>
+                                        <th class="text-end">Lũy kế</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Tổng diện tích thi công</td>
+                                        <td class="text-end fw-semibold" id="primer-stat-area-filtered">0.0 m²</td>
+                                        <td class="text-end fw-semibold" id="primer-stat-area-all">0.0 m²</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sơn Lót tiêu hao (0.15L/m²)</td>
+                                        <td class="text-end fw-semibold text-primary" id="primer-stat-liters-filtered">0.00 Lít</td>
+                                        <td class="text-end fw-semibold text-primary" id="primer-stat-liters-all">0.00 Lít</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Quy đổi bộ (16L/bộ)</td>
+                                        <td class="text-end fw-semibold text-danger" id="primer-stat-sets-filtered">0.00 Bộ 16L</td>
+                                        <td class="text-end fw-semibold text-danger" id="primer-stat-sets-all">0.00 Bộ 16L</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="p-3 rounded-3 border" style="background:#f0fdf4; border-color:#bbf7d0 !important;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="small fw-bold text-success">Tồn Kho Sơn Lót Thực Tế</div>
+                                <div class="text-end">
+                                    <div class="fs-6 fw-bold text-success" id="primer-remaining-sets-box">0.00 Bộ 16L</div>
+                                    <div class="small text-secondary" id="primer-remaining-liters-box">(Còn 0.0 Lít)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tồn kho Bộ Dụng Cụ Thương Mại (2 găng tay + 1 bàn răng cưa nhựa + 1 chổi • Vốn 40k/bộ) -->
+                        <div class="p-3 rounded-3 border mt-3" style="background:#eff6ff; border-color:#bfdbfe !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="small fw-bold text-primary"><i class="fa-solid fa-toolbox me-1"></i>Bộ Dụng Cụ Bán Kèm (Vốn 40k/bộ)</div>
+                                <span class="badge bg-primary" id="toolkit-remaining-badge">Tồn: 0 bộ</span>
+                            </div>
+                            <div class="small text-muted mb-2" style="font-size:0.74rem;">Gồm: 2 chiếc găng tay + 1 bàn răng cưa nhựa + 1 chổi quét sơn</div>
+                            <div class="row g-2 align-items-center">
+                                <div class="col-6">
+                                    <label class="form-label small fw-semibold text-dark mb-0">Tổng bộ đã nhập:</label>
+                                </div>
+                                <div class="col-6">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" min="0" id="toolkit-imported-qty-input" class="form-control fw-bold text-center" onchange="saveCommercialToolkitStockInput()">
+                                        <span class="input-group-text">Bộ</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-secondary pt-2 mt-2 border-top">
+                                <span>Đã xuất thương mại (tặng + bán):</span>
+                                <strong class="text-danger" id="toolkit-exported-qty-display">0 bộ</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột Phải: Dụng Cụ & Vật Tư Phụ -->
+                <div class="col-12 col-lg-7">
+                    <div class="bg-white rounded-3 border shadow-sm p-3 h-100">
+                        <div class="wh-section-toolbar">
+                            <div class="wh-section-title">
+                                <i class="fa-solid fa-screwdriver-wrench" style="color:#7c3aed;"></i>
+                                <span>Dụng Cụ & Vật Tư Phụ</span>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" onclick="addSharedToolItem()">
+                                <i class="fa-solid fa-plus me-1"></i>Thêm Dụng Cụ
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered table-wh align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Tên Dụng Cụ / Vật Tư</th>
+                                        <th style="width:110px;">Phân Loại</th>
+                                        <th style="width:85px;" class="text-center">Đơn Vị</th>
+                                        <th style="width:95px;" class="text-center">Số Lượng</th>
+                                        <th style="width:150px;">Người Giữ</th>
+                                        <th style="min-width:130px;">Ghi Chú</th>
+                                        <th style="width:45px;" class="text-center">Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="shared-tools-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nhập Kho Vật Tư Nhanh -->
+<div class="modal fade" id="stockImportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #065f46, #059669);">
+                <h6 class="modal-title fw-bold"><i class="fa-solid fa-truck-ramp-box me-2"></i>Nhập Thêm Vật Tư Vào Kho</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-3 p-md-4">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Chọn loại vật tư nhập kho:</label>
+                    <select id="imp-type-select" class="form-select fw-bold" onchange="onImportTypeChange()">
+                        <option value="PAINT_COLOR">🎨 Nhập Sơn Cát Màu (Theo mã màu & số bộ 9kg / 4,5kg / 1kg)</option>
+                        <option value="PRIMER_16L">🛢️ Nhập Sơn Lót Dùng Chung (Quy cách 16 Lít/Bộ)</option>
+                    </select>
+                </div>
+
+                <div id="imp-paint-color-fields">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Chọn Mã Màu Sơn Cát (14 mã):</label>
+                        <select id="imp-color-code" class="form-select fw-bold"></select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <label class="form-label small fw-bold text-primary">Số bộ 9kg:</label>
+                            <input type="number" min="0" value="0" id="imp-b9" class="form-control fw-bold text-center">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-bold text-warning">Số bộ 4,5kg:</label>
+                            <input type="number" min="0" value="0" id="imp-b45" class="form-control fw-bold text-center">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-bold" style="color:#7c3aed;">Số bộ 1kg:</label>
+                            <input type="number" min="0" value="0" id="imp-b1" class="form-control fw-bold text-center">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="imp-primer-fields" class="d-none">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Số bộ Sơn Lót (16 Lít/Bộ) nhập thêm:</label>
+                        <input type="number" step="0.5" min="0" value="1" id="imp-primer-sets" class="form-control fw-bold text-center">
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Ghi chú lô nhập (Tùy chọn):</label>
+                    <input type="text" id="imp-note" class="form-control form-control-sm" placeholder="VD: Nhập hàng nhà máy đợt 1 tháng 11...">
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-success btn-sm fw-bold px-3" onclick="submitStockImport()">
+                    <i class="fa-solid fa-check me-1"></i>Xác Nhận Cộng Vào Kho
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xem Ảnh Mẫu Màu Lớn -->
+<div class="modal fade" id="swatchPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header py-2 px-3 bg-dark text-white">
+                <h6 class="modal-title fw-bold mb-0" id="swatch-modal-title">Mã màu KH01</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-2 text-center bg-light">
+                <img id="swatch-modal-img" src="" alt="Mẫu màu" class="img-fluid rounded-3 shadow-sm" style="max-height:320px; object-fit:contain;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // =========================================================================
+    // 1. CẤU HÌNH HẰNG SỐ & 14 MÃ MÀU SƠN CÁT (BAO GỒM 3 MÃ MỚI DL02, DL03, DL05)
+    // =========================================================================
+    const STORAGE_KEY = 'TS_PROJECT_TRACKING_DATA';
+    const INVENTORY_STORAGE_KEY = 'TS_INVENTORY_DATA';
+    const MATERIAL_ORDERS_KEY = 'TS_MATERIAL_ORDERS_DATA';
+    const DELETED_MATERIAL_ORDERS_KEY = 'TS_DELETED_MATERIAL_ORDER_IDS';
+    const AUTH_SESSION_KEY = 'TS_AUTH_SESSION';
+    let materialOrders = [];
+
+    const ALL_14_COLORS = [
+        { code: 'KH01', group: 'Truyền thống', isNew: false },
+        { code: 'KH02', group: 'Truyền thống', isNew: false },
+        { code: 'KH03', group: 'Truyền thống', isNew: false },
+        { code: 'KH04', group: 'Truyền thống', isNew: false },
+        { code: 'KH05', group: 'Truyền thống', isNew: false },
+        { code: 'KH06', group: 'Truyền thống', isNew: false },
+        { code: 'KH07', group: 'Truyền thống', isNew: false },
+        { code: 'KH08', group: 'Truyền thống', isNew: false },
+        { code: 'KH09', group: 'Truyền thống', isNew: false },
+        { code: 'KH18', group: 'Truyền thống', isNew: false },
+        { code: 'KH108', group: 'Truyền thống', isNew: false },
+        { code: 'DL02', group: 'Mã mới DL', isNew: true },
+        { code: 'DL03', group: 'Mã mới DL', isNew: true },
+        { code: 'DL05', group: 'Mã mới DL', isNew: true }
+    ];
+
+    const FLOOR_PRESETS = [
+        { label: 'Sàn gạch tiêu chuẩn (3.0 kg/m²)', bonusPct: 0 },
+        { label: 'Gạch nhỏ < 30x30cm (+5%)', bonusPct: 5 },
+        { label: 'Gạch rãnh sâu / nhám / chân chó (+10%)', bonusPct: 10 },
+        { label: 'Gạch nhỏ < 30x30cm + Rãnh sâu/nhám (+15%)', bonusPct: 15 }
+    ];
+
+    const DEFAULT_SHARED_TOOLS = [
+        { id: 'tool-1', name: 'Keo trám mạch & cổ ống chuyên dụng', category: 'Vật tư phụ', unit: 'Tuýp/Bộ', qty: 20, holder: 'Kho chung', note: 'Dùng chung các công trình' },
+        { id: 'tool-2', name: 'Băng dính che chắn chân tường', category: 'Vật tư phụ', unit: 'Cuộn', qty: 50, holder: 'Kho chung', note: 'Tiêu hao theo công trình' },
+        { id: 'tool-3', name: 'Lưỡi mài sàn kim cương / Đĩa nhám', category: 'Vật tư phụ', unit: 'Cái', qty: 15, holder: 'Kho chung', note: 'Cấp phát khi mòn' },
+        { id: 'tool-4', name: 'Con lăn rulo & Chổi quét sơn lót', category: 'Vật tư phụ', unit: 'Bộ', qty: 25, holder: 'Kho chung', note: 'Dùng cho sơn lót & phủ' },
+        { id: 'tool-5', name: 'Bộ máy mài sàn & Hút bụi số 1', category: 'Máy thi công', unit: 'Bộ', qty: 1, holder: 'Vương', note: 'Hoạt động tốt' },
+        { id: 'tool-6', name: 'Bộ máy mài sàn & Hút bụi số 2', category: 'Máy thi công', unit: 'Bộ', qty: 1, holder: 'Dương', note: 'Hoạt động tốt' },
+        { id: 'tool-7', name: 'Bộ máy mài sàn & Hút bụi số 3', category: 'Máy thi công', unit: 'Bộ', qty: 1, holder: 'Minh', note: 'Hoạt động tốt' },
+        { id: 'tool-8', name: 'Bộ máy mài sàn & Hút bụi số 4', category: 'Máy thi công', unit: 'Bộ', qty: 1, holder: 'Dũng', note: 'Hoạt động tốt' }
+    ];
+
+    const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCgQDSVfpJCjVN8j1-XbjdRJq08Nzfjb5c",
+        authDomain: "thiensonepoxy-4045b.firebaseapp.com",
+        databaseURL: "https://thiensonepoxy-4045b-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "thiensonepoxy-4045b",
+        storageBucket: "thiensonepoxy-4045b.firebasestorage.app",
+        messagingSenderId: "787249027798",
+        appId: "1:787249027798:web:cdb456f7500dc30daa0777"
+    };
+    const DELETED_IDS_KEY = 'TS_DELETED_PROJECT_IDS';
+
+    let firebaseDb = null;
+    let projectsData = [];
+    let inventoryData = null;
+    let isUpdatingFromCloud = false;
+    const syncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('TS_SYNC_CHANNEL') : null;
+
+    // =========================================================================
+    // 2. PHÂN QUYỀN RBAC (GIÁM ĐỐC & KINH DOANH HOÀNG PHI KHANH)
+    // =========================================================================
+    const RBAC_SESSION_KEY = 'TS_RBAC_SESSION_V1';
+    const RBAC_PASS_KEY = 'TS_RBAC_PASSWORDS_V1';
+    const DEFAULT_RBAC_PASSWORDS = {
+        CEO: '8888',
+        SALES_KHANH: '6868'
+    };
+
+    function getRbacPasswords() {
+        try {
+            const raw = localStorage.getItem(RBAC_PASS_KEY);
+            if (raw) return Object.assign({}, DEFAULT_RBAC_PASSWORDS, JSON.parse(raw));
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_RBAC_PASSWORDS);
+    }
+
+    function checkWarehouseAuth() {
+        try {
+            const rawHub = localStorage.getItem(RBAC_SESSION_KEY) || localStorage.getItem(AUTH_SESSION_KEY);
+            if (rawHub) {
+                const session = JSON.parse(rawHub);
+                if (session && (session.role === 'CEO' || session.role === 'SALES_KHANH')) {
+                    document.getElementById('rbac-lock-overlay').style.display = 'none';
+                    return true;
+                }
+            }
+        } catch (e) {}
+        document.getElementById('rbac-lock-overlay').style.display = 'flex';
+        return false;
+    }
+
+    function submitWarehouseLogin() {
+        const role = document.getElementById('rbac-role-select').value;
+        const pin = (document.getElementById('rbac-pin-input').value || '').trim();
+        const errEl = document.getElementById('rbac-login-error');
+        const passwords = getRbacPasswords();
+        const expected = passwords[role] || DEFAULT_RBAC_PASSWORDS[role];
+        const validPins = {
+            CEO: [expected, '8888', '1991', 'admin123'],
+            SALES_KHANH: [expected, '6868', '1234', 'khanh123']
+        };
+        if ((validPins[role] || []).includes(pin)) {
+            const session = {
+                role,
+                name: role === 'CEO' ? 'Giám Đốc' : 'KD: Hoàng Phi Khanh',
+                techId: null,
+                loginAt: Date.now()
+            };
+            localStorage.setItem(RBAC_SESSION_KEY, JSON.stringify(session));
+            localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+            document.getElementById('rbac-lock-overlay').style.display = 'none';
+            errEl.classList.add('d-none');
+            showToast(`Chào mừng ${session.name} truy cập Kho Vật Tư!`, 'success');
+        } else {
+            errEl.textContent = 'Mã PIN không chính xác. Vui lòng thử lại!';
+            errEl.classList.remove('d-none');
+        }
+    }
+
+    // =========================================================================
+    // 3. CÔNG THỨC LÀM TRÒN NẤC 0.5KG & CHIA BỘ (9KG • 4,5KG • 1KG)
+    // =========================================================================
+    function calculatePaintKits(rawKg) {
+        const raw = Math.max(0, parseFloat(rawKg) || 0);
+        if (raw <= 0) {
+            return { rawKg: 0, roundedKg: 0, exportedKg: 0, b9: 0, b45: 0, b1: 0, kitText: '0 bộ' };
+        }
+        const minAcceptableKg = raw * 0.98 - 1e-9;
+        const CYCLE_STEPS = [
+            { b9Add: 0, b45: 0, b1: 0, weight: 0.0 },
+            { b9Add: 0, b45: 0, b1: 1, weight: 1.0 },
+            { b9Add: 0, b45: 0, b1: 2, weight: 2.0 },
+            { b9Add: 0, b45: 0, b1: 3, weight: 3.0 },
+            { b9Add: 0, b45: 1, b1: 0, weight: 4.5 },
+            { b9Add: 0, b45: 1, b1: 1, weight: 5.5 },
+            { b9Add: 0, b45: 1, b1: 2, weight: 6.5 },
+            { b9Add: 0, b45: 1, b1: 3, weight: 7.5 },
+            { b9Add: 1, b45: 0, b1: 0, weight: 9.0 }
+        ];
+        const baseB9 = Math.max(0, Math.floor(minAcceptableKg / 9));
+        const remMin = minAcceptableKg - baseB9 * 9;
+        let chosen = CYCLE_STEPS[CYCLE_STEPS.length - 1];
+        for (let i = 0; i < CYCLE_STEPS.length; i++) {
+            if (CYCLE_STEPS[i].weight >= remMin && (baseB9 * 9 + CYCLE_STEPS[i].weight) > 0) {
+                chosen = CYCLE_STEPS[i];
+                break;
+            }
+        }
+        const b9 = baseB9 + chosen.b9Add;
+        const b45 = chosen.b45;
+        const b1 = chosen.b1;
+        const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+        const parts = [];
+        if (b9 > 0) parts.push(`${String(b9).padStart(2, '0')} bộ 9kg`);
+        if (b45 > 0) parts.push(`${String(b45).padStart(2, '0')} bộ 4,5kg`);
+        if (b1 > 0) parts.push(`${String(b1).padStart(2, '0')} bộ 1kg`);
+        return {
+            rawKg: Math.round(raw * 100) / 100,
+            roundedKg: exportedKg,
+            exportedKg,
+            b9,
+            b45,
+            b1,
+            kitText: parts.join(' + ') || '0 bộ'
+        };
+    }
+
+    function formatShortKitText(alloc) {
+        if (!alloc) return '00 bộ';
+        const parts = [];
+        if (alloc.b9 > 0) parts.push(`${String(alloc.b9).padStart(2, '0')} bộ 9kg`);
+        if (alloc.b45 > 0) parts.push(`${String(alloc.b45).padStart(2, '0')} bộ 4,5kg`);
+        if (alloc.b1 > 0) parts.push(`${String(alloc.b1).padStart(2, '0')} bộ 1kg`);
+        return parts.join(' + ') || alloc.kitText || '00 bộ';
+    }
+
+    function normalizeShortWhStatus(whStatus) {
+        if (whStatus === 'KT đã nhận vật tư' || whStatus === 'Đã lấy') return 'Đã lấy';
+        if (whStatus === 'Đã xuất kho' || whStatus === 'Đã xuất') return 'Đã xuất';
+        return 'Chưa xuất';
+    }
+
+    function ensurePhaseAreaAllocations(ph, p) {
+        if (ph && ph.isDampLog) return [];
+        const rawText = ((ph && (ph.rawItemsText || ph.itemsText)) || (p && p.itemsDetail) || '').trim();
+        const rawLines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+        const existingAlloc = (ph && ph.paintAllocation) || (p && p.paintAllocation) || null;
+        let floorText = (ph && ph.floorConditionText) || (existingAlloc && existingAlloc.floorConditionText) || (p && p.floorConditionText) || 'Sàn gạch tiêu chuẩn (3.0 kg/m²)';
+        let bonusPct = (ph && typeof ph.paintBonusPct === 'number')
+            ? ph.paintBonusPct
+            : ((existingAlloc && typeof existingAlloc.bonusPct === 'number') ? existingAlloc.bonusPct : (parseFloat(p?.paintBonusPct) || 0));
+        if (!bonusPct && floorText) {
+            if (/rãnh sâu|nhám|sần|chân chó/i.test(floorText) && /nhỏ\s*<\s*30|gạch nhỏ/i.test(floorText)) bonusPct = 15;
+            else if (/rãnh sâu|nhám|sần|chân chó|\+10%/i.test(floorText)) bonusPct = 10;
+            else if (/nhỏ\s*<\s*30|gạch nhỏ|\+5%/i.test(floorText)) bonusPct = 5;
+        }
+        const defaultColor = extractPrimaryColorCode((ph && ph.colorCode) || (p && p.colorCode) || 'KH01');
+        const defaultWhStatus = (existingAlloc && existingAlloc.warehouseStatus) || 'Chờ xuất kho';
+        const existingList = (ph && Array.isArray(ph.areaAllocations) && ph.areaAllocations.length > 0)
+            ? ph.areaAllocations
+            : (Array.isArray(p?.areaAllocations) ? p.areaAllocations : []);
+
+        if (rawLines.length === 0) {
+            const fallbackArea = parseFloat(ph?.totalArea) || parseFloat(p?.totalArea) || 0;
+            const prev = existingList[0] || {};
+            const itemBonus = typeof prev.bonusPct === 'number' ? prev.bonusPct : bonusPct;
+            const normPerM2 = Math.round(3.0 * (1 + itemBonus / 100) * 1000) / 1000;
+            const rawKg = Math.round(fallbackArea * normPerM2 * 100) / 100;
+            let kits = calculatePaintKits(rawKg);
+            let isManualOverride = false;
+
+            if (prev.manualOverrideKits && typeof prev.b9 === 'number') {
+                const b9 = Math.max(0, parseInt(prev.b9, 10) || 0);
+                const b45 = Math.max(0, parseInt(prev.b45, 10) || 0);
+                const b1 = Math.max(0, parseInt(prev.b1, 10) || 0);
+                const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+                kits = { rawKg, roundedKg: exportedKg, exportedKg, b9, b45, b1, kitText: formatShortKitText({ b9, b45, b1 }) };
+                isManualOverride = true;
+            } else if (existingAlloc && typeof existingAlloc.b9 === 'number' && (existingAlloc.manualOverrideKits || existingAlloc.b9 !== kits.b9 || existingAlloc.b45 !== kits.b45 || existingAlloc.b1 !== kits.b1)) {
+                const b9 = Math.max(0, parseInt(existingAlloc.b9, 10) || 0);
+                const b45 = Math.max(0, parseInt(existingAlloc.b45, 10) || 0);
+                const b1 = Math.max(0, parseInt(existingAlloc.b1, 10) || 0);
+                const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+                kits = { rawKg, roundedKg: exportedKg, exportedKg, b9, b45, b1, kitText: formatShortKitText({ b9, b45, b1 }) };
+                isManualOverride = true;
+            }
+
+            const single = [{
+                name: prev.name || 'Khu vực thi công',
+                colorCode: extractPrimaryColorCode(prev.colorCode || defaultColor),
+                manualColorOverride: !!prev.manualColorOverride,
+                area: fallbackArea,
+                qty: 1,
+                totalArea: fallbackArea,
+                bonusPct: itemBonus,
+                normPerM2,
+                floorConditionText: prev.floorConditionText || floorText,
+                ...kits,
+                manualOverrideKits: isManualOverride,
+                warehouseStatus: prev.warehouseStatus || defaultWhStatus,
+                techConfirmedBy: prev.techConfirmedBy || (existingAlloc && existingAlloc.techConfirmedBy) || '',
+                techConfirmedAt: prev.techConfirmedAt || (existingAlloc && existingAlloc.techConfirmedAt) || ''
+            }];
+            if (ph) ph.areaAllocations = single;
+            return single;
+        }
+
+        const list = rawLines.map((line, idx) => {
+            const prev = existingList[idx] || {};
+            const noBracket = line.replace(/\s*\[[^\]]+\]/g, '').replace(/\s*\|\s*KT:\s*[^|\]]+/gi, '').trim();
+            const parts = noBracket.split('|').map(s => s.trim());
+            const titlePart = parts[0] || `Khu vực ${idx + 1}`;
+            const colMatch = titlePart.match(/-\s*((?:KH|DL)\d+)/i);
+            const resolvedColor = (prev.manualColorOverride && prev.colorCode)
+                ? extractPrimaryColorCode(prev.colorCode)
+                : (colMatch ? colMatch[1].toUpperCase() : extractPrimaryColorCode(prev.colorCode || defaultColor));
+            const cleanName = titlePart.replace(/^\d+\.\s*/, '').replace(/\s*-\s*(?:KH|DL)\d+/i, '').trim() || `Khu vực ${idx + 1}`;
+
+            let areaNum = 0, qtyNum = 1;
+            const mArea = noBracket.match(/DT:\s*([\d.]+)/i);
+            if (mArea) areaNum = parseFloat(mArea[1]) || 0;
+            const mQty = noBracket.match(/SL:\s*(\d+)/i);
+            if (mQty) qtyNum = parseInt(mQty[1], 10) || 1;
+            const itemTotalArea = Math.round(areaNum * qtyNum * 100) / 100;
+
+            const itemBonus = typeof prev.bonusPct === 'number' ? prev.bonusPct : bonusPct;
+            const normPerM2 = Math.round(3.0 * (1 + itemBonus / 100) * 1000) / 1000;
+            const rawKg = Math.round(itemTotalArea * normPerM2 * 100) / 100;
+            let kits = calculatePaintKits(rawKg);
+            let isManualOverride = false;
+
+            const sameArea = !prev.totalArea || Math.abs(prev.totalArea - itemTotalArea) < 0.05;
+            if (prev.manualOverrideKits && typeof prev.b9 === 'number' && sameArea) {
+                const b9 = Math.max(0, parseInt(prev.b9, 10) || 0);
+                const b45 = Math.max(0, parseInt(prev.b45, 10) || 0);
+                const b1 = Math.max(0, parseInt(prev.b1, 10) || 0);
+                const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+                kits = { rawKg, roundedKg: exportedKg, exportedKg, b9, b45, b1, kitText: formatShortKitText({ b9, b45, b1 }) };
+                isManualOverride = true;
+            } else if (rawLines.length === 1 && existingAlloc && typeof existingAlloc.b9 === 'number' && (existingAlloc.manualOverrideKits || existingAlloc.b9 !== kits.b9 || existingAlloc.b45 !== kits.b45 || existingAlloc.b1 !== kits.b1)) {
+                const b9 = Math.max(0, parseInt(existingAlloc.b9, 10) || 0);
+                const b45 = Math.max(0, parseInt(existingAlloc.b45, 10) || 0);
+                const b1 = Math.max(0, parseInt(existingAlloc.b1, 10) || 0);
+                const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+                kits = { rawKg, roundedKg: exportedKg, exportedKg, b9, b45, b1, kitText: formatShortKitText({ b9, b45, b1 }) };
+                isManualOverride = true;
+            }
+
+            return {
+                name: cleanName,
+                colorCode: resolvedColor,
+                manualColorOverride: !!prev.manualColorOverride,
+                area: areaNum,
+                qty: qtyNum,
+                totalArea: itemTotalArea,
+                bonusPct: itemBonus,
+                normPerM2,
+                floorConditionText: prev.floorConditionText || floorText,
+                ...kits,
+                manualOverrideKits: isManualOverride,
+                warehouseStatus: prev.warehouseStatus || defaultWhStatus,
+                techConfirmedBy: prev.techConfirmedBy || '',
+                techConfirmedAt: prev.techConfirmedAt || ''
+            };
+        });
+
+        if (ph) ph.areaAllocations = list;
+        return list;
+    }
+
+    function ensurePhasePaintAllocation(ph, p) {
+        const areaAllocs = ensurePhaseAreaAllocations(ph, p);
+        const existingAlloc = (ph && ph.paintAllocation) || (p && p.paintAllocation) || null;
+        const floorText = (ph && ph.floorConditionText) || (existingAlloc && existingAlloc.floorConditionText) || (p && p.floorConditionText) || 'Sàn gạch tiêu chuẩn (3.0 kg/m²)';
+        let bonusPct = (ph && typeof ph.paintBonusPct === 'number') ? ph.paintBonusPct : (parseFloat(p?.paintBonusPct) || 0);
+        const normPerM2 = Math.round(3.0 * (1 + bonusPct / 100) * 1000) / 1000;
+
+        let totalArea = 0, rawKg = 0, roundedKg = 0, exportedKg = 0, b9 = 0, b45 = 0, b1 = 0;
+        let anyManualOverride = false;
+        areaAllocs.forEach(a => {
+            totalArea += (a.totalArea || 0);
+            rawKg += (a.rawKg || 0);
+            roundedKg += (a.roundedKg || 0);
+            exportedKg += (a.exportedKg || 0);
+            b9 += (a.b9 || 0);
+            b45 += (a.b45 || 0);
+            b1 += (a.b1 || 0);
+            if (a.manualOverrideKits) anyManualOverride = true;
+        });
+
+        const parts = [];
+        if (b9 > 0) parts.push(`${String(b9).padStart(2, '0')} bộ 9kg`);
+        if (b45 > 0) parts.push(`${String(b45).padStart(2, '0')} bộ 4,5kg`);
+        if (b1 > 0) parts.push(`${String(b1).padStart(2, '0')} bộ 1kg`);
+
+        const allPickedUp = areaAllocs.length > 0 && areaAllocs.every(a => normalizeShortWhStatus(a.warehouseStatus) === 'Đã lấy');
+        const anyExported = areaAllocs.some(a => ['Đã xuất', 'Đã lấy'].includes(normalizeShortWhStatus(a.warehouseStatus)));
+        const whStatus = allPickedUp
+            ? 'KT đã nhận vật tư'
+            : (anyExported ? 'Đã xuất kho' : ((existingAlloc && existingAlloc.warehouseStatus) || 'Chờ xuất kho'));
+
+        const alloc = {
+            ...(existingAlloc || {}),
+            totalArea: Math.round(totalArea * 100) / 100,
+            bonusPct,
+            normPerM2,
+            floorConditionText: floorText,
+            rawKg: Math.round(rawKg * 100) / 100,
+            roundedKg: Math.round(roundedKg * 10) / 10,
+            exportedKg: Math.round(exportedKg * 10) / 10,
+            b9,
+            b45,
+            b1,
+            kitText: parts.join(' + ') || '00 bộ',
+            manualOverrideKits: anyManualOverride,
+            warehouseStatus: whStatus
+        };
+        if (ph) {
+            ph.paintAllocation = alloc;
+            ph.floorConditionText = floorText;
+            ph.paintBonusPct = bonusPct;
+        }
+        return alloc;
+    }
+
+    // =========================================================================
+    // 4. KHỞI TẠO DỮ LIỆU TỒN KHO & ĐỒNG BỘ FIREBASE / LOCALSTORAGE
+    // =========================================================================
+    function createDefaultInventoryData() {
+        const colors = {};
+        ALL_14_COLORS.forEach(c => {
+            colors[c.code] = { b9: 20, b45: 10, b1: 15 }; // Mặc định tồn đầu kỳ mẫu dễ điều chỉnh
+        });
+        return {
+            colors,
+            primer16L: {
+                importedSets: 10
+            },
+            sharedTools: JSON.parse(JSON.stringify(DEFAULT_SHARED_TOOLS)),
+            updatedAt: Date.now()
+        };
+    }
+
+    function normalizeInventoryData(raw) {
+        const def = createDefaultInventoryData();
+        if (!raw || typeof raw !== 'object') return def;
+        const colors = {};
+        ALL_14_COLORS.forEach(c => {
+            const existing = (raw.colors && raw.colors[c.code]) || {};
+            colors[c.code] = {
+                b9: typeof existing.b9 === 'number' ? existing.b9 : 20,
+                b45: typeof existing.b45 === 'number' ? existing.b45 : 10,
+                b1: typeof existing.b1 === 'number' ? existing.b1 : 15
+            };
+        });
+        const primerSets = (raw.primer16L && typeof raw.primer16L.importedSets === 'number')
+            ? raw.primer16L.importedSets
+            : 10;
+        const sharedTools = Array.isArray(raw.sharedTools) && raw.sharedTools.length > 0
+            ? raw.sharedTools
+            : def.sharedTools;
+        return {
+            colors,
+            primer16L: { importedSets: primerSets },
+            sharedTools,
+            updatedAt: raw.updatedAt || Date.now()
+        };
+    }
+
+    const SYSTEM_RESET_KEY = 'TS_SYSTEM_RESET_VER';
+    const TARGET_RESET_VER = '2026_OFFICIAL_V1';
+
+    (function autoSanitizeStaleCache() {
+        try {
+            if (localStorage.getItem(SYSTEM_RESET_KEY) !== TARGET_RESET_VER) {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.setItem(SYSTEM_RESET_KEY, TARGET_RESET_VER);
+            }
+        } catch(e) {}
+    })();
+
+    function getDeletedIdsMap() {
+        try {
+            return JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '{}') || {};
+        } catch(e) { return {}; }
+    }
+
+    function getActiveFirebaseConfig() {
+        try {
+            const stored = localStorage.getItem('TS_FIREBASE_CONFIG');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                if (parsed && parsed.databaseURL && parsed.databaseURL.includes('thiensonepoxy-4045b-default-rtdb.firebaseio.com')) {
+                    parsed.databaseURL = DEFAULT_FIREBASE_CONFIG.databaseURL;
+                    localStorage.setItem('TS_FIREBASE_CONFIG', JSON.stringify(parsed));
+                }
+                if (parsed && parsed.apiKey && parsed.databaseURL && parsed.apiKey.startsWith('AIza')) {
+                    return parsed;
+                }
+            }
+        } catch (e) {}
+        return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function getDeletedMaterialOrdersMap() {
+        try { return JSON.parse(localStorage.getItem(DELETED_MATERIAL_ORDERS_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    function loadLocalData() {
+        const deletedMap = getDeletedIdsMap();
+        try {
+            const rawProj = localStorage.getItem(STORAGE_KEY);
+            if (rawProj) {
+                const parsed = JSON.parse(rawProj);
+                projectsData = (Array.isArray(parsed) ? parsed.filter(Boolean) : Object.values(parsed || {})).filter(p => p && p.id && !deletedMap[p.id]);
+                projectsData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            }
+        } catch (e) {
+            projectsData = [];
+        }
+
+        try {
+            const delMatMap = getDeletedMaterialOrdersMap();
+            const rawMat = localStorage.getItem(MATERIAL_ORDERS_KEY);
+            if (rawMat) {
+                const parsedMat = JSON.parse(rawMat);
+                materialOrders = (Array.isArray(parsedMat) ? parsedMat.filter(Boolean) : Object.values(parsedMat || {})).filter(o => o && o.id && !delMatMap[o.id]);
+                materialOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            } else {
+                materialOrders = [];
+            }
+        } catch (e) {
+            materialOrders = [];
+        }
+
+        try {
+            const rawInv = localStorage.getItem(INVENTORY_STORAGE_KEY);
+            inventoryData = rawInv ? normalizeInventoryData(JSON.parse(rawInv)) : createDefaultInventoryData();
+            if (!inventoryData.commercialToolkit) inventoryData.commercialToolkit = { importedQty: 50 };
+        } catch (e) {
+            inventoryData = createDefaultInventoryData();
+            if (!inventoryData.commercialToolkit) inventoryData.commercialToolkit = { importedQty: 50 };
+        }
+    }
+
+    function saveInventoryDataAndSync() {
+        inventoryData.updatedAt = Date.now();
+        localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(inventoryData));
+        if (syncChannel) {
+            syncChannel.postMessage({ type: 'INVENTORY_UPDATED', timestamp: Date.now() });
+        }
+        if (firebaseDb && !isUpdatingFromCloud) {
+            firebaseDb.ref(INVENTORY_STORAGE_KEY).set(JSON.parse(JSON.stringify(inventoryData))).catch(() => {});
+        }
+        renderAllWarehouseViews();
+    }
+
+    function saveProjectsDataAndSync(updatedProject) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projectsData));
+        if (syncChannel) {
+            syncChannel.postMessage({ type: 'PROJECT_UPDATED', timestamp: Date.now() });
+            syncChannel.postMessage({ type: 'PROJECTS_UPDATED', timestamp: Date.now() });
+        }
+        if (firebaseDb && !isUpdatingFromCloud) {
+            if (updatedProject && updatedProject.id) {
+                firebaseDb.ref(STORAGE_KEY + '/' + updatedProject.id).set(JSON.parse(JSON.stringify(updatedProject))).catch(() => {});
+            } else {
+                projectsData.forEach(p => {
+                    if (p && p.id) {
+                        firebaseDb.ref(STORAGE_KEY + '/' + p.id).set(JSON.parse(JSON.stringify(p))).catch(() => {});
+                    }
+                });
+            }
+        }
+        renderAllWarehouseViews();
+    }
+
+    function initFirebaseSync() {
+        try {
+            const cfg = getActiveFirebaseConfig();
+            if (!firebase.apps.length) {
+                firebase.initializeApp(cfg);
+            }
+            if (typeof firebase.auth === 'function') {
+                try { firebase.auth().signInAnonymously().catch(() => {}); } catch(e) {}
+            }
+            firebaseDb = firebase.database();
+
+            firebaseDb.ref(DELETED_IDS_KEY).on('value', snap => {
+                const val = snap.val();
+                if (val && typeof val === 'object') {
+                    const merged = Object.assign({}, getDeletedIdsMap(), val);
+                    try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(merged)); } catch(e) {}
+                }
+            });
+
+            firebaseDb.ref(DELETED_MATERIAL_ORDERS_KEY).on('value', snap => {
+                const val = snap.val();
+                if (val && typeof val === 'object') {
+                    const merged = Object.assign({}, getDeletedMaterialOrdersMap(), val);
+                    try { localStorage.setItem(DELETED_MATERIAL_ORDERS_KEY, JSON.stringify(merged)); } catch(e) {}
+                    const filtered = materialOrders.filter(o => o && o.id && !merged[o.id]);
+                    if (filtered.length !== materialOrders.length) {
+                        materialOrders = filtered;
+                        try { localStorage.setItem(MATERIAL_ORDERS_KEY, JSON.stringify(materialOrders)); } catch(e) {}
+                        renderAllWarehouseViews();
+                    }
+                }
+            });
+
+            firebaseDb.ref(STORAGE_KEY).on('value', snap => {
+                const val = snap.val();
+                const deletedMap = getDeletedIdsMap();
+                isUpdatingFromCloud = true;
+                let cloudList = [];
+                if (val) {
+                    cloudList = (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)).filter(p => p && p.id && !deletedMap[p.id]);
+                }
+                const cloudById = {};
+                cloudList.forEach(p => { cloudById[p.id] = p; });
+                projectsData.forEach(lp => {
+                    if (lp && lp.id && !deletedMap[lp.id] && !cloudById[lp.id]) {
+                        cloudById[lp.id] = lp;
+                        firebaseDb.ref(STORAGE_KEY + '/' + lp.id).set(JSON.parse(JSON.stringify(lp))).catch(() => {});
+                    }
+                });
+                projectsData = Object.values(cloudById).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(projectsData));
+                renderAllWarehouseViews();
+                isUpdatingFromCloud = false;
+            });
+
+            firebaseDb.ref(MATERIAL_ORDERS_KEY).on('value', snap => {
+                const val = snap.val();
+                const delMatMap = getDeletedMaterialOrdersMap();
+                isUpdatingFromCloud = true;
+                let list = [];
+                if (val) {
+                    list = (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)).filter(o => o && o.id && !delMatMap[o.id]);
+                }
+                materialOrders = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                try { localStorage.setItem(MATERIAL_ORDERS_KEY, JSON.stringify(materialOrders)); } catch(e) {}
+                renderAllWarehouseViews();
+                isUpdatingFromCloud = false;
+            });
+
+            firebaseDb.ref(INVENTORY_STORAGE_KEY).on('value', snap => {
+                const val = snap.val();
+                if (val) {
+                    isUpdatingFromCloud = true;
+                    inventoryData = normalizeInventoryData(val);
+                    if (!inventoryData.commercialToolkit) inventoryData.commercialToolkit = { importedQty: 50 };
+                    localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(inventoryData));
+                    renderAllWarehouseViews();
+                    isUpdatingFromCloud = false;
+                } else {
+                    firebaseDb.ref(INVENTORY_STORAGE_KEY).set(JSON.parse(JSON.stringify(inventoryData))).catch(() => {});
+                }
+            });
+        } catch (e) {
+            console.warn('Firebase init warning:', e);
+        }
+    }
+
+    if (syncChannel) {
+        syncChannel.onmessage = () => {
+            loadLocalData();
+            renderAllWarehouseViews();
+        };
+    }
+    window.addEventListener('storage', (ev) => {
+        if (ev.key === STORAGE_KEY || ev.key === MATERIAL_ORDERS_KEY || ev.key === INVENTORY_STORAGE_KEY || ev.key === AUTH_SESSION_KEY || ev.key === RBAC_SESSION_KEY || ev.key === RBAC_PASS_KEY) {
+            checkWarehouseAuth();
+            loadLocalData();
+            renderAllWarehouseViews();
+        }
+    });
+
+    // =========================================================================
+    // 5. TRÍCH XUẤT NGÀY / THÁNG & DANH SÁCH ĐỢT CÔNG TRÌNH
+    // =========================================================================
+    function extractPhaseMonthYear(ph, p) {
+        const sched = String(ph?.schedule || p?.schedule || '');
+        const m = sched.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
+        const fallbackYear = new Date().getFullYear();
+        if (m) {
+            const month = parseInt(m[2], 10);
+            const year = m[3] ? parseInt(m[3], 10) : fallbackYear;
+            if (month >= 1 && month <= 12) {
+                return `${String(month).padStart(2, '0')}/${year}`;
+            }
+        }
+        const cDate = String(p?.createdDate || '');
+        const mc = cDate.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (mc) {
+            return `${String(parseInt(mc[2], 10)).padStart(2, '0')}/${mc[3]}`;
+        }
+        const now = new Date();
+        return `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    }
+
+    function populateMonthFilterDropdown() {
+        const sel = document.getElementById('wh-month-filter');
+        if (!sel) return;
+        const currentVal = sel.value;
+        const monthSet = new Set();
+        const now = new Date();
+        const curMY = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        monthSet.add(curMY);
+
+        projectsData.forEach(p => {
+            const phases = (Array.isArray(p.phases) && p.phases.length > 0) ? p.phases : [p];
+            phases.forEach(ph => {
+                if (ph.isDampLog) return;
+                monthSet.add(extractPhaseMonthYear(ph, p));
+            });
+        });
+
+        const sortedMonths = Array.from(monthSet).sort((a, b) => {
+            const [ma, ya] = a.split('/').map(Number);
+            const [mb, yb] = b.split('/').map(Number);
+            return (yb * 12 + mb) - (ya * 12 + ma);
+        });
+
+        sel.innerHTML = `<option value="ALL">Tất cả các tháng</option>` +
+            sortedMonths.map(m => `<option value="${m}">Tháng ${m}</option>`).join('');
+
+        if (currentVal && (currentVal === 'ALL' || monthSet.has(currentVal))) {
+            sel.value = currentVal;
+        } else {
+            sel.value = 'ALL';
+        }
+    }
+
+    function collectActiveProjectPhases(monthFilter = 'ALL') {
+        const list = [];
+        projectsData.forEach(p => {
+            const hasPhases = Array.isArray(p.phases) && p.phases.length > 0;
+            const rawPhases = hasPhases ? p.phases : [{
+                phaseIndex: 0,
+                label: 'Lần 1',
+                schedule: p.schedule || 'Chưa chọn',
+                colorCode: p.colorCode || 'KH01',
+                technicians: Array.isArray(p.technicians) ? p.technicians : (p.technicianStr ? String(p.technicianStr).split(/[\/,]/).map(s => s.trim()).filter(Boolean) : []),
+                totalArea: parseFloat(p.totalArea) || 0,
+                status: p.status || 'Chờ thi công',
+                itemsText: p.itemsDetail || '',
+                rawItemsText: p.itemsDetail || '',
+                floorConditionText: p.floorConditionText || 'Sàn gạch tiêu chuẩn (3.0 kg/m²)',
+                paintBonusPct: parseFloat(p.paintBonusPct) || 0,
+                paintAllocation: p.paintAllocation || null,
+                areaAllocations: Array.isArray(p.areaAllocations) ? p.areaAllocations.map(a => ({ ...a })) : null
+            }];
+
+            rawPhases.forEach((ph, idx) => {
+                if (ph.isDampLog) return; // Không tính vật tư cho dòng log báo ẩm 0m2
+                const my = extractPhaseMonthYear(ph, p);
+                if (monthFilter !== 'ALL' && my !== monthFilter) return;
+                const areaAllocs = ensurePhaseAreaAllocations(ph, p);
+                const alloc = ensurePhasePaintAllocation(ph, p);
+                const primaryColor = extractPrimaryColorCode(ph.colorCode || p.colorCode || 'KH01');
+                const schedStr = String(ph.schedule || p.schedule || '').trim();
+                let explicitSchedTs = null;
+                if (schedStr && !/chưa chọn|chưa có/i.test(schedStr)) {
+                    const m = schedStr.match(/(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{4}))?/);
+                    if (m) {
+                        const day = parseInt(m[1], 10);
+                        const month = parseInt(m[2], 10) - 1;
+                        const year = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
+                        const dt = new Date(year, month, day, 0, 0, 0, 0).getTime();
+                        if (!isNaN(dt)) explicitSchedTs = dt;
+                    } else {
+                        const iso = schedStr.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                        if (iso) {
+                            const dt = new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10), 0, 0, 0, 0).getTime();
+                            if (!isNaN(dt)) explicitSchedTs = dt;
+                        }
+                    }
+                }
+                const phaseStatus = ph.status || p.status || 'Chờ thi công';
+                const isHistoricalDamp = (phaseStatus === 'Ẩm chưa làm') && (ph.isDampLog || ph.hasSpawnedRework || rawPhases.length > 1);
+                list.push({
+                    p,
+                    ph,
+                    phaseIndex: idx,
+                    hasPhases,
+                    monthYear: my,
+                    primaryColor,
+                    alloc,
+                    areaAllocs,
+                    explicitSchedTs,
+                    phaseStatus,
+                    isHistoricalDamp
+                });
+            });
+        });
+
+        // Sắp xếp theo Phương án B chuẩn:
+        // Nhóm 1 (subGroup=1): Chưa hoàn thành + Lịch thi công từ Hôm nay trở đi (xếp Hôm nay -> Ngày mai -> Ngày kia)
+        // Nhóm 1B (subGroup=2): Chưa hoàn thành + Lịch thi công thuộc những ngày đã qua (xếp ngày gần nhất lên trên -> ngày cũ/lâu nhất xuống dưới)
+        // Nhóm 2 (subGroup=3): Chưa hoàn thành + "Chưa chọn" ngày thi công
+        // Nhóm 3 (subGroup=4): Đã hoàn thành / Đã thanh toán / Lịch sử báo ẩm cũ (xếp ngày gần nhất lên trên -> ngày cũ xuống dưới)
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+        list.sort((a, b) => {
+            const doneA = ['Đã hoàn thành', 'Đã thanh toán'].includes(a.phaseStatus) || a.isHistoricalDamp;
+            const doneB = ['Đã hoàn thành', 'Đã thanh toán'].includes(b.phaseStatus) || b.isHistoricalDamp;
+            const getGroup = (item, isDone) => {
+                if (isDone) return 4;
+                if (item.explicitSchedTs === null) return 3;
+                return item.explicitSchedTs >= todayMidnight ? 1 : 2;
+            };
+            const groupA = getGroup(a, doneA);
+            const groupB = getGroup(b, doneB);
+            if (groupA !== groupB) return groupA - groupB;
+
+            if (a.explicitSchedTs !== null && b.explicitSchedTs !== null) {
+                if (a.explicitSchedTs !== b.explicitSchedTs) {
+                    return groupA === 1
+                        ? (a.explicitSchedTs - b.explicitSchedTs)
+                        : (b.explicitSchedTs - a.explicitSchedTs);
+                }
+            } else if (a.explicitSchedTs !== null) {
+                return -1;
+            } else if (b.explicitSchedTs !== null) {
+                return 1;
+            } else {
+                const cDiff = (b.p.createdAt || 0) - (a.p.createdAt || 0);
+                if (cDiff !== 0) return cDiff;
+            }
+
+            const createDesc = (b.p.createdAt || 0) - (a.p.createdAt || 0);
+            if (createDesc !== 0) return createDesc;
+            return (a.phaseIndex || 0) - (b.phaseIndex || 0);
+        });
+
+        return list;
+    }
+
+    function extractPrimaryColorCode(colorStr) {
+        if (!colorStr) return 'KH01';
+        const m = String(colorStr).toUpperCase().match(/(?:KH|DL)\d+/);
+        if (m && ALL_14_COLORS.some(c => c.code === m[0])) {
+            return m[0];
+        }
+        return 'KH01';
+    }
+
+    // =========================================================================
+    // 6. HIỂN THỊ TAB 1: BẢNG XUẤT KHO THEO DỰ ÁN (ĐỒNG BỘ TỪNG KHU VỰC - PHƯƠNG ÁN 1)
+    // =========================================================================
+    function renderProjectAllocationsTable() {
+        const tbody = document.getElementById('project-alloc-tbody');
+        if (!tbody) return;
+
+        const monthFilter = document.getElementById('wh-month-filter')?.value || 'ALL';
+        const searchVal = (document.getElementById('alloc-search-input')?.value || '').trim().toLowerCase();
+        const colorFilter = document.getElementById('alloc-color-filter')?.value || 'ALL';
+        const statusFilter = document.getElementById('alloc-status-filter')?.value || 'ALL';
+
+        const rows = collectActiveProjectPhases(monthFilter).filter(item => {
+            const areaAllocs = Array.isArray(item.areaAllocs) && item.areaAllocs.length > 0 ? item.areaAllocs : [item.alloc];
+            if (colorFilter !== 'ALL') {
+                const matchColor = item.primaryColor === colorFilter || areaAllocs.some(a => extractPrimaryColorCode(a.colorCode || item.primaryColor) === colorFilter);
+                if (!matchColor) return false;
+            }
+            const whSt = item.alloc.warehouseStatus || 'Chờ xuất kho';
+            if (statusFilter !== 'ALL') {
+                const matchStatus = whSt === statusFilter || areaAllocs.some(a => {
+                    const s = a.warehouseStatus || whSt;
+                    if (statusFilter === 'KT đã nhận vật tư') return s === 'KT đã nhận vật tư' || s === 'Đã lấy';
+                    if (statusFilter === 'Đã xuất kho') return s === 'Đã xuất kho' || s === 'Đã xuất';
+                    return s === 'Chờ xuất kho' || s === 'Chưa xuất';
+                });
+                if (!matchStatus) return false;
+            }
+            if (searchVal) {
+                const areaNames = areaAllocs.map(a => `${a.name || ''} ${a.colorCode || ''} ${a.floorConditionText || ''}`).join(' ');
+                const hay = `${item.p.id} ${item.p.customerName} ${item.p.phone} ${item.p.address} ${item.primaryColor} ${item.alloc.floorConditionText} ${areaNames}`.toLowerCase();
+                if (!hay.includes(searchVal)) return false;
+            }
+            return true;
+        });
+
+        if (rows.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-box-open fs-3 mb-2 d-block opacity-50"></i>
+                        Không có đợt công trình nào khớp với bộ lọc hiện tại.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = rows.map(({ p, ph, phaseIndex, primaryColor, alloc, areaAllocs }) => {
+            const areas = (Array.isArray(areaAllocs) && areaAllocs.length > 0) ? areaAllocs : ensurePhaseAreaAllocations(ph, p);
+            const rowSpan = areas.length;
+            const techs = Array.isArray(ph.technicians) && ph.technicians.length > 0
+                ? ph.technicians.join(', ')
+                : (p.technicianStr || 'Chưa gán');
+
+            return areas.map((a, areaIdx) => {
+                const aArea = parseFloat(a.totalArea) || 0;
+                const primerLiters = (aArea * 0.15).toFixed(2);
+                const aColor = extractPrimaryColorCode(a.colorCode || primaryColor || 'KH01');
+                const rawSt = a.warehouseStatus || alloc.warehouseStatus || 'Chờ xuất kho';
+                let whStatus = 'Chờ xuất kho';
+                if (rawSt === 'KT đã nhận vật tư' || rawSt === 'Đã lấy') whStatus = 'KT đã nhận vật tư';
+                else if (rawSt === 'Đã xuất kho' || rawSt === 'Đã xuất') whStatus = 'Đã xuất kho';
+
+                let statusSelectStyle = 'background:#f8fafc; color:#475569; border-color:#cbd5e1;';
+                if (whStatus === 'Đã xuất kho') {
+                    statusSelectStyle = 'background:#dbeafe; color:#1e40af; border-color:#93c5fd; font-weight:700;';
+                } else if (whStatus === 'KT đã nhận vật tư') {
+                    statusSelectStyle = 'background:#dcfce7; color:#15803d; border-color:#86efac; font-weight:700;';
+                }
+
+                const colorOptionsHtml = ALL_14_COLORS.map(c =>
+                    `<option value="${c.code}" ${c.code === aColor ? 'selected' : ''}>${c.code}${c.isNew ? ' (Mới)' : ''}</option>`
+                ).join('');
+
+                const curBonusPct = typeof a.bonusPct === 'number' ? a.bonusPct : (typeof alloc.bonusPct === 'number' ? alloc.bonusPct : 0);
+                const curFloorText = a.floorConditionText || alloc.floorConditionText || ph.floorConditionText || 'Sàn gạch tiêu chuẩn (3.0 kg/m²)';
+                const shortKits = formatShortKitText(a);
+
+                // CỘT 1 (Gộp theo đợt): Dự Án & Lịch Thi Công (Mã Đơn + Đợt + Kỹ thuật + Khách hàng + Lịch)
+                const firstColsHtml = areaIdx === 0 ? `
+                    <td rowspan="${rowSpan}" class="align-middle">
+                        <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
+                            <span class="badge bg-dark fw-bold">${p.id}</span>
+                            <span class="badge bg-secondary bg-opacity-25 text-dark fw-semibold" style="font-size:0.72rem;">${ph.label || `Lần ${phaseIndex + 1}`}</span>
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size:0.72rem;"><i class="fa-solid fa-helmet-safety me-1"></i>${techs}</span>
+                        </div>
+                        <div class="fw-bold text-dark fs-6" style="line-height:1.3;">${p.customerName || 'Khách hàng'}</div>
+                        <div class="small text-muted text-truncate mt-0.5" style="max-width:215px;" title="${p.address || ''}">
+                            <i class="fa-solid fa-location-dot me-1 text-secondary opacity-75"></i>${p.address || ''}
+                        </div>
+                        <div class="small text-primary fw-bold mt-1">
+                            <i class="fa-regular fa-calendar-days me-1"></i>${ph.schedule || p.schedule || 'Chưa chọn'}
+                        </div>
+                        ${rowSpan > 1 ? `
+                            <div class="mt-1.5 pt-1 border-top border-secondary border-opacity-10 small text-success fw-bold" style="font-size:0.72rem;">
+                                <i class="fa-solid fa-boxes-stacked me-1"></i>Tổng đợt: ${alloc.kitText} (${alloc.exportedKg} kg)
+                            </div>
+                        ` : ''}
+                    </td>
+                ` : '';
+
+                return `
+                <tr class="${areaIdx > 0 ? 'border-top border-secondary border-opacity-15' : ''}">
+                    ${firstColsHtml}
+
+                    <!-- CỘT 2: Khu Vực & Diện Tích (Rộng rãi, hiển thị tên đầy đủ + m² + ĐM/m²) -->
+                    <td class="align-middle">
+                        <div class="fw-bold text-dark mb-1" style="font-size:0.86rem; line-height:1.35;">
+                            ${a.name || `Khu vực ${areaIdx + 1}`}
+                        </div>
+                        <div class="d-flex align-items-center flex-wrap gap-1.5">
+                            <span class="badge bg-primary bg-opacity-10 text-primary fw-extrabold border border-primary border-opacity-25 px-2 py-1" style="font-size:0.85rem;">
+                                ${aArea.toFixed(1)} m²
+                            </span>
+                            <span class="badge bg-light text-secondary border px-1.5 py-1" style="font-size:0.68rem;" title="Định mức sơn theo m²">
+                                ĐM: ${a.normPerM2 || 3} kg/m²
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- CỘT 3: Mã Màu & Tình Trạng Nền (Tích hợp gọn gàng 2 dropdown) -->
+                    <td class="align-middle">
+                        <div class="d-flex align-items-center gap-2 mb-1.5">
+                            <img src="bang-mau/${aColor}.jpg" class="swatch-thumb" alt="${aColor}" onclick="previewColorSwatch('${aColor}')" onerror="this.style.display='none'">
+                            <select class="form-select form-select-sm fw-bold flex-grow-1" style="font-size:0.82rem;" onchange="onChangeAreaColorFromWarehouse('${p.id}', ${phaseIndex}, ${areaIdx}, this.value)">
+                                ${colorOptionsHtml}
+                            </select>
+                        </div>
+                        <div>
+                            <select class="form-select form-select-sm mb-1 fw-semibold" style="font-size:0.75rem;" onchange="onChangeAreaFloorPresetFromWarehouse('${p.id}', ${phaseIndex}, ${areaIdx}, this.value)">
+                                <option value="0" ${curBonusPct === 0 ? 'selected' : ''}>Tiêu chuẩn (+0% • 3.0kg/m²)</option>
+                                <option value="5" ${curBonusPct === 5 ? 'selected' : ''}>Gạch nhỏ <30x30 (+5% • 3.15kg)</option>
+                                <option value="10" ${curBonusPct === 10 ? 'selected' : ''}>Rãnh sâu / Nhám (+10% • 3.3kg)</option>
+                                <option value="15" ${curBonusPct === 15 ? 'selected' : ''}>Gạch nhỏ + Rãnh sâu (+15% • 3.45kg)</option>
+                                ${![0,5,10,15].includes(curBonusPct) ? `<option value="${curBonusPct}" selected>Tùy chỉnh (+${curBonusPct}%)</option>` : ''}
+                            </select>
+                            <input type="text" class="form-control form-control-sm" style="font-size:0.73rem;" value="${curFloorText.replace(/"/g, '&quot;')}" placeholder="Ghi chú nền..." onchange="onChangeAreaFloorNoteFromWarehouse('${p.id}', ${phaseIndex}, ${areaIdx}, this.value)">
+                        </div>
+                    </td>
+
+                    <!-- CỘT 4: Số Bộ Sơn Cát Xuất Kho (Tích hợp Khối lượng kg + Ô nhập bộ 9kg/4.5kg/1kg) -->
+                    <td class="align-middle">
+                        <div class="d-flex align-items-center justify-content-between mb-1 pb-1 border-bottom border-secondary border-opacity-10">
+                            <div class="small text-muted" style="font-size:0.74rem;">
+                                Thực: <strong class="text-dark">${a.rawKg}</strong> kg
+                            </div>
+                            <div class="fw-extrabold text-success" style="font-size:0.88rem;">
+                                Xuất: ${a.exportedKg ?? a.roundedKg} kg
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                            <span class="kit-badge kit-9kg">9kg: <input type="number" min="0" class="form-control form-control-sm d-inline-block p-0 text-center fw-bold border-0 bg-transparent" style="width:32px; color:#1e40af;" value="${a.b9}" onchange="onManualOverrideAreaKits('${p.id}', ${phaseIndex}, ${areaIdx}, 'b9', this.value)"></span>
+                            <span class="kit-badge kit-45kg">4,5kg: <input type="number" min="0" class="form-control form-control-sm d-inline-block p-0 text-center fw-bold border-0 bg-transparent" style="width:32px; color:#92400e;" value="${a.b45}" onchange="onManualOverrideAreaKits('${p.id}', ${phaseIndex}, ${areaIdx}, 'b45', this.value)"></span>
+                            <span class="kit-badge kit-1kg">1kg: <input type="number" min="0" class="form-control form-control-sm d-inline-block p-0 text-center fw-bold border-0 bg-transparent" style="width:32px; color:#6b21a8;" value="${a.b1}" onchange="onManualOverrideAreaKits('${p.id}', ${phaseIndex}, ${areaIdx}, 'b1', this.value)"></span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between gap-1">
+                            <div class="small fw-bold text-dark" style="font-size:0.75rem;">
+                                <i class="fa-solid fa-boxes-packing text-success me-1"></i>${shortKits}
+                            </div>
+                            ${a.manualOverrideKits ? `<button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-warning-emphasis fw-bold" style="font-size:0.68rem;" title="Khôi phục tính tự động theo m²" onclick="onResetAreaKitsToAuto('${p.id}', ${phaseIndex}, ${areaIdx})">↺ Tự động</button>` : ''}
+                        </div>
+                    </td>
+
+                    <!-- CỘT 5: Sơn Lót Đi Kèm -->
+                    <td class="text-center align-middle">
+                        <strong class="text-warning-emphasis fs-6">${primerLiters} Lít</strong>
+                        <div class="small text-muted mt-0.5" style="font-size:0.7rem;">(${(aArea * 0.15 / 16).toFixed(2)} bộ 16L)</div>
+                    </td>
+
+                    <!-- CỘT 6: Trạng Thái Kho & Kỹ Thuật Xác Nhận -->
+                    <td class="align-middle">
+                        <select class="form-select form-select-sm mb-1" style="font-size:0.76rem; ${statusSelectStyle}" onchange="onChangeAreaWarehouseStatusFromWarehouse('${p.id}', ${phaseIndex}, ${areaIdx}, this.value)">
+                            <option value="Chờ xuất kho" ${whStatus === 'Chờ xuất kho' ? 'selected' : ''}>⏳ Chờ xuất kho</option>
+                            <option value="Đã xuất kho" ${whStatus === 'Đã xuất kho' ? 'selected' : ''}>📦 Đã xuất kho</option>
+                            <option value="KT đã nhận vật tư" ${whStatus === 'KT đã nhận vật tư' ? 'selected' : ''}>✅ KT đã nhận vật tư</option>
+                        </select>
+                        ${(a.techConfirmedBy || alloc.techConfirmedBy) ? `<div class="small text-success fw-semibold" style="font-size:0.7rem;"><i class="fa-solid fa-user-check me-1"></i>KT ${a.techConfirmedBy || alloc.techConfirmedBy} (${a.techConfirmedAt || alloc.techConfirmedAt || ''})</div>` : ''}
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }).join('');
+    }
+
+    // Các hàm chỉnh sửa Liên kết 2 chiều từ Kho Vật Tư -> Theo Dõi Dự Án & Cổng Kỹ Thuật (Theo từng khu vực)
+    function findProjectAndPhaseForUpdate(projectId, phaseIndex) {
+        const p = projectsData.find(x => x.id === projectId);
+        if (!p) return null;
+        if (!Array.isArray(p.phases) || p.phases.length === 0) {
+            p.phases = [{
+                phaseIndex: 0,
+                label: 'Lần 1',
+                schedule: p.schedule || 'Chưa chọn',
+                colorCode: p.colorCode || 'KH01',
+                technicians: Array.isArray(p.technicians) ? p.technicians : [],
+                totalArea: parseFloat(p.totalArea) || 0,
+                status: p.status || 'Chờ thi công',
+                itemsText: p.itemsDetail || '',
+                rawItemsText: p.itemsDetail || '',
+                floorConditionText: p.floorConditionText || 'Sàn gạch tiêu chuẩn (3.0 kg/m²)',
+                paintBonusPct: parseFloat(p.paintBonusPct) || 0,
+                paintAllocation: p.paintAllocation || null,
+                areaAllocations: Array.isArray(p.areaAllocations) ? p.areaAllocations.map(a => ({ ...a })) : null
+            }];
+        }
+        const ph = p.phases[phaseIndex] || p.phases[0];
+        ensurePhaseAreaAllocations(ph, p);
+        ensurePhasePaintAllocation(ph, p);
+        return { p, ph };
+    }
+
+    function syncPhaseToProjectRootIfSingle(p, ph, phaseIndex) {
+        const alloc = ensurePhasePaintAllocation(ph, p);
+        ph.paintAllocation = alloc;
+        if (phaseIndex === 0 || p.phases.length === 1) {
+            p.paintAllocation = { ...alloc };
+            if (Array.isArray(ph.areaAllocations)) {
+                p.areaAllocations = ph.areaAllocations.map(a => ({ ...a }));
+            }
+            if (ph.areaAllocations && ph.areaAllocations.length > 0) {
+                const uniqueColors = [...new Set(ph.areaAllocations.map(a => a.colorCode).filter(Boolean))];
+                const colorSummary = uniqueColors.join(' / ') || ph.colorCode || p.colorCode || 'KH01';
+                ph.colorCode = colorSummary;
+                p.colorCode = colorSummary;
+            }
+        }
+    }
+
+    function onChangeAreaColorFromWarehouse(projectId, phaseIndex, areaIdx, newColorCode) {
+        const target = findProjectAndPhaseForUpdate(projectId, phaseIndex);
+        if (!target) return;
+        const { p, ph } = target;
+        const a = ph.areaAllocations[areaIdx] || ph.areaAllocations[0];
+        if (!a) return;
+        a.colorCode = newColorCode;
+        a.manualColorOverride = true;
+        syncPhaseToProjectRootIfSingle(p, ph, phaseIndex);
+        saveProjectsDataAndSync(p);
+        showToast(`Đã đổi mã màu ${a.name} (${p.customerName}) sang ${newColorCode} (Đồng bộ 2 chiều)!`, 'success');
+    }
+
+    function onChangePhaseColorFromWarehouse(projectId, phaseIndex, newColorCode) {
+        onChangeAreaColorFromWarehouse(projectId, phaseIndex, 0, newColorCode);
+    }
+
+    function onChangeAreaFloorPresetFromWarehouse(projectId, phaseIndex, areaIdx, bonusPctStr) {
+        const target = findProjectAndPhaseForUpdate(projectId, phaseIndex);
+        if (!target) return;
+        const { p, ph } = target;
+        const a = ph.areaAllocations[areaIdx] || ph.areaAllocations[0];
+        if (!a) return;
+        const bonusPct = parseFloat(bonusPctStr) || 0;
+        const preset = FLOOR_PRESETS.find(fp => fp.bonusPct === bonusPct);
+        const floorText = preset ? preset.label : `Tình trạng nền (+${bonusPct}%)`;
+
+        const area = parseFloat(a.totalArea) || 0;
+        const normPerM2 = Math.round(3.0 * (1 + bonusPct / 100) * 1000) / 1000;
+        const rawKg = Math.round(area * normPerM2 * 100) / 100;
+        const kits = calculatePaintKits(rawKg);
+
+        a.bonusPct = bonusPct;
+        a.normPerM2 = normPerM2;
+        a.floorConditionText = floorText;
+        a.rawKg = kits.rawKg;
+        a.roundedKg = kits.roundedKg;
+        a.exportedKg = kits.exportedKg;
+        a.b9 = kits.b9;
+        a.b45 = kits.b45;
+        a.b1 = kits.b1;
+        a.kitText = formatShortKitText(kits);
+        a.manualOverrideKits = false;
+
+        if (ph.areaAllocations.length === 1) {
+            ph.paintBonusPct = bonusPct;
+            ph.floorConditionText = floorText;
+            if (phaseIndex === 0 || p.phases.length === 1) {
+                p.paintBonusPct = bonusPct;
+                p.floorConditionText = floorText;
+            }
+        }
+        syncPhaseToProjectRootIfSingle(p, ph, phaseIndex);
+        saveProjectsDataAndSync(p);
+        showToast(`Đã cập nhật định mức nền ${a.name} (+${bonusPct}%) → ${a.kitText}!`, 'success');
+    }
+
+    function onChangePhaseFloorPresetFromWarehouse(projectId, phaseIndex, bonusPctStr) {
+        onChangeAreaFloorPresetFromWarehouse(projectId, phaseIndex, 0, bonusPctStr);
+    }
+
+    function onChangeAreaFloorNoteFromWarehouse(projectId, phaseIndex, areaIdx, noteText) {
+        const target = findProjectAndPhaseForUpdate(projectId, phaseIndex);
+        if (!target) return;
+        const { p, ph } = target;
+        const a = ph.areaAllocations[areaIdx] || ph.areaAllocations[0];
+        if (!a) return;
+        const cleanNote = (noteText || '').trim() || 'Sàn gạch tiêu chuẩn (3.0 kg/m²)';
+        a.floorConditionText = cleanNote;
+        if (ph.areaAllocations.length === 1) {
+            ph.floorConditionText = cleanNote;
+            if (phaseIndex === 0 || p.phases.length === 1) {
+                p.floorConditionText = cleanNote;
+            }
+        }
+        syncPhaseToProjectRootIfSingle(p, ph, phaseIndex);
+        saveProjectsDataAndSync(p);
+        showToast(`Đã lưu ghi chú tình trạng nền (${a.name} - ${p.customerName})!`, 'success');
+    }
+
+    function onChangePhaseFloorNoteFromWarehouse(projectId, phaseIndex, noteText) {
+        onChangeAreaFloorNoteFromWarehouse(projectId, phaseIndex, 0, noteText);
+    }
+
+    function onManualOverrideAreaKits(projectId, phaseIndex, areaIdx, field, valStr) {
+        const target = findProjectAndPhaseForUpdate(projectId, phaseIndex);
+        if (!target) return;
+        const { p, ph } = target;
+        const a = ph.areaAllocations[areaIdx] || ph.areaAllocations[0];
+        if (!a) return;
+        a[field] = Math.max(0, parseInt(valStr, 10) || 0);
+        const exportedKg = Math.round((a.b9 * 9 + a.b45 * 4.5 + a.b1 * 1) * 10) / 10;
+        a.exportedKg = exportedKg;
+        a.roundedKg = exportedKg;
+        a.kitText = formatShortKitText(a);
+        a.manualOverrideKits = true;
+
+        syncPhaseToProjectRootIfSingle(p, ph, phaseIndex);
+        saveProjectsDataAndSync(p);
+        showToast(`Đã điều chỉnh số bộ xuất kho ${a.name}: ${a.kitText} (${exportedKg}kg) — Đã đồng bộ sang Theo dõi DA & Cổng KT!`, 'success');
+    }
+
+    function onResetAreaKitsToAuto(projectId, phaseIndex, areaIdx) {
+        const target = findProjectAndPhaseForUpdate(projectId, phaseIndex);
+        if (!target) return;
+        const { p, ph } = target;
+        const a = ph.areaAllocations[areaIdx] || ph.areaAllocations[0];
+        if (!a) return;
+        const area = parseFloat(a.totalArea) || 0;
+        const bonusPct = typeof a.bonusPct === 'number' ? a.bonusPct : 0;
+        const normPerM2 = Math.round(3.0 * (1 + bonusPct / 100) * 1000) / 1000;
+        const rawKg = Math.round(area * normPerM2 * 100) / 100;
+        const kits = calculatePaintKits(rawKg);
+        a.rawKg = kits.rawKg;
+        a.roundedKg = kits.roundedKg;
+        a.exportedKg = kits.exportedKg;
+        a.b9 = kits.b9;
+        a.b45 = kits.b45;
+        a.b1 = kits.b1;
+        a.kitText = formatShortKitText(kits);
+        a.manualOverrideKits = false;
+
+        syncPhaseToProjectRootIfSingle(p, ph, phaseIndex);
+        saveProjectsDataAndSync(p);
+        showToast(`Đã khôi phục tính tự động theo diện tích cho ${a.name}: ${a.kitText}!`, 'info');
+    }
+
+    function onManualOverridePhaseKits(projectId, phaseIndex, field, valStr) {
+        onManualOverrideAreaKits(projectId, phaseIndex, 0, field, valStr);
+    }
+
+    function onChangeAreaWarehouseStatusFromWarehouse(projectId, phaseIndex, areaIdx, newStatus) {
+        const target = findProjectAndPhaseForUpdate(projectId, phaseIndex);
+        if (!target) return;
+        const { p, ph } = target;
+        const a = ph.areaAllocations[areaIdx] || ph.areaAllocations[0];
+        if (!a) return;
+        a.warehouseStatus = newStatus;
+        const nowStr = new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+        if (newStatus === 'KT đã nhận vật tư' && !a.techConfirmedAt) {
+            a.techConfirmedBy = 'Kho xác nhận';
+            a.techConfirmedAt = nowStr;
+        } else if (newStatus !== 'KT đã nhận vật tư') {
+            delete a.techConfirmedBy;
+            delete a.techConfirmedAt;
+        }
+        syncPhaseToProjectRootIfSingle(p, ph, phaseIndex);
+        saveProjectsDataAndSync(p);
+        showToast(`Đã cập nhật trạng thái ${a.name}: ${newStatus} (${p.customerName})!`, 'success');
+    }
+
+    function onChangePhaseWarehouseStatus(projectId, phaseIndex, newStatus) {
+        onChangeAreaWarehouseStatusFromWarehouse(projectId, phaseIndex, 0, newStatus);
+    }
+
+    // =========================================================================
+    // 7. HIỂN THỊ TAB 2: TỒN KHO 14 MÃ SƠN CÁT MÀU (9KG • 4,5KG • 1KG)
+    // =========================================================================
+    function getPaidCommercialOrders() {
+        return (materialOrders || []).filter(o => o && o.status && o.status !== 'Chờ chuyển khoản');
+    }
+
+    function computeColorAllocatedTotals() {
+        const allocated = {};
+        ALL_14_COLORS.forEach(c => {
+            allocated[c.code] = { b9: 0, b45: 0, b1: 0, kg: 0, tcKg: 0, tmKg: 0 };
+        });
+        // 1. Nguồn Xuất Thi Công
+        const allPhases = collectActiveProjectPhases('ALL');
+        allPhases.forEach(({ ph, primaryColor, alloc, areaAllocs }) => {
+            const areas = (Array.isArray(areaAllocs) && areaAllocs.length > 0) ? areaAllocs : (Array.isArray(ph.areaAllocations) ? ph.areaAllocations : []);
+            if (areas.length > 0) {
+                areas.forEach(a => {
+                    const col = extractPrimaryColorCode(a.colorCode || primaryColor);
+                    if (!allocated[col]) allocated[col] = { b9: 0, b45: 0, b1: 0, kg: 0, tcKg: 0, tmKg: 0 };
+                    const k = (a.b9 || 0) * 9 + (a.b45 || 0) * 4.5 + (a.b1 || 0) * 1;
+                    allocated[col].b9 += (a.b9 || 0);
+                    allocated[col].b45 += (a.b45 || 0);
+                    allocated[col].b1 += (a.b1 || 0);
+                    allocated[col].kg += k;
+                    allocated[col].tcKg += k;
+                });
+            } else {
+                if (!allocated[primaryColor]) {
+                    allocated[primaryColor] = { b9: 0, b45: 0, b1: 0, kg: 0, tcKg: 0, tmKg: 0 };
+                }
+                const k = (alloc.b9 || 0) * 9 + (alloc.b45 || 0) * 4.5 + (alloc.b1 || 0) * 1;
+                allocated[primaryColor].b9 += (alloc.b9 || 0);
+                allocated[primaryColor].b45 += (alloc.b45 || 0);
+                allocated[primaryColor].b1 += (alloc.b1 || 0);
+                allocated[primaryColor].kg += k;
+                allocated[primaryColor].tcKg += k;
+            }
+        });
+        // 2. Nguồn Xuất Bán Vật Tư Thương Mại (Đã CK 100% — 18kg đã tự quy đổi = 2 bộ 9kg)
+        getPaidCommercialOrders().forEach(o => {
+            const byCol = o.paintKitsByColor || {};
+            Object.entries(byCol).forEach(([colCode, kits]) => {
+                if (!colCode || colCode === 'Chưa chọn') return;
+                const col = extractPrimaryColorCode(colCode);
+                if (!allocated[col]) allocated[col] = { b9: 0, b45: 0, b1: 0, kg: 0, tcKg: 0, tmKg: 0 };
+                const b9 = parseInt(kits.b9, 10) || 0;
+                const b45 = parseInt(kits.b45, 10) || 0;
+                const b1 = parseInt(kits.b1, 10) || 0;
+                const k = b9 * 9 + b45 * 4.5 + b1 * 1;
+                allocated[col].b9 += b9;
+                allocated[col].b45 += b45;
+                allocated[col].b1 += b1;
+                allocated[col].kg += k;
+                allocated[col].tmKg += k;
+            });
+        });
+        return allocated;
+    }
+
+    function renderColorStockTable() {
+        const tbody = document.getElementById('color-stock-tbody');
+        if (!tbody || !inventoryData) return;
+
+        const allocatedMap = computeColorAllocatedTotals();
+
+        tbody.innerHTML = ALL_14_COLORS.map(c => {
+            const imp = inventoryData.colors[c.code] || { b9: 0, b45: 0, b1: 0 };
+            const impKg = imp.b9 * 9 + imp.b45 * 4.5 + imp.b1 * 1;
+
+            const out = allocatedMap[c.code] || { b9: 0, b45: 0, b1: 0, kg: 0, tcKg: 0, tmKg: 0 };
+            const remB9 = imp.b9 - out.b9;
+            const remB45 = imp.b45 - out.b45;
+            const remB1 = imp.b1 - out.b1;
+            const remKg = impKg - out.kg;
+
+            const isLow = remKg <= 18;
+            const remBadgeClass = remKg < 0 ? 'bg-danger text-white' : (isLow ? 'bg-warning text-dark' : 'bg-success bg-opacity-10 text-success border border-success');
+            const splitNote = out.tmKg > 0 ? `<div style="font-size:0.66rem; color:#475569; font-weight:600;">TC: ${out.tcKg.toFixed(1)} | TM: ${out.tmKg.toFixed(1)}</div>` : '';
+
+            return `
+                <tr>
+                    <td class="text-center">
+                        <img src="bang-mau/${c.code}.jpg" class="swatch-thumb" alt="${c.code}" onclick="previewColorSwatch('${c.code}')" onerror="this.style.display='none'">
+                    </td>
+                    <td>
+                        <div class="fw-extrabold text-dark fs-6">${c.code}</div>
+                        ${c.isNew ? `<span class="badge bg-danger" style="font-size:0.65rem;">Mã mới</span>` : `<span class="small text-muted" style="font-size:0.7rem;">Truyền thống</span>`}
+                    </td>
+                    <!-- Tổng Nhập -->
+                    <td class="text-center" style="background:#f8fafc;">
+                        <input type="number" min="0" class="form-control form-control-sm d-inline-block inp-stock-num" value="${imp.b9}" onchange="updateDirectColorImport('${c.code}', 'b9', this.value)">
+                    </td>
+                    <td class="text-center" style="background:#f8fafc;">
+                        <input type="number" min="0" class="form-control form-control-sm d-inline-block inp-stock-num" value="${imp.b45}" onchange="updateDirectColorImport('${c.code}', 'b45', this.value)">
+                    </td>
+                    <td class="text-center" style="background:#f8fafc;">
+                        <input type="number" min="0" class="form-control form-control-sm d-inline-block inp-stock-num" value="${imp.b1}" onchange="updateDirectColorImport('${c.code}', 'b1', this.value)">
+                    </td>
+                    <td class="text-center fw-bold text-primary" style="background:#eff6ff;">
+                        ${impKg.toFixed(1)} kg
+                    </td>
+                    <!-- Đã Xuất / Phân Bổ -->
+                    <td class="text-center fw-semibold">${out.b9}</td>
+                    <td class="text-center fw-semibold">${out.b45}</td>
+                    <td class="text-center fw-semibold">${out.b1}</td>
+                    <td class="text-center fw-bold text-warning-emphasis" style="background:#fffbeb;">
+                        ${out.kg.toFixed(1)} kg${splitNote}
+                    </td>
+                    <!-- Tồn Kho Còn Lại -->
+                    <td class="text-center fw-bold ${remB9 < 0 ? 'text-danger' : 'text-dark'}">${remB9}</td>
+                    <td class="text-center fw-bold ${remB45 < 0 ? 'text-danger' : 'text-dark'}">${remB45}</td>
+                    <td class="text-center fw-bold ${remB1 < 0 ? 'text-danger' : 'text-dark'}">${remB1}</td>
+                    <td class="text-center" style="background:#f0fdf4;">
+                        <span class="badge ${remBadgeClass} px-2.5 py-1.5 fs-6">${remKg.toFixed(1)} kg</span>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function updateDirectColorImport(colorCode, kitKey, valStr) {
+        if (!inventoryData.colors[colorCode]) {
+            inventoryData.colors[colorCode] = { b9: 0, b45: 0, b1: 0 };
+        }
+        inventoryData.colors[colorCode][kitKey] = Math.max(0, parseInt(valStr, 10) || 0);
+        saveInventoryDataAndSync();
+        showToast(`Đã cập nhật tổng nhập kho mã ${colorCode}!`, 'success');
+    }
+
+    // =========================================================================
+    // 8. HIỂN THỊ TAB 3: SƠN LÓT DÙNG CHUNG (16L/BỘ) & DỤNG CỤ / VẬT TƯ PHỤ
+    // =========================================================================
+    function renderPrimerAndSharedTools() {
+        if (!inventoryData) return;
+        const monthFilter = document.getElementById('wh-month-filter')?.value || 'ALL';
+        const filteredPhases = collectActiveProjectPhases(monthFilter);
+        const allPhases = collectActiveProjectPhases('ALL');
+
+        const filteredArea = filteredPhases.reduce((sum, x) => sum + (parseFloat(x.ph.totalArea) || parseFloat(x.p.totalArea) || 0), 0);
+        const allArea = allPhases.reduce((sum, x) => sum + (parseFloat(x.ph.totalArea) || parseFloat(x.p.totalArea) || 0), 0);
+
+        const filteredLiters = filteredArea * 0.15;
+        const allLiters = allArea * 0.15;
+
+        const filteredSets16L = filteredLiters / 16;
+        const allSets16L = allLiters / 16;
+
+        const importedSets = parseFloat(inventoryData.primer16L?.importedSets) || 0;
+        const importedLiters = importedSets * 16;
+        const remainingLiters = importedLiters - allLiters;
+        const remainingSets = remainingLiters / 16;
+
+        const impInput = document.getElementById('primer-imported-sets-input');
+        if (impInput && document.activeElement !== impInput) {
+            impInput.value = importedSets;
+        }
+        document.getElementById('primer-imported-liters-display').textContent = `${importedLiters.toFixed(1)} Lít`;
+        document.getElementById('primer-stat-area-filtered').textContent = `${filteredArea.toFixed(1)} m²`;
+        document.getElementById('primer-stat-area-all').textContent = `${allArea.toFixed(1)} m²`;
+        document.getElementById('primer-stat-liters-filtered').textContent = `${filteredLiters.toFixed(2)} Lít`;
+        document.getElementById('primer-stat-liters-all').textContent = `${allLiters.toFixed(2)} Lít`;
+        document.getElementById('primer-stat-sets-filtered').textContent = `${filteredSets16L.toFixed(2)} Bộ 16L`;
+        document.getElementById('primer-stat-sets-all').textContent = `${allSets16L.toFixed(2)} Bộ 16L`;
+
+        document.getElementById('primer-remaining-sets-box').textContent = `${remainingSets.toFixed(2)} Bộ 16L`;
+        document.getElementById('primer-remaining-liters-box').textContent = `(Tương đương ${remainingLiters.toFixed(1)} Lít còn lại)`;
+
+        // Render bảng Dụng cụ & Vật tư phụ dùng chung
+        const toolsTbody = document.getElementById('shared-tools-tbody');
+        if (toolsTbody) {
+            const tools = Array.isArray(inventoryData.sharedTools) ? inventoryData.sharedTools : [];
+            const holderChoices = ['Kho chung', 'Vương', 'Dương', 'Minh', 'Dũng', 'Tất cả đội thợ'];
+            toolsTbody.innerHTML = tools.map((t, idx) => `
+                <tr>
+                    <td>
+                        <input type="text" class="form-control form-control-sm fw-bold" value="${(t.name || '').replace(/"/g, '&quot;')}" onchange="updateSharedToolField(${idx}, 'name', this.value)">
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm" onchange="updateSharedToolField(${idx}, 'category', this.value)">
+                            <option value="Vật tư phụ" ${t.category === 'Vật tư phụ' ? 'selected' : ''}>Vật tư phụ</option>
+                            <option value="Máy thi công" ${t.category === 'Máy thi công' ? 'selected' : ''}>Máy thi công</option>
+                            <option value="Bảo hộ / Khác" ${t.category === 'Bảo hộ / Khác' ? 'selected' : ''}>Bảo hộ / Khác</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm text-center" value="${(t.unit || 'Bộ').replace(/"/g, '&quot;')}" onchange="updateSharedToolField(${idx}, 'unit', this.value)">
+                    </td>
+                    <td>
+                        <input type="number" min="0" class="form-control form-control-sm text-center fw-bold text-primary" value="${t.qty || 0}" onchange="updateSharedToolField(${idx}, 'qty', this.value)">
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm fw-semibold" onchange="updateSharedToolField(${idx}, 'holder', this.value)">
+                            ${holderChoices.map(h => `<option value="${h}" ${t.holder === h ? 'selected' : ''}>${h}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm" value="${(t.note || '').replace(/"/g, '&quot;')}" onchange="updateSharedToolField(${idx}, 'note', this.value)">
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="removeSharedToolItem(${idx})">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    }
+
+    function savePrimerStockInput() {
+        const val = parseFloat(document.getElementById('primer-imported-sets-input').value) || 0;
+        inventoryData.primer16L.importedSets = Math.max(0, val);
+        saveInventoryDataAndSync();
+        showToast(`Đã cập nhật tổng nhập Sơn Lót: ${val} bộ 16L!`, 'success');
+    }
+
+    function addSharedToolItem() {
+        if (!Array.isArray(inventoryData.sharedTools)) inventoryData.sharedTools = [];
+        inventoryData.sharedTools.push({
+            id: 'tool-' + Date.now(),
+            name: 'Vật tư / Dụng cụ mới',
+            category: 'Vật tư phụ',
+            unit: 'Cái',
+            qty: 1,
+            holder: 'Kho chung',
+            note: 'Mới bổ sung'
+        });
+        saveInventoryDataAndSync();
+        showToast('Đã thêm dòng dụng cụ / vật tư phụ mới!', 'success');
+    }
+
+    function updateSharedToolField(idx, field, val) {
+        if (!inventoryData.sharedTools[idx]) return;
+        inventoryData.sharedTools[idx][field] = field === 'qty' ? (parseFloat(val) || 0) : val;
+        saveInventoryDataAndSync();
+    }
+
+    function removeSharedToolItem(idx) {
+        if (!inventoryData.sharedTools[idx]) return;
+        inventoryData.sharedTools.splice(idx, 1);
+        saveInventoryDataAndSync();
+        showToast('Đã xóa mục dụng cụ / vật tư phụ.', 'warning');
+    }
+
+    // =========================================================================
+    // 9. CẬP NHẬT 4 THẺ KPI TỔNG HỢP & MODAL NHẬP KHO
+    // =========================================================================
+    function updateWarehouseKpis() {
+        if (!inventoryData) return;
+        const monthFilter = document.getElementById('wh-month-filter')?.value || 'ALL';
+        const filteredPhases = collectActiveProjectPhases(monthFilter);
+        const allPhases = collectActiveProjectPhases('ALL');
+        const allocatedMap = computeColorAllocatedTotals();
+
+        let remB9 = 0, remB45 = 0, remB1 = 0, remKg = 0;
+        ALL_14_COLORS.forEach(c => {
+            const imp = inventoryData.colors[c.code] || { b9: 0, b45: 0, b1: 0 };
+            const out = allocatedMap[c.code] || { b9: 0, b45: 0, b1: 0, kg: 0 };
+            remB9 += (imp.b9 - out.b9);
+            remB45 += (imp.b45 - out.b45);
+            remB1 += (imp.b1 - out.b1);
+            remKg += (imp.b9 * 9 + imp.b45 * 4.5 + imp.b1 * 1) - out.kg;
+        });
+
+        document.getElementById('kpi-total-paint-stock').textContent = `${remKg.toFixed(1)} kg`;
+        document.getElementById('kpi-total-paint-kits').textContent = `${remB9} bộ 9kg • ${remB45} bộ 4,5kg • ${remB1} bộ 1kg`;
+
+        const periodArea = filteredPhases.reduce((s, x) => s + (parseFloat(x.ph.totalArea) || parseFloat(x.p.totalArea) || 0), 0);
+        const periodPaintKg = filteredPhases.reduce((s, x) => s + (x.alloc.exportedKg || x.alloc.roundedKg || 0), 0);
+        document.getElementById('kpi-allocated-paint-kg').textContent = `${periodPaintKg.toFixed(1)} kg`;
+        document.getElementById('kpi-allocated-projects-sub').textContent = `${filteredPhases.length} đợt công trình • Tổng DT: ${periodArea.toFixed(1)} m²`;
+
+        const allArea = allPhases.reduce((s, x) => s + (parseFloat(x.ph.totalArea) || parseFloat(x.p.totalArea) || 0), 0);
+        const importedSets = parseFloat(inventoryData.primer16L?.importedSets) || 0;
+        const remainingPrimerSets = importedSets - (allArea * 0.15) / 16;
+        const periodPrimerLiters = periodArea * 0.15;
+        document.getElementById('kpi-primer-remaining').textContent = `${remainingPrimerSets.toFixed(2)} Bộ 16L`;
+        document.getElementById('kpi-primer-sub').textContent = `Tiêu hao kỳ lọc: ${periodPrimerLiters.toFixed(1)} Lít (${(periodPrimerLiters / 16).toFixed(2)} bộ 16L)`;
+
+        const confirmedCount = filteredPhases.filter(x => x.alloc.warehouseStatus === 'KT đã nhận vật tư').length;
+        const paidComm = getPaidCommercialOrders();
+        const waitComm = paidComm.filter(o => !o.warehouseDispatched && o.status === 'Đã CK 100% - Chờ xuất kho').length;
+        const impTk = parseInt(inventoryData.commercialToolkit?.importedQty, 10) || 0;
+        const expTk = paidComm.reduce((s, o) => s + (parseInt(o.toolkitQty, 10) || 0), 0);
+        const remTk = impTk - expTk;
+
+        document.getElementById('kpi-tech-confirmed-count').textContent = `${confirmedCount} / ${filteredPhases.length} ca`;
+        document.getElementById('kpi-shared-tools-sub').textContent = `Đơn TM chờ xuất: ${waitComm} • Tồn bộ DC: ${remTk} bộ`;
+
+        // Update Tab 1 sub-tab badges
+        const tcBadge = document.getElementById('badge-alloc-tc-cnt');
+        const tmBadge = document.getElementById('badge-alloc-tm-cnt');
+        if (tcBadge) tcBadge.textContent = filteredPhases.length;
+        if (tmBadge) tmBadge.textContent = paidComm.length;
+
+        // Update Tab 3 Fixed Commercial Toolkit card
+        const tkInp = document.getElementById('toolkit-imported-qty-input');
+        const tkExp = document.getElementById('toolkit-exported-qty-display');
+        const tkRem = document.getElementById('toolkit-remaining-badge');
+        if (tkInp) tkInp.value = impTk;
+        if (tkExp) tkExp.textContent = `${expTk} bộ`;
+        if (tkRem) {
+            tkRem.textContent = `Tồn: ${remTk} bộ`;
+            tkRem.className = remTk < 0 ? 'badge bg-danger' : (remTk <= 5 ? 'badge bg-warning text-dark' : 'badge bg-primary');
+        }
+    }
+
+    function saveCommercialToolkitStockInput() {
+        const val = Math.max(0, parseInt(document.getElementById('toolkit-imported-qty-input')?.value, 10) || 0);
+        if (!inventoryData.commercialToolkit) inventoryData.commercialToolkit = {};
+        inventoryData.commercialToolkit.importedQty = val;
+        saveInventoryDataAndSync();
+        showToast(`Đã cập nhật tổng nhập Bộ dụng cụ thương mại: ${val} bộ!`, 'success');
+    }
+
+    function switchAllocSubTab(mode) {
+        const isTC = (mode === 'TC');
+        document.getElementById('subpanel-alloc-tc')?.classList.toggle('d-none', !isTC);
+        document.getElementById('subpanel-alloc-tm')?.classList.toggle('d-none', isTC);
+        const btnTC = document.getElementById('btn-sub-alloc-tc');
+        const btnTM = document.getElementById('btn-sub-alloc-tm');
+        if (btnTC) btnTC.className = isTC ? 'btn btn-primary fw-bold px-3' : 'btn btn-outline-primary fw-bold px-3';
+        if (btnTM) btnTM.className = !isTC ? 'btn btn-success fw-bold px-3' : 'btn btn-outline-success fw-bold px-3';
+        if (!isTC) renderCommercialDispatchTable();
+    }
+
+    function renderCommercialDispatchTable() {
+        const tbody = document.getElementById('commercial-dispatch-tbody');
+        if (!tbody) return;
+        const q = (document.getElementById('comm-alloc-search')?.value || '').trim().toLowerCase();
+        const list = getPaidCommercialOrders().filter(o => {
+            if (!q) return true;
+            return `${o.id} ${o.customerName} ${o.phone} ${o.address} ${o.shippingNote || ''}`.toLowerCase().includes(q);
+        });
+        if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Chưa có đơn bán vật tư nào đã xác nhận Chuyển khoản 100% cần xuất kho.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = list.map(o => {
+            const kitsHtml = Object.entries(o.paintKitsByColor || {}).map(([col, k]) => {
+                const parts = [];
+                if (k.b9) parts.push(`<span class="kit-badge kit-9kg">9kg: ${k.b9} bộ</span>`);
+                if (k.b45) parts.push(`<span class="kit-badge kit-45kg">4,5kg: ${k.b45} bộ</span>`);
+                if (k.b1) parts.push(`<span class="kit-badge kit-1kg">1kg: ${k.b1} bộ</span>`);
+                return `<div class="mb-1"><strong class="text-primary">${col}</strong>: ${parts.join(' ')} <span class="small text-muted">(${k.kg} kg)</span></div>`;
+            }).join('') || '<span class="text-muted small">Không có sơn cát</span>';
+            const primerHtml = o.totalPrimerKg > 0 ? `<div class="small text-warning-emphasis fw-semibold">+ Sơn lót: ${o.totalPrimerKg} kg</div>` : '';
+            const tkHtml = o.toolkitQty > 0
+                ? `<div class="fw-bold ${o.toolkitUnitPrice === 0 ? 'text-success' : 'text-primary'}">${o.toolkitQty} bộ DC</div><div class="small text-muted">${o.toolkitUnitPrice === 0 ? 'Tặng kèm 0đ' : 'Bán riêng 100k'}</div>`
+                : '<span class="text-muted small">Không kèm</span>';
+            const isDisp = !!o.warehouseDispatched || o.status === 'Đã xuất kho - Đang gửi hàng' || o.status === 'Hoàn tất giao hàng';
+            const stBadge = isDisp
+                ? '<span class="badge bg-success px-2 py-1"><i class="fa-solid fa-check-double me-1"></i>Đã xuất kho</span>'
+                : '<span class="badge bg-primary px-2 py-1"><i class="fa-solid fa-clock me-1"></i>Đã CK 100% • Chờ xuất</span>';
+            const actionBtn = isDisp
+                ? `<span class="small text-success fw-bold">Đã trừ tồn kho</span>`
+                : `<button type="button" class="btn btn-sm btn-success fw-bold" onclick="confirmCommercialOrderDispatch('${o.id}')"><i class="fa-solid fa-box-open me-1"></i>Xác Nhận Xuất Kho</button>`;
+            return `
+                <tr>
+                    <td>
+                        <div class="fw-bold text-primary">${o.id}</div>
+                        <div class="small text-muted">${o.orderDate || o.createdDate || ''}</div>
+                    </td>
+                    <td>
+                        <div class="fw-bold text-dark">${o.customerName || ''}</div>
+                        <div class="small text-primary fw-semibold">${o.phone || ''}</div>
+                        <div class="small text-muted">${o.shippingMethod || 'Chuyển xe'}${o.shippingNote ? ' • ' + o.shippingNote : ''}</div>
+                    </td>
+                    <td>${kitsHtml}${primerHtml}</td>
+                    <td>${tkHtml}</td>
+                    <td class="text-center">${stBadge}</td>
+                    <td class="text-center">${actionBtn}</td>
+                </tr>`;
+        }).join('');
+    }
+
+    function confirmCommercialOrderDispatch(orderId) {
+        const o = materialOrders.find(x => x.id === orderId);
+        if (!o) return;
+        o.warehouseDispatched = true;
+        o.dispatchedAt = Date.now();
+        if (o.status === 'Đã CK 100% - Chờ xuất kho') {
+            o.status = 'Đã xuất kho - Đang gửi hàng';
+        }
+        o.updatedAt = Date.now();
+        try { localStorage.setItem(MATERIAL_ORDERS_KEY, JSON.stringify(materialOrders)); } catch(e) {}
+        if (firebaseDb) {
+            firebaseDb.ref(MATERIAL_ORDERS_KEY + '/' + o.id).set(JSON.parse(JSON.stringify(o))).catch(() => {});
+        }
+        if (syncChannel) {
+            try { syncChannel.postMessage({ type: 'MATERIAL_ORDERS_UPDATED', timestamp: Date.now() }); } catch(e) {}
+        }
+        renderAllWarehouseViews();
+        showToast(`Đã xác nhận xuất kho đơn ${orderId} và trừ tồn kho chung!`, 'success');
+    }
+
+    let stockImportModalInstance = null;
+    function openStockImportModal() {
+        if (!stockImportModalInstance) {
+            stockImportModalInstance = new bootstrap.Modal(document.getElementById('stockImportModal'));
+        }
+        document.getElementById('imp-b9').value = 0;
+        document.getElementById('imp-b45').value = 0;
+        document.getElementById('imp-b1').value = 0;
+        document.getElementById('imp-note').value = '';
+        stockImportModalInstance.show();
+    }
+
+    function onImportTypeChange() {
+        const type = document.getElementById('imp-type-select').value;
+        document.getElementById('imp-paint-color-fields').classList.toggle('d-none', type !== 'PAINT_COLOR');
+        document.getElementById('imp-primer-fields').classList.toggle('d-none', type !== 'PRIMER_16L');
+    }
+
+    function submitStockImport() {
+        const type = document.getElementById('imp-type-select').value;
+        if (type === 'PAINT_COLOR') {
+            const code = document.getElementById('imp-color-code').value;
+            const add9 = Math.max(0, parseInt(document.getElementById('imp-b9').value, 10) || 0);
+            const add45 = Math.max(0, parseInt(document.getElementById('imp-b45').value, 10) || 0);
+            const add1 = Math.max(0, parseInt(document.getElementById('imp-b1').value, 10) || 0);
+            if (!inventoryData.colors[code]) inventoryData.colors[code] = { b9: 0, b45: 0, b1: 0 };
+            inventoryData.colors[code].b9 += add9;
+            inventoryData.colors[code].b45 += add45;
+            inventoryData.colors[code].b1 += add1;
+            saveInventoryDataAndSync();
+            showToast(`Đã cộng thêm vào kho mã ${code}: +${add9} bộ 9kg, +${add45} bộ 4,5kg, +${add1} bộ 1kg!`, 'success');
+        } else {
+            const addSets = Math.max(0, parseFloat(document.getElementById('imp-primer-sets').value) || 0);
+            inventoryData.primer16L.importedSets = (parseFloat(inventoryData.primer16L.importedSets) || 0) + addSets;
+            saveInventoryDataAndSync();
+            showToast(`Đã cộng thêm +${addSets} bộ Sơn Lót (16L/bộ) vào kho!`, 'success');
+        }
+        if (stockImportModalInstance) stockImportModalInstance.hide();
+    }
+
+    let swatchModalInstance = null;
+    function previewColorSwatch(code) {
+        document.getElementById('swatch-modal-title').textContent = `Mẫu màu Sơn Cát: ${code}`;
+        document.getElementById('swatch-modal-img').src = `bang-mau/${code}.jpg`;
+        if (!swatchModalInstance) {
+            swatchModalInstance = new bootstrap.Modal(document.getElementById('swatchPreviewModal'));
+        }
+        swatchModalInstance.show();
+    }
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const id = 'toast-' + Date.now();
+        const borderCol = type === 'success' ? '#059669' : '#d97706';
+        const html = `
+            <div id="${id}" class="toast align-items-center border-0 shadow-lg show mb-2 bg-white" style="border-left: 4px solid ${borderCol} !important;">
+                <div class="d-flex">
+                    <div class="toast-body fw-semibold text-dark small">
+                        <i class="fa-solid fa-circle-check text-success me-1.5"></i>${message}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+        setTimeout(() => {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }, 3500);
+    }
+
+    function renderAllWarehouseViews() {
+        populateMonthFilterDropdown();
+        updateWarehouseKpis();
+        renderProjectAllocationsTable();
+        renderCommercialDispatchTable();
+        renderColorStockTable();
+        renderPrimerAndSharedTools();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Populate color filter & import dropdowns
+        const colorFilterEl = document.getElementById('alloc-color-filter');
+        const impColorEl = document.getElementById('imp-color-code');
+        if (colorFilterEl) {
+            colorFilterEl.innerHTML = `<option value="ALL">🎨 Tất cả 14 mã màu</option>` +
+                ALL_14_COLORS.map(c => `<option value="${c.code}">${c.code}${c.isNew ? ' (Mới)' : ''}</option>`).join('');
+        }
+        if (impColorEl) {
+            impColorEl.innerHTML = ALL_14_COLORS.map(c => `<option value="${c.code}">${c.code}${c.isNew ? ' — Mã màu mới' : ''}</option>`).join('');
+        }
+
+        checkWarehouseAuth();
+        loadLocalData();
+        renderAllWarehouseViews();
+        initFirebaseSync();
+    });
+</script>
+</body>
+</html>

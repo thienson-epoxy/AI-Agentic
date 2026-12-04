@@ -1,0 +1,3458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Cổng Giao Việc & Báo Cáo Hiện Trường Kỹ Thuật - Thiên Sơn Epoxy</title>
+    <!-- Google Fonts: Be Vietnam Pro (Chuẩn Tiếng Việt 100%) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Firebase SDK (Compat v9) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --primary-navy: #1e3a8a;
+            --primary-accent: #2563eb;
+            --success-color: #16a34a;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --purple-color: #7c3aed;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --font-main: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            font-family: var(--font-main);
+            font-synthesis: none;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            padding-bottom: 80px;
+            margin: 0;
+        }
+
+        /* Header Banner Mobile-First */
+        .tech-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
+            color: white;
+            padding: 18px 0;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
+            border-bottom: 3px solid #3b82f6;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+
+        /* Tech Selector Bar */
+        .tech-selector-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 16px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        }
+
+        .tech-pill-btn {
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tech-pill-btn:hover {
+            border-color: var(--primary-accent);
+            background: #eff6ff;
+            color: var(--primary-accent);
+            transform: translateY(-1px);
+        }
+
+        .tech-pill-btn.active {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .tech-role-tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* KPI Mini Cards */
+        .kpi-mini-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            height: 100%;
+        }
+
+        .kpi-mini-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+        }
+
+        .kpi-mini-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        /* Job Field Card */
+        .job-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .job-card:hover {
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09);
+        }
+
+        .job-card.status-cho-thi-cong {
+            border-left: 6px solid #2563eb;
+        }
+
+        .job-card.status-dang-thi-cong {
+            border-left: 6px solid #f59e0b;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 18%);
+        }
+
+        .job-card.status-da-hoan-thanh,
+        .job-card.status-da-thanh-toan {
+            border-left: 6px solid #16a34a;
+        }
+
+        .job-card.status-chua-thanh-toan {
+            border-left: 6px solid #dc2626;
+            background: linear-gradient(180deg, #fef2f2 0%, #ffffff 18%);
+        }
+
+        .job-card.status-cho-xac-nhan {
+            border-left: 6px solid #d97706;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 20%);
+        }
+
+        .job-card.status-am-chua-lam {
+            border-left: 6px solid #7c3aed;
+            background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 22%);
+        }
+
+        .job-card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .job-card-body {
+            padding: 16px 18px;
+        }
+
+        .job-card-footer {
+            padding: 10px 16px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Clean, Concise Field Slip Layout */
+        .job-slip-box {
+            background: #ffffff;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            color: #0f172a;
+        }
+
+        .slip-line {
+            margin-bottom: 3px;
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .slip-label {
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .slip-items-block {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #1e3a8a;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin: 6px 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .btn-3d {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 700;
+            border-radius: 10px;
+        }
+
+        .btn-3d:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-3d:active {
+            transform: translateY(1px);
+        }
+
+        .kt-action-btn {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 11px !important;
+            font-size: 0.78rem !important;
+            font-weight: 700 !important;
+            border-radius: 8px !important;
+            white-space: nowrap;
+            line-height: 1;
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        .kt-action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+        }
+
+        .kt-action-btn:active {
+            transform: translateY(0);
+        }
+
+        .kt-pay-pill {
+            display: inline-flex;
+            align-items: center;
+            height: 32px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+            transition: all 0.18s ease;
+        }
+
+        .kt-pay-pill:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 99999;
+        }
+
+        @media (max-width: 576px) {
+            .tech-header {
+                padding: 14px 0;
+            }
+            .job-card-header, .job-card-body, .job-card-footer {
+                padding: 12px 14px;
+            }
+            .kpi-mini-val {
+                font-size: 1.15rem;
+            }
+        }
+
+        body.in-iframe-workspace .tech-header {
+            display: none !important;
+        }
+        body.in-iframe-workspace > .container {
+            padding-top: 12px;
+        }
+    
+        /* =========================================================
+           NÂNG CẤP UI/UX SẮC NÉT, LƯỚI 2 CỘT DESKTOP & GỌN MOBILE - CỔNG KỸ THUẬT
+           ========================================================= */
+        .tech-header {
+            padding: 12px 0 !important;
+            margin-bottom: 14px !important;
+        }
+        .tech-selector-card {
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            padding: 12px 14px !important;
+            margin-bottom: 12px !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+        }
+        .kpi-mini-card {
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 9px !important;
+            padding: 10px 12px !important;
+        }
+        .kpi-mini-val {
+            font-variant-numeric: tabular-nums !important;
+            margin-top: 2px !important;
+            margin-bottom: 0 !important;
+        }
+        /* Bố trí 1 cột duy nhất theo trục dọc (dễ theo dõi theo thứ tự ưu tiên từ trên xuống dưới) */
+        #field-jobs-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            align-items: start;
+        }
+        .job-card {
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 11px !important;
+            margin-bottom: 0 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .job-card-header {
+            padding: 10px 14px !important;
+            border-bottom: 1.5px solid #e2e8f0 !important;
+        }
+        .job-card-body {
+            padding: 12px 14px !important;
+            flex: 1;
+        }
+        .job-card-footer {
+            padding: 10px 14px !important;
+            border-top: 1.5px solid #e2e8f0 !important;
+        }
+        .slip-items-block {
+            border: 1.5px solid #cbd5e1 !important;
+            border-left: 4px solid #1e3a8a !important;
+            border-radius: 8px !important;
+            padding: 8px 10px !important;
+            margin: 8px 0 !important;
+            background: #f8fafc !important;
+        }
+        .kt-summary-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 7px 11px;
+            margin-top: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+</style>
+</head>
+<body>
+
+<!-- Toast Notification -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Top Sticky Header -->
+<header class="tech-header">
+    <div class="container-xl">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fa-solid fa-helmet-safety me-1"></i>HIỆN TRƯỜNG</span>
+                    <h4 class="fw-bold mb-0 fs-5">CỔNG GIAO VIỆC & HIỆN TRƯỜNG KỸ THUẬT</h4>
+                </div>
+                <div class="text-white-50 small mt-0.5">
+                    Đồng bộ Lịch Thi Công • Phối Hợp Đội Thợ • Đầu Mối Liên Hệ KH • Báo Cáo Hoàn Thành Tự Động
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-info text-white fw-semibold" onclick="openFirebaseModal()">
+                    <i class="fa-solid fa-cloud me-1"></i> Cloud <span class="badge bg-secondary firebase-status-badge">Cục bộ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container-xl">
+    <!-- 1. CHỌN KỸ THUẬT VIÊN & PHÂN QUYỀN THEO TÀI KHOẢN -->
+    <div class="tech-selector-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <div class="fw-bold text-dark" style="font-size: 0.92rem;" id="tech-selector-label">
+                <i class="fa-solid fa-user-gear text-primary me-1"></i>CHỌN KỸ THUẬT VIÊN ĐANG LÀM VIỆC (XEM LỊCH & ĐỒNG ĐỘI PHỐI HỢP):
+            </div>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" id="active-tech-group-badge">
+                Đang xem: Tất cả đội thợ (4 KTV)
+            </span>
+        </div>
+
+        <!-- Nút chọn nhanh Kỹ thuật viên chia rõ 2 nhóm: Kỹ thuật quay dựng & Kỹ thuật thuần túy -->
+        <div class="d-flex flex-wrap gap-2 mb-3" id="tech-pills-row">
+            <button type="button" class="tech-pill-btn active" id="pill-tech-ALL" onclick="selectActiveTech('ALL')">
+                <i class="fa-solid fa-users"></i>
+                <span>Tất cả Đội thợ</span>
+            </button>
+
+            <!-- Nhóm Kỹ thuật (Vương, Dương) -->
+            <button type="button" class="tech-pill-btn" id="pill-tech-Vương" onclick="selectActiveTech('Vương')">
+                <i class="fa-solid fa-video text-info"></i>
+                <span>Trần Đại Vương</span>
+            </button>
+            <button type="button" class="tech-pill-btn" id="pill-tech-Dương" onclick="selectActiveTech('Dương')">
+                <i class="fa-solid fa-video text-info"></i>
+                <span>Trần Văn Dương</span>
+            </button>
+
+            <!-- Nhóm Kỹ thuật (Minh, Dũng) -->
+            <button type="button" class="tech-pill-btn" id="pill-tech-Minh" onclick="selectActiveTech('Minh')">
+                <i class="fa-solid fa-screwdriver-wrench text-secondary"></i>
+                <span>Vương Văn Minh</span>
+            </button>
+            <button type="button" class="tech-pill-btn" id="pill-tech-Dũng" onclick="selectActiveTech('Dũng')">
+                <i class="fa-solid fa-screwdriver-wrench text-secondary"></i>
+                <span>Dương Văn Dũng</span>
+            </button>
+        </div>
+
+        <!-- Bộ lọc Thời gian & Trạng thái -->
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-4">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" id="field-search-input" class="form-control" placeholder="Tìm tên KH, SĐT, địa chỉ, mã màu..." oninput="renderFieldJobs()">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <select id="field-date-filter" class="form-select form-select-sm fw-semibold" onchange="renderFieldJobs()">
+                    <option value="ALL" selected>📅 Tất cả ngày thi công</option>
+                    <option value="TODAY">🔥 Lịch Hôm nay</option>
+                    <option value="TOMORROW">⏭️ Lịch Ngày mai</option>
+                    <option value="THIS_MONTH">📆 Trong Tháng này</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <select id="field-status-filter" class="form-select form-select-sm fw-semibold" onchange="renderFieldJobs()">
+                    <option value="ALL">⚡ Tất cả trạng thái</option>
+                    <option value="ACTIVE_ONLY">🛠️ Việc cần làm (Chờ + Đang làm)</option>
+                    <option value="Chờ thi công">⏳ Chờ thi công</option>
+                    <option value="Đang thi công">🚧 Đang thi công</option>
+                    <option value="Chưa thanh toán">💳 Chưa thanh toán</option>
+                    <option value="CHO_XAC_NHAN">🕒 Chờ xác nhận tiền</option>
+                    <option value="DONE_ONLY">✅ Đã hoàn thành / Đã nhận đủ tiền</option>
+                    <option value="Ẩm chưa làm">💧 Ẩm chưa làm</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="loadDataAndRender()">
+                    <i class="fa-solid fa-rotate me-1"></i> Làm mới
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. THẺ KPI TỔNG HỢP CÔNG VIỆC TRONG THÁNG (GỌN SẮC NÉT) -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-mini-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="kpi-mini-label">Việc Cần Thi Công</span>
+                    <i class="fa-solid fa-person-digging text-primary"></i>
+                </div>
+                <div class="kpi-mini-val text-primary" id="kpi-field-pending">0 ca</div>
+                <span id="kpi-field-pending-sub" class="d-none"></span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-mini-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="kpi-mini-label">Đã Xong Tháng Này</span>
+                    <i class="fa-solid fa-circle-check text-success"></i>
+                </div>
+                <div class="kpi-mini-val text-success" id="kpi-field-done">0 công</div>
+                <span id="kpi-field-done-sub" class="d-none"></span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-mini-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="kpi-mini-label">Đã Liên Hệ KH</span>
+                    <i class="fa-solid fa-phone-volume text-info"></i>
+                </div>
+                <div class="kpi-mini-val text-info" id="kpi-field-lead">0 ca</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-mini-card" style="background: linear-gradient(135deg, #eff6ff, #ffffff); border-color: #93c5fd !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="kpi-mini-label text-primary">Ca Phối Hợp Đội Nhóm</span>
+                    <i class="fa-solid fa-users-gear text-primary"></i>
+                </div>
+                <div class="kpi-mini-val text-primary" id="kpi-field-teamwork">0 ca</div>
+                <span id="kpi-field-teamwork-sub" class="d-none"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. DANH SÁCH THẺ GIAO VIỆC HIỆN TRƯỜNG (MOBILE CARDS) -->
+    <div id="field-jobs-container">
+        <!-- Rendered dynamically via JS -->
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 1: BÁO CÁO HOÀN THÀNH & NGHIỆM THU HIỆN TRƯỜNG (1 CHẠM)             -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="completeJobModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #15803d, #16a34a);">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-circle-check me-2"></i>Xác Nhận Hoàn Thành Thi Công
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3 p-md-4">
+                <input type="hidden" id="comp-project-id">
+                <input type="hidden" id="comp-phase-idx">
+
+                <!-- Thông tin tóm tắt công trình -->
+                <div class="p-3 rounded border bg-light mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-primary" id="comp-phase-badge">Lần 1</span>
+                        <span class="badge bg-warning text-dark border" id="comp-district-badge">NỘI THÀNH</span>
+                    </div>
+                    <div class="fw-bold text-dark fs-6" id="comp-cust-name">---</div>
+                    <div class="small text-muted mb-2" id="comp-cust-addr">---</div>
+                    <div class="p-2 rounded bg-white border small" id="comp-wage-preview">
+                        <!-- Hiển thị tổ kỹ thuật hoàn thành (không công khai mức lương cá nhân) -->
+                    </div>
+                </div>
+
+                <!-- Đối soát số tiền cần thu của khách khi bàn giao (Không hiển thị Tổng HĐ & Tạm ứng) -->
+                <div class="p-3 rounded border mb-3" style="background: #fef2f2; border-color: #fecaca !important;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="small fw-bold text-danger"><i class="fa-solid fa-hand-holding-dollar me-1"></i>Số tiền cần thu khách khi bàn giao:</span>
+                        <span class="fw-bold fs-5 text-danger" id="comp-remaining-amount">0 đ</span>
+                    </div>
+                </div>
+
+                <!-- Chọn Trạng thái sau khi hoàn thành -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark mb-1.5">1. Báo cáo tình trạng thanh toán khi hoàn thành (Mặc định: Chưa thanh toán):</label>
+                    <div class="d-flex flex-column gap-2">
+                        <label class="d-flex align-items-start gap-2 p-2.5 rounded border bg-white" style="cursor:pointer; border-color:#fca5a5 !important; background:#fef2f2 !important;">
+                            <input class="form-check-input mt-1" type="radio" name="compStatusMode" value="Chưa thanh toán" checked>
+                            <div class="small">
+                                <div class="fw-bold text-danger">⏳ Hoàn thành thi công — Chưa thanh toán (Mặc định)</div>
+                                <div class="text-muted" style="font-size:0.76rem;">Tự động chấm công ngay cho Kỹ thuật; khách thanh toán sau hoặc chưa chốt hình thức.</div>
+                            </div>
+                        </label>
+                        <label class="d-flex align-items-start gap-2 p-2.5 rounded border bg-white" style="cursor:pointer; border-color:#fde68a !important; background:#fffbeb !important;">
+                            <input class="form-check-input mt-1" type="radio" name="compStatusMode" value="Trả tiền mặt">
+                            <div class="small">
+                                <div class="fw-bold text-warning" style="color:#b45309 !important;">💵 Báo khách trả tiền mặt (Chờ KD/Tài chính xác nhận)</div>
+                                <div class="text-muted" style="font-size:0.76rem;">Gửi báo cáo đã thu tiền mặt về Công ty đối soát; khi Công ty nhận đủ sẽ bật xanh "ĐÃ NHẬN ĐỦ TIỀN".</div>
+                            </div>
+                        </label>
+                        <label class="d-flex align-items-start gap-2 p-2.5 rounded border bg-white" style="cursor:pointer; border-color:#bfdbfe !important; background:#eff6ff !important;">
+                            <input class="form-check-input mt-1" type="radio" name="compStatusMode" value="Đã chuyển khoản">
+                            <div class="small">
+                                <div class="fw-bold text-primary">🏦 Đã chuyển khoản (Chờ KD/Tài chính xác nhận)</div>
+                                <div class="text-muted" style="font-size:0.76rem;">Gửi báo cáo khách đã chuyển khoản về Công ty đối soát; khi Công ty nhận đủ sẽ bật xanh "ĐÃ NHẬN ĐỦ TIỀN".</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Phụ cấp phát sinh tại công trình (nếu có) -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-dark mb-1">2. Phát sinh bóc sơn / xử lý mặt sàn khó (Nếu có):</label>
+                    <div class="row g-2">
+                        <div class="col-7">
+                            <select id="comp-extra-type" class="form-select form-select-sm fw-semibold" onchange="onCompExtraTypeChange()">
+                                <option value="NONE">Không có phát sinh (+0 đ)</option>
+                                <option value="BOC_NUA_SAN">+ Bóc 1/2 sàn cũ (+100.000 đ)</option>
+                                <option value="BOC_CA_SAN">+ Bóc toàn bộ sàn cũ (+200.000 đ)</option>
+                                <option value="XU_LY_CO_ONG">+ Xử lý cổ ống / vết nứt (+100.000 đ)</option>
+                                <option value="CUSTOM">+ Phát sinh khác (Tự nhập số tiền)</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <input type="number" id="comp-extra-amount" class="form-control form-control-sm fw-bold text-success" value="0" step="10000" readonly>
+                        </div>
+                    </div>
+                    <div class="form-text small" style="font-size:0.74rem;">
+                        Nếu có phát sinh, khoản tiền này sẽ tự động cộng vào cột <strong>Phát sinh</strong> của công trình trên Bảng chấm công.
+                    </div>
+                </div>
+
+                <!-- Ghi chú hiện trường -->
+                <div class="mb-2">
+                    <label class="form-label fw-bold small text-dark mb-1">3. Ghi chú báo cáo hiện trường (Tùy chọn):</label>
+                    <textarea id="comp-field-note" class="form-control form-control-sm" rows="2" placeholder="VD: Đã bàn giao sàn đẹp cho chủ nhà, dặn khách kiêng nước 24h..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-success fw-bold px-4" onclick="submitCompleteJobModal()">
+                    <i class="fa-solid fa-check-double me-1"></i>Xác Nhận Hoàn Thành & Chấm Công
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL 2: BÁO SÀN ẨM & ĐIỀU PHỐI TÁCH ĐỢT HIỆN TRƯỜNG                      -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="fieldDampModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #b45309, #d97706);">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>Báo Cáo Sự Cố Hiện Trường / Tạm Hoãn Thi Công
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3 p-md-4" style="background:#f8fafc;">
+                <input type="hidden" id="fdamp-project-id">
+                <input type="hidden" id="fdamp-phase-idx">
+
+                <div class="p-2.5 mb-3 rounded border bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <strong class="text-dark" id="fdamp-cust-title">---</strong>
+                        <div class="small text-muted" id="fdamp-cust-addr">---</div>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="splitFieldDampArea()">
+                        <i class="fa-solid fa-plus me-1"></i>Tách thêm khu vực
+                    </button>
+                </div>
+
+                <!-- Bước 1: Chọn khu vực bị sự cố / ẩm / hoãn -->
+                <div class="p-3 mb-3 rounded border bg-white shadow-sm">
+                    <label class="form-label fw-bold text-dark mb-2">
+                        <span class="badge rounded-pill me-1" style="background:#d97706;">1</span>
+                        Tích chọn (✔) khu vực BỊ SỰ CỐ / ẨM / HOÃN không đủ điều kiện hoàn thành hôm nay:
+                    </label>
+                    <div id="fdamp-areas-list" class="d-flex flex-column gap-2"></div>
+                </div>
+
+                <!-- Phương án xử lý sự cố hiện trường: PA1, PA2, PA3 -->
+                <div id="fdamp-postpone-mode-card" class="p-3 mb-3 rounded border bg-white shadow-sm" style="border-left: 4px solid #d97706 !important; background: #fffbeb !important;">
+                    <label class="form-label fw-bold text-dark mb-2">
+                        <i class="fa-solid fa-layer-group text-warning me-1"></i>Phương án xử lý kỹ thuật cho khu vực bị hoãn / sự cố:
+                    </label>
+                    <div class="d-flex flex-column gap-2">
+                        <label class="d-flex align-items-center gap-2 p-2 rounded border bg-white" style="cursor:pointer;">
+                            <input class="form-check-input m-0" type="radio" name="fdampPostponeMode" id="fdamp-postpone-pa1" value="PA1_GRIND" checked onchange="updateFieldDampPreview()">
+                            <div class="small fw-bold" style="color:#5b21b6;">PA1: Mài sàn chờ khô (Lần 1 mài thoát ẩm • Lần 2 sơn hoàn thiện)</div>
+                        </label>
+                        <label class="d-flex align-items-center gap-2 p-2 rounded border bg-white" style="cursor:pointer;">
+                            <input class="form-check-input m-0" type="radio" name="fdampPostponeMode" id="fdamp-postpone-pa2" value="PA2_WAIT_DAMP" onchange="updateFieldDampPreview()">
+                            <div class="small fw-bold text-warning-emphasis">PA2: Không thi công chờ khô (Sàn quá ẩm / chưa mài)</div>
+                        </label>
+                        <label class="d-flex align-items-center gap-2 p-2 rounded border bg-white" style="cursor:pointer;">
+                            <input class="form-check-input m-0" type="radio" name="fdampPostponeMode" id="fdamp-postpone-pa3" value="PA3_WAIT_EQUIP" onchange="updateFieldDampPreview()">
+                            <div class="small fw-bold text-secondary">PA3: Không thi công do thiết bị / Mặt bằng chưa bàn giao</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Ghi chú chi tiết sự cố hiện trường -->
+                <div class="p-3 mb-3 rounded border bg-white shadow-sm" style="border-left: 4px solid #d97706 !important;">
+                    <label class="form-label fw-bold text-dark mb-1">
+                        <i class="fa-solid fa-pen-to-square text-warning me-1"></i>Ghi chú chi tiết sự cố hiện trường (Bắt buộc/Khuyến nghị cho Sale đọc):
+                    </label>
+                    <textarea id="fdamp-incident-note" class="form-control" rows="2" placeholder="Ví dụ: Chủ nhà chưa chuyển máy giặt hẹn thứ 5 tới làm lại, sàn đọng nước góc ban công thấm ngược..."></textarea>
+                    <div class="form-text small text-muted" style="font-size:0.75rem;">
+                        <i class="fa-solid fa-circle-info me-1 text-primary"></i>Ghi chú này sẽ được chuyển thẳng về Danh Sách Theo Dõi & ghim trên TOP ĐẦU để Sale chốt lịch lại với khách.
+                    </div>
+                </div>
+
+                <!-- Bước 2: Phương án xử lý khi có cả Khu ẩm và Khu khô -->
+                <div id="fdamp-dispatch-card" class="p-3 mb-3 rounded border bg-white shadow-sm d-none" style="border-left: 4px solid #f59e0b !important; background:#fffbeb !important;">
+                    <label class="form-label fw-bold text-dark mb-2">
+                        <i class="fa-solid fa-people-arrows text-warning me-1"></i>Phương án phối hợp tổ kỹ thuật hôm nay (Có cả khu ẩm/hoãn & khu khô):
+                    </label>
+                    <div class="d-flex flex-column gap-2">
+                        <label class="d-flex align-items-start gap-2 p-2 rounded border bg-white" style="cursor:pointer;">
+                            <input class="form-check-input mt-1" type="radio" name="fdampDispatchMode" value="MERGE_2_TECHS" checked onchange="updateFieldDampPreview()">
+                            <div class="small">
+                                <div class="fw-bold text-primary">1. Gộp 2 kỹ thuật cùng phối hợp làm khu vực khô</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Cả 2 kỹ thuật cùng ở lại thi công khu vực khô và được hệ thống tự động chấm công gộp theo quy định công ty (không tính trùng công báo ẩm).</div>
+                            </div>
+                        </label>
+                        <label class="d-flex align-items-start gap-2 p-2 rounded border bg-white" style="cursor:pointer;">
+                            <input class="form-check-input mt-1" type="radio" name="fdampDispatchMode" value="TRANSFER_OTHER_JOB" onchange="updateFieldDampPreview()">
+                            <div class="small">
+                                <div class="fw-bold text-success">2. Điều chuyển 1 kỹ thuật đi công trình khác, 1 kỹ thuật ở lại làm khu vực khô</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Kỹ thuật khu vực ẩm chuyển sang nhận công tại công trình mới. Kỹ thuật ở lại làm độc lập khu vực khô.</div>
+                            </div>
+                        </label>
+                        <label class="d-flex align-items-start gap-2 p-2 rounded border bg-white" style="cursor:pointer;">
+                            <input class="form-check-input mt-1" type="radio" name="fdampDispatchMode" value="PAY_DAMP_500K" onchange="updateFieldDampPreview()">
+                            <div class="small">
+                                <div class="fw-bold" style="color:#6b21a8;">3. Kỹ thuật khu ẩm ghi nhận công kiểm tra sàn ẩm, kỹ thuật khu khô làm độc lập</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Kỹ thuật phụ trách khu vực ẩm được chấm công kiểm tra sàn ẩm; kỹ thuật khu vực khô làm độc lập theo quy định.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Bước 3: Hẹn lịch làm lại cho khu vực bị sự cố -->
+                <div class="p-3 mb-3 rounded border bg-white shadow-sm">
+                    <label class="form-label fw-bold text-primary mb-2">
+                        <span class="badge rounded-pill bg-primary me-1">2</span>
+                        Lịch hẹn đề xuất làm lại (Mang tính tham khảo - Sale sẽ chốt chính thức với khách):
+                    </label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">Thứ dự kiến:</label>
+                            <select id="fdamp-rework-day" class="form-select form-select-sm fw-semibold" onchange="onFieldDampDayChange()">
+                                <option value="Chưa chọn">Chưa chọn (Chờ Sale hẹn)</option>
+                                <option value="Thứ 2">Thứ 2</option>
+                                <option value="Thứ 3">Thứ 3</option>
+                                <option value="Thứ 4">Thứ 4</option>
+                                <option value="Thứ 5">Thứ 5</option>
+                                <option value="Thứ 6">Thứ 6</option>
+                                <option value="Thứ 7">Thứ 7</option>
+                                <option value="Chủ Nhật">Chủ Nhật</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">Ngày dự kiến:</label>
+                            <select id="fdamp-rework-date" class="form-select form-select-sm fw-semibold">
+                                <option value="Chưa chọn">Chưa chọn</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cảnh báo khi chưa chọn khu vực sự cố -->
+                <div id="fdamp-preview-box" class="p-2 rounded border small d-none" style="background:#fef2f2; border-color:#fecaca !important;"></div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-warning fw-bold px-4 text-dark" style="background:#f59e0b; border:none;" onclick="confirmFieldDampSplit()">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i>Xác Nhận Báo Sự Cố & Lưu Hệ Thống
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cấu hình Đồng bộ Cloud Firebase -->
+<div id="firebase-config-modal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:99999; align-items:center; justify-content:center;">
+    <div style="background:white; padding:24px; border-radius:12px; max-width:550px; width:90%; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+        <h5 style="margin-top:0; color:#1e293b; font-weight:700;"><i class="fa-solid fa-cloud-arrow-up text-primary me-2"></i>Cấu hình Đồng bộ Firebase Realtime</h5>
+        <p style="font-size:0.85rem; color:#64748b; margin-bottom:15px;">
+            Dùng chung dữ liệu thời gian thực với Danh Sách Liên Kết 1 và Bảng Chấm Công.
+        </p>
+        <textarea id="firebase-config-input" class="form-control mb-3" rows="6" style="font-family:monospace; font-size:0.8rem;"></textarea>
+        <div class="d-flex justify-content-between">
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearFirebaseConfig()">Xóa cấu hình</button>
+            <div>
+                <button type="button" class="btn btn-sm btn-secondary me-2" onclick="closeFirebaseModal()">Đóng</button>
+                <button type="button" class="btn btn-sm btn-primary fw-bold" onclick="saveFirebaseConfigUI()">Lưu & Kết Nối</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // =========================================================================
+    // 1. DANH MỤC NHÓM KỸ THUẬT VIÊN (MẶC ĐỊNH THEO TÊN - KHÔNG CẦN TÍCH XÁC NHẬN)
+    // =========================================================================
+    const STORAGE_KEY = 'TS_PROJECT_TRACKING_DATA';
+    const MANUAL_ATTENDANCE_KEY = 'TS_ATTENDANCE_MANUAL_DATA';
+    const ACTIVE_TECH_STORAGE_KEY = 'TS_ACTIVE_TECH_VIEW';
+
+    const TECHNICIANS = [
+        { id: 'vuong', name: 'Trần Đại Vương', shortName: 'Vương', group: 'QUAY_DUNG', role: 'Kỹ thuật quay dựng', bonusRate: 100000 },
+        { id: 'duong', name: 'Trần Văn Dương', shortName: 'Dương', group: 'QUAY_DUNG', role: 'Kỹ thuật quay dựng', bonusRate: 100000 },
+        { id: 'minh',  name: 'Vương Văn Minh', shortName: 'Minh',  group: 'THUAN_TUY', role: 'Kỹ thuật thuần túy', bonusRate: 0 },
+        { id: 'dung',  name: 'Dương Văn Dũng', shortName: 'Dũng',  group: 'THUAN_TUY', role: 'Kỹ thuật thuần túy', bonusRate: 0 }
+    ];
+
+    const NOI_THANH_DISTRICTS = [
+        'ba đình', 'bắc từ liêm', 'cầu giấy', 'hai bà trưng', 'hoài đức',
+        'hoàng mai', 'hà đông', 'nam từ liêm', 'quốc oai', 'thanh trì',
+        'thanh xuân', 'thạch thất', 'tây hồ', 'đống đa'
+    ];
+
+    const NGOAI_THANH_DISTRICTS = [
+        'ba vì', 'chương mỹ', 'gia lâm', 'hoàn kiếm', 'long biên',
+        'mê linh', 'mỹ đức', 'phú xuyên', 'phúc thọ', 'sóc sơn',
+        'sơn tây', 'thanh oai', 'thường tín', 'đan phượng', 'đông anh', 'ứng hòa'
+    ];
+
+    const VN_DAYS = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+    let projectsData = [];
+    let manualEntries = [];
+    let activeTechShortName = localStorage.getItem(ACTIVE_TECH_STORAGE_KEY) || 'ALL';
+    let completeModalInstance = null;
+    let fieldDampModalInstance = null;
+
+    function findTechnicianByName(nameStr) {
+        if (!nameStr) return null;
+        const clean = nameStr.trim().toLowerCase();
+        return TECHNICIANS.find(t =>
+            clean === t.id ||
+            clean === t.shortName.toLowerCase() ||
+            t.name.toLowerCase().includes(clean) ||
+            clean.includes(t.shortName.toLowerCase())
+        ) || null;
+    }
+
+    function formatVnd(val) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(val || 0));
+    }
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const id = 'toast-' + Date.now();
+        const borderCol = type === 'success' ? '#16a34a' : (type === 'warning' ? '#d97706' : '#dc2626');
+        const icon = type === 'success' ? 'fa-circle-check text-success' : 'fa-triangle-exclamation text-warning';
+        const html = `
+            <div id="${id}" class="toast align-items-center border-0 shadow-lg show mb-2" role="alert" style="background:#ffffff; border-left: 4px solid ${borderCol} !important;">
+                <div class="d-flex">
+                    <div class="toast-body d-flex align-items-center gap-2 fw-semibold text-dark">
+                        <i class="fa-solid ${icon} fs-5"></i>
+                        <span>${message}</span>
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+        setTimeout(() => {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }, 4000);
+    }
+
+    // =========================================================================
+    // 2. KẾT NỐI ĐỒNG BỘ FIREBASE REALTIME & LOCALSTORAGE
+    // =========================================================================
+    const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCgQDSVfpJCjVN8j1-XbjdRJq08Nzfjb5c",
+        authDomain: "thiensonepoxy-4045b.firebaseapp.com",
+        databaseURL: "https://thiensonepoxy-4045b-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "thiensonepoxy-4045b",
+        storageBucket: "thiensonepoxy-4045b.firebasestorage.app",
+        messagingSenderId: "787249027798",
+        appId: "1:787249027798:web:cdb456f7500dc30daa0777"
+    };
+    const DELETED_IDS_KEY = 'TS_DELETED_PROJECT_IDS';
+
+    let firebaseDb = null;
+
+    const SYSTEM_RESET_KEY = 'TS_SYSTEM_RESET_VER';
+    const TARGET_RESET_VER = '2026_OFFICIAL_V1';
+
+    (function autoSanitizeStaleCache() {
+        try {
+            if (localStorage.getItem(SYSTEM_RESET_KEY) !== TARGET_RESET_VER) {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(MANUAL_ATTENDANCE_KEY);
+                localStorage.setItem(SYSTEM_RESET_KEY, TARGET_RESET_VER);
+            }
+        } catch(e) {}
+    })();
+
+    function getDeletedIdsMap() {
+        try {
+            return JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '{}') || {};
+        } catch(e) { return {}; }
+    }
+
+    function getActiveFirebaseConfig() {
+        try {
+            const stored = localStorage.getItem('TS_FIREBASE_CONFIG');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                if (parsed && parsed.databaseURL && parsed.databaseURL.includes('thiensonepoxy-4045b-default-rtdb.firebaseio.com')) {
+                    parsed.databaseURL = DEFAULT_FIREBASE_CONFIG.databaseURL;
+                    localStorage.setItem('TS_FIREBASE_CONFIG', JSON.stringify(parsed));
+                }
+                if (parsed && parsed.apiKey && parsed.databaseURL && parsed.apiKey.startsWith('AIza')) {
+                    return parsed;
+                }
+            }
+        } catch (e) {}
+        return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function initFirebase() {
+        const config = getActiveFirebaseConfig();
+        if (config && config.databaseURL && typeof firebase !== 'undefined') {
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(config);
+                }
+                if (typeof firebase.auth === 'function') {
+                    try { firebase.auth().signInAnonymously().catch(() => {}); } catch(e) {}
+                }
+                firebaseDb = firebase.database();
+                firebaseDb.ref(DELETED_IDS_KEY).on('value', snap => {
+                    const val = snap.val();
+                    if (val && typeof val === 'object') {
+                        const merged = Object.assign({}, getDeletedIdsMap(), val);
+                        try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(merged)); } catch(e) {}
+                    }
+                });
+                firebaseDb.ref(STORAGE_KEY).on('value', snap => {
+                    updateFirebaseBadge(true);
+                    const val = snap.val();
+                    const deletedMap = getDeletedIdsMap();
+                    let cloudList = [];
+                    if (val) {
+                        cloudList = (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)).filter(p => p && p.id && !deletedMap[p.id]);
+                    }
+                    const cloudById = {};
+                    cloudList.forEach(p => { cloudById[p.id] = p; });
+                    let localList = [];
+                    try {
+                        const rawP = localStorage.getItem(STORAGE_KEY);
+                        if (rawP) {
+                            const parsed = JSON.parse(rawP);
+                            localList = (Array.isArray(parsed) ? parsed.filter(Boolean) : Object.values(parsed)).filter(p => p && p.id && !deletedMap[p.id]);
+                        }
+                    } catch(e) {}
+                    localList.forEach(lp => {
+                        if (!cloudById[lp.id]) {
+                            cloudById[lp.id] = lp;
+                            firebaseDb.ref(STORAGE_KEY + '/' + lp.id).set(JSON.parse(JSON.stringify(lp))).catch(() => {});
+                        }
+                    });
+                    projectsData = Object.values(cloudById).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectsData)); } catch (e) {}
+                    renderFieldJobs();
+                }, err => {
+                    console.error("Firebase Realtime error:", err);
+                    updateFirebaseBadge(false, err && err.code ? err.code : 'ERROR');
+                });
+                firebaseDb.ref(MANUAL_ATTENDANCE_KEY).on('value', snap => {
+                    const val = snap.val();
+                    if (val) {
+                        manualEntries = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+                        try { localStorage.setItem(MANUAL_ATTENDANCE_KEY, JSON.stringify(manualEntries)); } catch (e) {}
+                    }
+                    renderFieldJobs();
+                });
+                return true;
+            } catch (e) {
+                console.error("Firebase init error:", e);
+            }
+        }
+        updateFirebaseBadge(false);
+        return false;
+    }
+
+    function updateFirebaseBadge(connected, errCode) {
+        document.querySelectorAll('.firebase-status-badge').forEach(b => {
+            if (connected) {
+                b.className = 'badge bg-success firebase-status-badge';
+                b.innerHTML = '<i class="fa-solid fa-wifi me-1"></i>Cloud Online';
+            } else if (errCode === 'PERMISSION_DENIED') {
+                b.className = 'badge bg-warning text-dark firebase-status-badge';
+                b.innerHTML = '<i class="fa-solid fa-lock me-1"></i>Khóa Rules';
+            } else {
+                b.className = 'badge bg-secondary firebase-status-badge';
+                b.innerHTML = 'Cục bộ';
+            }
+        });
+    }
+
+    function openFirebaseModal() {
+        const cfg = getActiveFirebaseConfig();
+        const input = document.getElementById('firebase-config-input');
+        if (input) input.value = JSON.stringify(cfg, null, 2);
+        document.getElementById('firebase-config-modal').style.display = 'flex';
+    }
+
+    function closeFirebaseModal() {
+        document.getElementById('firebase-config-modal').style.display = 'none';
+    }
+
+    function saveFirebaseConfigUI() {
+        try {
+            const parsed = JSON.parse(document.getElementById('firebase-config-input').value.trim());
+            localStorage.setItem('TS_FIREBASE_CONFIG', JSON.stringify(parsed));
+            location.reload();
+        } catch (e) {
+            alert('Cấu hình JSON không hợp lệ!');
+        }
+    }
+
+    function clearFirebaseConfig() {
+        localStorage.removeItem('TS_FIREBASE_CONFIG');
+        location.reload();
+    }
+
+    function loadDataFromLocal() {
+        const deletedMap = getDeletedIdsMap();
+        try {
+            const rawP = localStorage.getItem(STORAGE_KEY);
+            const parsed = rawP ? JSON.parse(rawP) : [];
+            projectsData = (Array.isArray(parsed) ? parsed : Object.values(parsed)).filter(p => p && p.id && !deletedMap[p.id]);
+        } catch (e) { projectsData = []; }
+        try {
+            const rawM = localStorage.getItem(MANUAL_ATTENDANCE_KEY);
+            manualEntries = rawM ? JSON.parse(rawM) : [];
+        } catch (e) { manualEntries = []; }
+    }
+
+    function saveProjectsDataAndSync(updatedProject = null) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(projectsData));
+        } catch (e) {}
+        if (firebaseDb) {
+            if (updatedProject && updatedProject.id) {
+                firebaseDb.ref(STORAGE_KEY + '/' + updatedProject.id).set(JSON.parse(JSON.stringify(updatedProject))).catch(e => console.error(e));
+            } else {
+                projectsData.forEach(p => {
+                    if (p && p.id) firebaseDb.ref(STORAGE_KEY + '/' + p.id).set(JSON.parse(JSON.stringify(p))).catch(() => {});
+                });
+            }
+        }
+        try {
+            if (window.BroadcastChannel) {
+                const bc = new BroadcastChannel('TS_SYNC_CHANNEL');
+                bc.postMessage({ type: 'LIST_UPDATED' });
+                bc.close();
+            }
+        } catch (e) {}
+        renderFieldJobs();
+    }
+
+    function saveManualEntriesAndSync() {
+        try {
+            localStorage.setItem(MANUAL_ATTENDANCE_KEY, JSON.stringify(manualEntries));
+        } catch (e) {}
+        if (firebaseDb) {
+            firebaseDb.ref(MANUAL_ATTENDANCE_KEY).set(manualEntries).catch(e => console.error(e));
+        }
+        try {
+            if (window.BroadcastChannel) {
+                const bc = new BroadcastChannel('TS_SYNC_CHANNEL');
+                bc.postMessage({ type: 'ATTENDANCE_UPDATED' });
+                bc.close();
+            }
+        } catch (e) {}
+        renderFieldJobs();
+    }
+
+    // =========================================================================
+    // 3. TIỆN ÍCH PHÂN TÍCH ĐỢT DỰ ÁN, QUẬN HUYỆN & ĐẦU MỐI LIÊN HỆ KHÁCH HÀNG
+    // =========================================================================
+    function detectDistrictType(address) {
+        if (!address) return { type: 'NOI_THANH', name: 'Nội thành (Mặc định)' };
+        const clean = address.toLowerCase();
+        for (const d of NGOAI_THANH_DISTRICTS) {
+            if (clean.includes(d)) return { type: 'NGOAI_THANH', name: d.toUpperCase() };
+        }
+        for (const d of NOI_THANH_DISTRICTS) {
+            if (clean.includes(d)) return { type: 'NOI_THANH', name: d.toUpperCase() };
+        }
+        return { type: 'NOI_THANH', name: 'Nội thành' };
+    }
+
+    function parseScheduleDate(schedStr, fallbackDateStr) {
+        if (schedStr) {
+            const match = schedStr.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (match) {
+                const d = parseInt(match[1], 10);
+                const m = parseInt(match[2], 10);
+                const y = parseInt(match[3], 10);
+                return {
+                    day: d,
+                    month: m,
+                    year: y,
+                    formatted: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
+                };
+            }
+        }
+        if (fallbackDateStr) {
+            const match = String(fallbackDateStr).match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (match) {
+                const d = parseInt(match[1], 10);
+                const m = parseInt(match[2], 10);
+                const y = parseInt(match[3], 10);
+                return {
+                    day: d,
+                    month: m,
+                    year: y,
+                    formatted: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
+                };
+            }
+            const isoMatch = String(fallbackDateStr).match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+            if (isoMatch) {
+                const y = parseInt(isoMatch[1], 10);
+                const m = parseInt(isoMatch[2], 10);
+                const d = parseInt(isoMatch[3], 10);
+                return {
+                    day: d,
+                    month: m,
+                    year: y,
+                    formatted: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
+                };
+            }
+        }
+        return null;
+    }
+
+    function getCostOfItemOrPhase(ph) {
+        if (!ph || ph.isDampLog) return 0;
+        if (typeof ph.cost === 'number' && ph.cost > 0) return ph.cost;
+        const text = (ph.itemsText || ph.rawItemsText || '') + '';
+        let sum = 0;
+        text.split('\n').forEach(l => {
+            const cleanL = l.replace(/\s*\[[^\]]+\]/g, '').trim();
+            const parts = cleanL.split('|');
+            if (parts.length >= 4) {
+                const num = parseFloat(parts[3].replace(/[^\d]/g, ''));
+                if (!isNaN(num) && num > 0) sum += num;
+            } else {
+                const m = cleanL.match(/([0-9.]+)\s*đ/i);
+                if (m) {
+                    const num = parseFloat(m[1].replace(/\./g, ''));
+                    if (!isNaN(num) && num > 0) sum += num;
+                }
+            }
+        });
+        return sum;
+    }
+
+    function extractCleanScheduleKey(schedStr) {
+        if (!schedStr) return '';
+        const clean = String(schedStr)
+            .replace(/^(?:Lần|Đợt)\s*\d+\s*:\s*/i, '')
+            .replace(/\(ngày\s*/gi, '(')
+            .trim();
+        if (!clean || clean.toLowerCase() === 'chưa chọn' || clean.toLowerCase() === 'chưa có') {
+            return '';
+        }
+        const dateMatch = clean.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (dateMatch) {
+            return `${String(dateMatch[1]).padStart(2, '0')}/${String(dateMatch[2]).padStart(2, '0')}/${dateMatch[3]}`;
+        }
+        return clean.toLowerCase();
+    }
+
+    function normalizePhaseLinesWithTechs(itemsText, phaseTechs, isZeroDamp = false) {
+        const lines = (itemsText || '').split('\n').map(l => l.trim()).filter(Boolean);
+        const validTechs = (!isZeroDamp && Array.isArray(phaseTechs)) ? phaseTechs.filter(Boolean) : [];
+        return lines.map(line => {
+            const cleanL = line.replace(/\s*\[[^\]]+\]/g, '').trim();
+            if (!isZeroDamp && validTechs.length > 0 && !/\|\s*KT:\s*/i.test(cleanL)) {
+                return `${cleanL} | KT: ${validTechs.join('/')}`;
+            }
+            return cleanL;
+        });
+    }
+
+    function renumberCombinedAreaLines(linesArray) {
+        return linesArray.map((line, idx) => {
+            const parts = line.split('|');
+            if (parts.length >= 2) {
+                const titleClean = parts[0].trim().replace(/^\d+\.\s*/, '');
+                parts[0] = `${idx + 1}. ${titleClean} `;
+                return parts.join('|').trim();
+            }
+            return `${idx + 1}. ${line.replace(/^\d+\.\s*/, '')}`;
+        });
+    }
+
+    function autoMergeSameDatePhases(phases, p) {
+        if (!Array.isArray(phases) || phases.length <= 1) return phases;
+        const merged = [];
+
+        phases.forEach(ph => {
+            const schedKey = extractCleanScheduleKey(ph.schedule);
+            const isDamp = !!(ph.isDampLog || ph.status === 'Ẩm chưa làm');
+
+            const existingTarget = schedKey ? merged.find(m => {
+                const mKey = extractCleanScheduleKey(m.schedule);
+                const mIsDamp = !!(m.isDampLog || m.status === 'Ẩm chưa làm');
+                return mKey === schedKey && mIsDamp === isDamp;
+            }) : null;
+
+            if (!existingTarget) {
+                merged.push({ ...ph });
+            } else {
+                const linesA = normalizePhaseLinesWithTechs(existingTarget.itemsText || existingTarget.rawItemsText, existingTarget.technicians, existingTarget.noDampWage);
+                const linesB = normalizePhaseLinesWithTechs(ph.itemsText || ph.rawItemsText, ph.technicians, ph.noDampWage);
+                const combinedLines = renumberCombinedAreaLines([...linesA, ...linesB]);
+                const combinedItemsText = combinedLines.join('\n');
+
+                const combinedTechs = [...new Set([
+                    ...(Array.isArray(existingTarget.technicians) ? existingTarget.technicians : []),
+                    ...(Array.isArray(ph.technicians) ? ph.technicians : [])
+                ].filter(Boolean))];
+
+                const combinedColors = [...new Set([
+                    ...String(existingTarget.colorCode || '').split(',').map(s => s.trim()),
+                    ...String(ph.colorCode || '').split(',').map(s => s.trim())
+                ].filter(Boolean))].join(', ');
+
+                const areaA = parseFloat(existingTarget.totalArea) || 0;
+                const areaB = parseFloat(ph.totalArea) || 0;
+                const costA = isDamp ? 0 : (parseFloat(existingTarget.cost) || 0);
+                const costB = isDamp ? 0 : (parseFloat(ph.cost) || 0);
+
+                const noteA = (existingTarget.notes || '').trim();
+                const noteB = (ph.notes || '').trim();
+                let combinedNotes = noteA;
+                if (noteB && noteB !== noteA) {
+                    if (/\[Thi công lại khu ẩm\s*\d+\]/i.test(noteA) && /\[Thi công lại khu ẩm\s*\d+\]/i.test(noteB)) {
+                        combinedNotes = '[Thi công lại sau đợt ẩm]';
+                    } else {
+                        combinedNotes = [noteA, noteB].filter(Boolean).join(' • ');
+                    }
+                } else if (/\[Thi công lại khu ẩm\s*\d+\]/i.test(combinedNotes)) {
+                    combinedNotes = '[Thi công lại sau đợt ẩm]';
+                }
+
+                existingTarget.itemsText = combinedItemsText;
+                existingTarget.rawItemsText = combinedItemsText;
+                existingTarget.technicians = combinedTechs;
+                existingTarget.colorCode = combinedColors || existingTarget.colorCode || ph.colorCode || '';
+                existingTarget.totalArea = Math.round((areaA + areaB) * 100) / 100;
+                existingTarget.cost = isDamp ? 0 : (costA + costB);
+                existingTarget.isMerged2Techs = false;
+                existingTarget.wageMode = existingTarget.wageMode || ph.wageMode || '';
+                existingTarget.splitReason = existingTarget.splitReason || ph.splitReason || '';
+                existingTarget.isPreGrindedFloor = !!(existingTarget.isPreGrindedFloor || ph.isPreGrindedFloor);
+                existingTarget.notes = combinedNotes;
+                existingTarget.techContactStatus = {
+                    ...(existingTarget.techContactStatus || {}),
+                    ...(ph.techContactStatus || {})
+                };
+                if (Array.isArray(existingTarget.areaAllocations) || Array.isArray(ph.areaAllocations)) {
+                    existingTarget.areaAllocations = [
+                        ...(Array.isArray(existingTarget.areaAllocations) ? existingTarget.areaAllocations : []),
+                        ...(Array.isArray(ph.areaAllocations) ? ph.areaAllocations : [])
+                    ];
+                }
+                if (typeof resolvePhaseLeadContactTech === 'function') {
+                    existingTarget.leadContactTech = resolvePhaseLeadContactTech(existingTarget, p || {});
+                }
+            }
+        });
+
+        merged.forEach((ph, idx) => {
+            ph.phaseIndex = idx;
+            const newLabel = `Lần ${idx + 1}`;
+            ph.label = newLabel;
+            const cleanSched = String(ph.schedule || 'Chưa chọn').replace(/^(?:Lần|Đợt)\s*\d+\s*:\s*/i, '').trim();
+            ph.schedule = `${newLabel}: ${cleanSched || 'Chưa chọn'}`;
+            if (typeof resolvePhaseLeadContactTech === 'function') {
+                ph.leadContactTech = resolvePhaseLeadContactTech(ph, p || {});
+            }
+        });
+
+        return merged;
+    }
+
+    function parseProjectPhases(p) {
+        if (p.phases && Array.isArray(p.phases) && p.phases.length > 0) {
+            const rawMapped = p.phases.map((ph, idx) => {
+                const rawSched = ph.schedule || p.schedule || 'Chưa chọn';
+                const cleanSched = rawSched.replace(/\(ngày\s*/gi, '(');
+                const status = (p.phaseStatuses && p.phaseStatuses[idx]) || ph.status || p.status || 'Chờ thi công';
+                const isDampLog = !!ph.isDampLog;
+                const isZeroDamp = !!ph.noDampWage || (isDampLog && /gộp sang làm khu khô|điều chuyển|0đ/i.test(ph.notes || ''));
+                const rawTechs = isZeroDamp
+                    ? []
+                    : (Array.isArray(ph.technicians)
+                        ? ph.technicians
+                        : (ph.technicians ? String(ph.technicians).split(/[\/,]/).map(s => s.trim()).filter(Boolean) : (!isDampLog && p.technicians && idx === 0 ? p.technicians : [])));
+                const techs = [...new Set(rawTechs.map(tn => {
+                    const m = findTechnicianByName(tn);
+                    return m ? m.shortName : tn;
+                }).filter(Boolean))];
+                let cleanItems = ph.itemsText || ph.cleanItemsText || p.itemsDetail || '';
+                if (isZeroDamp && cleanItems) {
+                    cleanItems = cleanItems.replace(/\s*\|\s*KT:\s*[^|\n\]]+/gi, '');
+                }
+                return {
+                    phaseIndex: idx,
+                    label: ph.label || `Lần ${idx + 1}`,
+                    schedule: cleanSched,
+                    colorCode: ph.colorCode || p.colorCode || '',
+                    technicians: techs,
+                    leadContactTech: ph.leadContactTech || (idx === 0 ? p.leadContactTech : '') || '',
+                    techContactStatus: (ph.techContactStatus && typeof ph.techContactStatus === 'object') ? { ...ph.techContactStatus } : ((idx === 0 && p.techContactStatus && typeof p.techContactStatus === 'object') ? { ...p.techContactStatus } : {}),
+                    noDampWage: isZeroDamp,
+                    itemsText: cleanItems,
+                    rawItemsText: ph.rawItemsText || p.itemsDetail || '',
+                    totalArea: typeof ph.totalArea === 'number' ? ph.totalArea : (parseFloat(ph.totalArea) || 0),
+                    cost: isDampLog ? 0 : ((typeof ph.cost === 'number' && ph.cost > 0) ? ph.cost : getCostOfItemOrPhase(ph)),
+                    advance: ph.advance,
+                    remaining: ph.remaining,
+                    notes: ph.notes || '',
+                    status: status,
+                    isDampLog: isDampLog,
+                    wageMode: ph.wageMode || '',
+                    splitReason: ph.splitReason || '',
+                    isPreGrindedFloor: !!ph.isPreGrindedFloor,
+                    isMerged2Techs: !!ph.isMerged2Techs,
+                    sharedAreaExecution: !!ph.sharedAreaExecution,
+                    hasSpawnedRework: !!ph.hasSpawnedRework,
+                    incidentPendingApproval: !!ph.incidentPendingApproval,
+                    incidentReportedAt: ph.incidentReportedAt || null,
+                    incidentReportedBy: ph.incidentReportedBy || '',
+                    incidentMode: ph.incidentMode || '',
+                    incidentNote: ph.incidentNote || '',
+                    suggestedSchedule: ph.suggestedSchedule || '',
+                    incidentApprovedBy: ph.incidentApprovedBy || '',
+                    incidentApprovedAt: ph.incidentApprovedAt || null,
+                    floorConditionText: ph.floorConditionText || p.floorConditionText || '',
+                    paintBonusPct: typeof ph.paintBonusPct === 'number' ? ph.paintBonusPct : (parseFloat(p.paintBonusPct) || 0),
+                    paintAllocation: ph.paintAllocation ? { ...ph.paintAllocation } : (idx === 0 && p.paintAllocation ? { ...p.paintAllocation } : null),
+                    areaAllocations: Array.isArray(ph.areaAllocations) ? ph.areaAllocations.map(a => ({ ...a })) : (idx === 0 && Array.isArray(p.areaAllocations) ? p.areaAllocations.map(a => ({ ...a })) : null)
+                };
+            });
+            const merged = autoMergeSameDatePhases(rawMapped, p);
+            p.phases = merged;
+            p.phaseStatuses = merged.map(x => x.status || 'Chờ thi công');
+            return merged;
+        }
+
+        const cleanSched = (p.schedule || 'Chưa chọn').replace(/\(ngày\s*/gi, '(');
+        const rawTechsFallback = Array.isArray(p.technicians)
+            ? p.technicians
+            : (p.technicianStr && p.technicianStr !== 'Chưa phân công' ? p.technicianStr.split(/[\/,]/).map(s => s.trim()).filter(Boolean) : []);
+        const techs = [...new Set(rawTechsFallback.map(tn => {
+            const m = findTechnicianByName(tn);
+            return m ? m.shortName : tn;
+        }).filter(Boolean))];
+        return [{
+            phaseIndex: 0,
+            label: 'Lần 1',
+            schedule: cleanSched,
+            colorCode: p.colorCode || '',
+            technicians: techs,
+            leadContactTech: p.leadContactTech || '',
+            techContactStatus: (p.techContactStatus && typeof p.techContactStatus === 'object') ? { ...p.techContactStatus } : {},
+            noDampWage: false,
+            itemsText: p.itemsDetail || 'Không có chi tiết',
+            rawItemsText: p.itemsDetail || '',
+            totalArea: parseFloat(p.totalArea) || 0,
+            cost: parseFloat(p.totalCost) || 0,
+            status: p.status || 'Chờ thi công',
+            notes: p.notes || '',
+            isDampLog: false,
+            isMerged2Techs: false,
+            hasSpawnedRework: false,
+            floorConditionText: p.floorConditionText || '',
+            paintBonusPct: parseFloat(p.paintBonusPct) || 0,
+            paintAllocation: p.paintAllocation ? { ...p.paintAllocation } : null,
+            areaAllocations: Array.isArray(p.areaAllocations) ? p.areaAllocations.map(a => ({ ...a })) : null
+        }];
+    }
+
+    function calculatePaintKits(rawKg) {
+        const raw = Math.max(0, parseFloat(rawKg) || 0);
+        if (raw <= 0) {
+            return { rawKg: 0, roundedKg: 0, exportedKg: 0, b9: 0, b45: 0, b1: 0, kitText: '0 bộ' };
+        }
+        const minAcceptableKg = raw * 0.98 - 1e-9;
+        const CYCLE_STEPS = [
+            { b9Add: 0, b45: 0, b1: 0, weight: 0.0 },
+            { b9Add: 0, b45: 0, b1: 1, weight: 1.0 },
+            { b9Add: 0, b45: 0, b1: 2, weight: 2.0 },
+            { b9Add: 0, b45: 0, b1: 3, weight: 3.0 },
+            { b9Add: 0, b45: 1, b1: 0, weight: 4.5 },
+            { b9Add: 0, b45: 1, b1: 1, weight: 5.5 },
+            { b9Add: 0, b45: 1, b1: 2, weight: 6.5 },
+            { b9Add: 0, b45: 1, b1: 3, weight: 7.5 },
+            { b9Add: 1, b45: 0, b1: 0, weight: 9.0 }
+        ];
+        const baseB9 = Math.max(0, Math.floor(minAcceptableKg / 9));
+        const remMin = minAcceptableKg - baseB9 * 9;
+        let chosen = CYCLE_STEPS[CYCLE_STEPS.length - 1];
+        for (let i = 0; i < CYCLE_STEPS.length; i++) {
+            if (CYCLE_STEPS[i].weight >= remMin && (baseB9 * 9 + CYCLE_STEPS[i].weight) > 0) {
+                chosen = CYCLE_STEPS[i];
+                break;
+            }
+        }
+        const b9 = baseB9 + chosen.b9Add;
+        const b45 = chosen.b45;
+        const b1 = chosen.b1;
+        const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+        const parts = [];
+        if (b9 > 0) parts.push(`${String(b9).padStart(2, '0')} bộ 9kg`);
+        if (b45 > 0) parts.push(`${String(b45).padStart(2, '0')} bộ 4,5kg`);
+        if (b1 > 0) parts.push(`${String(b1).padStart(2, '0')} bộ 1kg`);
+        return {
+            rawKg: Math.round(raw * 100) / 100,
+            roundedKg: exportedKg,
+            exportedKg,
+            b9,
+            b45,
+            b1,
+            kitText: parts.join(' + ') || '00 bộ'
+        };
+    }
+
+    function formatShortKitText(alloc) {
+        if (!alloc) return '00 bộ';
+        const parts = [];
+        if (alloc.b9 > 0) parts.push(`${String(alloc.b9).padStart(2, '0')} bộ 9kg`);
+        if (alloc.b45 > 0) parts.push(`${String(alloc.b45).padStart(2, '0')} bộ 4,5kg`);
+        if (alloc.b1 > 0) parts.push(`${String(alloc.b1).padStart(2, '0')} bộ 1kg`);
+        return parts.join(' + ') || alloc.kitText || '00 bộ';
+    }
+
+    function normalizeShortWhStatus(whStatus) {
+        if (whStatus === 'KT đã nhận vật tư' || whStatus === 'Đã lấy') return 'Đã lấy';
+        if (whStatus === 'Đã xuất kho' || whStatus === 'Đã xuất') return 'Đã xuất';
+        return 'Chưa xuất';
+    }
+
+    function mapShortStatusToWarehouseStatus(shortVal) {
+        if (shortVal === 'Đã lấy' || shortVal === 'KT đã nhận vật tư') return 'KT đã nhận vật tư';
+        if (shortVal === 'Đã xuất' || shortVal === 'Đã xuất kho') return 'Đã xuất kho';
+        return 'Chờ xuất kho';
+    }
+
+    function ensurePhaseAreaAllocations(ph, p) {
+        const rawText = ((ph && (ph.rawItemsText || ph.itemsText)) || (p && p.itemsDetail) || '').trim();
+        const rawLines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+        const existingAlloc = (ph && ph.paintAllocation) || (p && p.paintAllocation) || null;
+        const floorText = (ph && ph.floorConditionText) || (existingAlloc && existingAlloc.floorConditionText) || (p && p.floorConditionText) || 'Sàn gạch tiêu chuẩn';
+        let bonusPct = (ph && typeof ph.paintBonusPct === 'number')
+            ? ph.paintBonusPct
+            : ((existingAlloc && typeof existingAlloc.bonusPct === 'number') ? existingAlloc.bonusPct : (parseFloat(p?.paintBonusPct) || 0));
+        if (!bonusPct && floorText) {
+            if (/rãnh sâu|nhám|sần|chân chó/i.test(floorText) && /nhỏ\s*<\s*30|gạch nhỏ/i.test(floorText)) bonusPct = 15;
+            else if (/rãnh sâu|nhám|sần|chân chó|\+10%/i.test(floorText)) bonusPct = 10;
+            else if (/nhỏ\s*<\s*30|gạch nhỏ|\+5%/i.test(floorText)) bonusPct = 5;
+        }
+        const defaultColor = ((ph && ph.colorCode) || (p && p.colorCode) || 'Chưa chọn').split(/[\/,]/)[0].trim() || 'Chưa chọn';
+        const defaultWhStatus = (existingAlloc && existingAlloc.warehouseStatus) || 'Chờ xuất kho';
+
+        const existingList = (ph && Array.isArray(ph.areaAllocations) && ph.areaAllocations.length > 0)
+            ? ph.areaAllocations
+            : (Array.isArray(p?.areaAllocations) ? p.areaAllocations : []);
+
+        if (rawLines.length === 0) {
+            const fallbackArea = parseFloat(ph?.totalArea) || parseFloat(p?.totalArea) || 0;
+            const prev = existingList[0] || {};
+            const itemBonus = typeof prev.bonusPct === 'number' ? prev.bonusPct : bonusPct;
+            const normPerM2 = Math.round(3.0 * (1 + itemBonus / 100) * 1000) / 1000;
+            const rawKg = Math.round(fallbackArea * normPerM2 * 100) / 100;
+            let kits = calculatePaintKits(rawKg);
+            let isManualOverride = false;
+
+            if (prev.manualOverrideKits && typeof prev.b9 === 'number') {
+                const b9 = Math.max(0, parseInt(prev.b9, 10) || 0);
+                const b45 = Math.max(0, parseInt(prev.b45, 10) || 0);
+                const b1 = Math.max(0, parseInt(prev.b1, 10) || 0);
+                const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+                kits = { rawKg, roundedKg: exportedKg, exportedKg, b9, b45, b1, kitText: formatShortKitText({ b9, b45, b1 }) };
+                isManualOverride = true;
+            } else if (existingAlloc && typeof existingAlloc.b9 === 'number' && (existingAlloc.manualOverrideKits || existingAlloc.b9 !== kits.b9 || existingAlloc.b45 !== kits.b45 || existingAlloc.b1 !== kits.b1)) {
+                const b9 = Math.max(0, parseInt(existingAlloc.b9, 10) || 0);
+                const b45 = Math.max(0, parseInt(existingAlloc.b45, 10) || 0);
+                const b1 = Math.max(0, parseInt(existingAlloc.b1, 10) || 0);
+                const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+                kits = { rawKg, roundedKg: exportedKg, exportedKg, b9, b45, b1, kitText: formatShortKitText({ b9, b45, b1 }) };
+                isManualOverride = true;
+            }
+
+            const single = [{
+                name: prev.name || 'Khu vực thi công',
+                colorCode: prev.colorCode || defaultColor,
+                manualColorOverride: !!prev.manualColorOverride,
+                area: fallbackArea,
+                qty: 1,
+                totalArea: fallbackArea,
+                bonusPct: itemBonus,
+                normPerM2,
+                floorConditionText: prev.floorConditionText || floorText,
+                ...kits,
+                manualOverrideKits: isManualOverride,
+                warehouseStatus: prev.warehouseStatus || defaultWhStatus,
+                techConfirmedBy: prev.techConfirmedBy || (existingAlloc && existingAlloc.techConfirmedBy) || '',
+                techConfirmedAt: prev.techConfirmedAt || (existingAlloc && existingAlloc.techConfirmedAt) || ''
+            }];
+            if (ph) ph.areaAllocations = single;
+            return single;
+        }
+
+        const list = rawLines.map((line, idx) => {
+            const prev = existingList[idx] || {};
+            const noBracket = line.replace(/\s*\[[^\]]+\]/g, '').replace(/\s*\|\s*KT:\s*[^|\]]+/gi, '').trim();
+            const parts = noBracket.split('|').map(s => s.trim());
+            const titlePart = parts[0] || `Khu vực ${idx + 1}`;
+            const colMatch = titlePart.match(/-\s*((?:KH|DL)\d+)/i);
+            const areaColor = (prev.manualColorOverride && prev.colorCode)
+                ? prev.colorCode
+                : (colMatch ? colMatch[1].toUpperCase() : (prev.colorCode || defaultColor));
+            const cleanName = titlePart.replace(/^\d+\.\s*/, '').replace(/\s*-\s*(?:KH|DL)\d+/i, '').trim() || `Khu vực ${idx + 1}`;
+
+            let areaNum = 0, qtyNum = 1;
+            const mArea = noBracket.match(/DT:\s*([\d.]+)/i);
+            if (mArea) areaNum = parseFloat(mArea[1]) || 0;
+            const mQty = noBracket.match(/SL:\s*(\d+)/i);
+            if (mQty) qtyNum = parseInt(mQty[1], 10) || 1;
+            const itemTotalArea = Math.round(areaNum * qtyNum * 100) / 100;
+
+            const itemBonus = typeof prev.bonusPct === 'number' ? prev.bonusPct : bonusPct;
+            const normPerM2 = Math.round(3.0 * (1 + itemBonus / 100) * 1000) / 1000;
+            const rawKg = Math.round(itemTotalArea * normPerM2 * 100) / 100;
+            let kits = calculatePaintKits(rawKg);
+            let isManualOverride = false;
+
+            const sameArea = !prev.totalArea || Math.abs(prev.totalArea - itemTotalArea) < 0.05;
+            if (prev.manualOverrideKits && typeof prev.b9 === 'number' && sameArea) {
+                const b9 = Math.max(0, parseInt(prev.b9, 10) || 0);
+                const b45 = Math.max(0, parseInt(prev.b45, 10) || 0);
+                const b1 = Math.max(0, parseInt(prev.b1, 10) || 0);
+                const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+                kits = { rawKg, roundedKg: exportedKg, exportedKg, b9, b45, b1, kitText: formatShortKitText({ b9, b45, b1 }) };
+                isManualOverride = true;
+            } else if (rawLines.length === 1 && existingAlloc && typeof existingAlloc.b9 === 'number' && (existingAlloc.manualOverrideKits || existingAlloc.b9 !== kits.b9 || existingAlloc.b45 !== kits.b45 || existingAlloc.b1 !== kits.b1)) {
+                const b9 = Math.max(0, parseInt(existingAlloc.b9, 10) || 0);
+                const b45 = Math.max(0, parseInt(existingAlloc.b45, 10) || 0);
+                const b1 = Math.max(0, parseInt(existingAlloc.b1, 10) || 0);
+                const exportedKg = Math.round((b9 * 9 + b45 * 4.5 + b1 * 1) * 10) / 10;
+                kits = { rawKg, roundedKg: exportedKg, exportedKg, b9, b45, b1, kitText: formatShortKitText({ b9, b45, b1 }) };
+                isManualOverride = true;
+            }
+
+            return {
+                name: cleanName,
+                colorCode: areaColor,
+                manualColorOverride: !!prev.manualColorOverride,
+                area: areaNum,
+                qty: qtyNum,
+                totalArea: itemTotalArea,
+                bonusPct: itemBonus,
+                normPerM2,
+                floorConditionText: prev.floorConditionText || floorText,
+                ...kits,
+                manualOverrideKits: isManualOverride,
+                warehouseStatus: prev.warehouseStatus || defaultWhStatus,
+                techConfirmedBy: prev.techConfirmedBy || '',
+                techConfirmedAt: prev.techConfirmedAt || ''
+            };
+        });
+
+        if (ph) ph.areaAllocations = list;
+        return list;
+    }
+
+    function ensurePhasePaintAllocation(ph, p) {
+        const areaAllocs = ensurePhaseAreaAllocations(ph, p);
+        const existingAlloc = (ph && ph.paintAllocation) || (p && p.paintAllocation) || null;
+        const floorText = (ph && ph.floorConditionText) || (existingAlloc && existingAlloc.floorConditionText) || (p && p.floorConditionText) || 'Sàn gạch tiêu chuẩn';
+        let bonusPct = (ph && typeof ph.paintBonusPct === 'number') ? ph.paintBonusPct : (parseFloat(p?.paintBonusPct) || 0);
+        const normPerM2 = Math.round(3.0 * (1 + bonusPct / 100) * 1000) / 1000;
+
+        let totalArea = 0, rawKg = 0, roundedKg = 0, exportedKg = 0, b9 = 0, b45 = 0, b1 = 0;
+        let anyManualOverride = false;
+        areaAllocs.forEach(a => {
+            totalArea += (a.totalArea || 0);
+            rawKg += (a.rawKg || 0);
+            roundedKg += (a.roundedKg || 0);
+            exportedKg += (a.exportedKg || 0);
+            b9 += (a.b9 || 0);
+            b45 += (a.b45 || 0);
+            b1 += (a.b1 || 0);
+            if (a.manualOverrideKits) anyManualOverride = true;
+        });
+
+        const parts = [];
+        if (b9 > 0) parts.push(`${String(b9).padStart(2, '0')} bộ 9kg`);
+        if (b45 > 0) parts.push(`${String(b45).padStart(2, '0')} bộ 4,5kg`);
+        if (b1 > 0) parts.push(`${String(b1).padStart(2, '0')} bộ 1kg`);
+
+        const allPickedUp = areaAllocs.length > 0 && areaAllocs.every(a => normalizeShortWhStatus(a.warehouseStatus) === 'Đã lấy');
+        const anyExported = areaAllocs.some(a => ['Đã xuất', 'Đã lấy'].includes(normalizeShortWhStatus(a.warehouseStatus)));
+        const whStatus = allPickedUp
+            ? 'KT đã nhận vật tư'
+            : (anyExported ? 'Đã xuất kho' : ((existingAlloc && existingAlloc.warehouseStatus) || 'Chờ xuất kho'));
+
+        const alloc = {
+            ...(existingAlloc || {}),
+            totalArea: Math.round(totalArea * 100) / 100,
+            bonusPct,
+            normPerM2,
+            floorConditionText: floorText,
+            rawKg: Math.round(rawKg * 100) / 100,
+            roundedKg: Math.round(roundedKg * 10) / 10,
+            exportedKg: Math.round(exportedKg * 10) / 10,
+            b9,
+            b45,
+            b1,
+            kitText: parts.join(' + ') || '00 bộ',
+            manualOverrideKits: anyManualOverride,
+            warehouseStatus: whStatus
+        };
+        if (ph) {
+            ph.paintAllocation = alloc;
+            ph.floorConditionText = floorText;
+        }
+        return alloc;
+    }
+
+    function changeAreaMaterialPickupStatus(projectId, phaseIndex, areaIdx, shortPickupVal) {
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIndex];
+        if (!ph) return;
+
+        const areaAllocs = ensurePhaseAreaAllocations(ph, p);
+        const nowStr = new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+        const actorName = (typeof activeTechShortName === 'string' && activeTechShortName !== 'ALL')
+            ? activeTechShortName
+            : ((Array.isArray(ph.technicians) && ph.technicians[0]) || 'Kỹ thuật');
+
+        const mappedWhStatus = mapShortStatusToWarehouseStatus(shortPickupVal);
+        const targetArea = areaAllocs[areaIdx];
+        if (targetArea) {
+            targetArea.warehouseStatus = mappedWhStatus;
+            if (mappedWhStatus === 'KT đã nhận vật tư') {
+                targetArea.techConfirmedBy = actorName;
+                targetArea.techConfirmedAt = nowStr;
+            } else {
+                delete targetArea.techConfirmedBy;
+                delete targetArea.techConfirmedAt;
+            }
+        }
+
+        ph.areaAllocations = areaAllocs;
+        const alloc = ensurePhasePaintAllocation(ph, p);
+        if (alloc.warehouseStatus === 'KT đã nhận vật tư') {
+            alloc.techConfirmedBy = actorName;
+            alloc.techConfirmedAt = nowStr;
+        }
+
+        if (phaseIndex === 0 || phases.length === 1) {
+            p.paintAllocation = { ...alloc };
+            p.areaAllocations = areaAllocs.map(a => ({ ...a }));
+        }
+        p.phases = phases;
+        saveProjectsDataAndSync(p);
+
+        const areaLabel = targetArea ? `${targetArea.name} (${targetArea.colorCode} - ${formatShortKitText(targetArea)})` : p.customerName;
+        showToast(`✅ Đã cập nhật vật tư [${shortPickupVal}]: ${areaLabel}!`, 'success');
+    }
+
+    function changeTechMaterialPickupStatus(projectId, phaseIndex, pickupVal) {
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIndex];
+        if (!ph) return;
+        const areaAllocs = ensurePhaseAreaAllocations(ph, p);
+        areaAllocs.forEach((_, idx) => {
+            changeAreaMaterialPickupStatus(projectId, phaseIndex, idx, pickupVal);
+        });
+    }
+
+    function resolveLeadContactTech(ph, p) {
+        const techs = Array.isArray(ph.technicians) ? ph.technicians : [];
+        if (techs.length === 0) return '';
+        const statusMap = (ph.techContactStatus && typeof ph.techContactStatus === 'object') ? ph.techContactStatus : {};
+        const contactedTech = techs.find(t => statusMap[t] === 'Đã liên hệ');
+        if (contactedTech) return contactedTech;
+        return techs[0];
+    }
+
+    // Cập nhật trạng thái liên hệ KH của từng kỹ thuật (Đã liên hệ / Chưa liên hệ / Liên hệ chưa nghe máy) đồng bộ toàn đội
+    function changePhaseTechContactStatus(projectId, phaseIndex, techShortName, statusVal) {
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+
+        let phases = parseProjectPhases(p);
+        if (!phases[phaseIndex]) return;
+
+        if (!phases[phaseIndex].techContactStatus || typeof phases[phaseIndex].techContactStatus !== 'object') {
+            phases[phaseIndex].techContactStatus = {};
+        }
+        phases[phaseIndex].techContactStatus[techShortName] = statusVal;
+        if (statusVal === 'Đã liên hệ') {
+            phases[phaseIndex].leadContactTech = techShortName;
+            if (phaseIndex === 0) p.leadContactTech = techShortName;
+        }
+        if (phaseIndex === 0) {
+            p.techContactStatus = { ...phases[phaseIndex].techContactStatus };
+        }
+        p.phases = phases;
+
+        saveProjectsDataAndSync(p);
+        showToast(`Đã cập nhật trạng thái liên hệ KH của ${techShortName}: "${statusVal}" (${p.customerName})!`, 'success');
+    }
+
+    function copyCustomerAddress(addrText) {
+        const text = (addrText || '').trim();
+        if (!text) {
+            showToast('Chưa có địa chỉ để sao chép!', 'warning');
+            return;
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`Đã sao chép địa chỉ: "${text}"`, 'success');
+            }).catch(() => {
+                fallbackCopyTextToClipboard(text);
+            });
+        } else {
+            fallbackCopyTextToClipboard(text);
+        }
+    }
+
+    // =========================================================================
+    // 4. BỘ TÍNH CÔNG & LƯƠNG TỰ ĐỘNG THEO TÊN NHÓM KỸ THUẬT
+    // =========================================================================
+    function computePhaseWageForTech(p, ph, techShortName) {
+        const techObj = findTechnicianByName(techShortName);
+        if (!techObj) return { amount: 0, desc: '' };
+
+        const status = ph.status || p.status || 'Chờ thi công';
+        const isDampPhase = (status === 'Ẩm chưa làm') || !!ph.isDampLog;
+        if (isDampPhase && ph.noDampWage) return { amount: 0, desc: '0đ (Gộp/Điều chuyển)' };
+
+        const isBaoHanh = (p.customerName && p.customerName.toLowerCase().includes('bảo hành')) ||
+                          (ph.notes && ph.notes.toLowerCase().includes('bảo hành')) ||
+                          (p.totalCost === 0 && status === 'Đã hoàn thành');
+
+        if (isBaoHanh) return { amount: 500000, desc: 'Bảo hành (500k)' };
+        if (isDampPhase) return { amount: 500000, desc: 'Công sàn ẩm (500k)' };
+
+        const districtInfo = detectDistrictType(p.address);
+        const isNgoaiThanh = (districtInfo.type === 'NGOAI_THANH');
+        const baseKV1 = isNgoaiThanh ? (700000 + techObj.bonusRate) : (600000 + techObj.bonusRate);
+
+        // Phân tích số khu vực trong đợt
+        let itemCount = 0;
+        let phaseArea = parseFloat(ph.totalArea) || 0;
+        const parsedAreaLines = [];
+        if (ph.itemsText) {
+            const lines = ph.itemsText.split('\n').map(l => l.trim()).filter(Boolean);
+            lines.forEach(l => {
+                let lArea = 0, lQty = 1;
+                const mArea = l.match(/DT:\s*([0-9.]+)/i);
+                if (mArea) lArea = parseFloat(mArea[1]) || 0;
+                const mQty = l.match(/SL:\s*(\d+)/i);
+                if (mQty) lQty = parseInt(mQty[1], 10) || 1;
+                const mTech = l.match(/KT:\s*([^|\]]+)/i);
+                const lineTechs = mTech ? mTech[1].split(/[\/,]/).map(s => s.trim()).filter(Boolean) : [];
+                itemCount += lQty;
+                parsedAreaLines.push({ line: l, area: lArea, qty: lQty, techs: lineTechs });
+            });
+            if (phaseArea === 0) {
+                phaseArea = parsedAreaLines.reduce((s, x) => s + x.area * x.qty, 0);
+            }
+        }
+        if (itemCount === 0) itemCount = 1;
+
+        let effectiveRooms = itemCount;
+        if (itemCount === 1 && phaseArea > 5) effectiveRooms = 2;
+
+        const techList = Array.isArray(ph.technicians) ? ph.technicians : [];
+        const isMerged2Techs1Area = ph.isMerged2Techs || (effectiveRooms === 1 && techList.length >= 2);
+
+        if (isMerged2Techs1Area) {
+            return {
+                amount: baseKV1 - 100000,
+                desc: `${isNgoaiThanh ? 'Ngoại thành' : 'Nội thành'} (Gộp ${techList.length} KT làm 1 KV: -100k)`
+            };
+        }
+
+        const techAssignedLines = parsedAreaLines.filter(x => x.techs.some(tn => {
+            const m = findTechnicianByName(tn);
+            return m && m.id === techObj.id;
+        }));
+
+        let numKV2 = 0;
+        let isSubMerged = false;
+        if (techAssignedLines.length > 0) {
+            const totalRoomsForTech = techAssignedLines.reduce((s, x) => s + x.qty, 0);
+            if (totalRoomsForTech === 1 && techAssignedLines[0].techs.length >= 2) {
+                isSubMerged = true;
+            } else if (totalRoomsForTech >= 2) {
+                numKV2 = totalRoomsForTech - 1;
+            }
+        } else if (effectiveRooms >= 2 && techList.length === 1) {
+            numKV2 = effectiveRooms - 1;
+        }
+
+        if (isSubMerged) {
+            return {
+                amount: baseKV1 - 100000,
+                desc: `${isNgoaiThanh ? 'Ngoại thành' : 'Nội thành'} (Gộp 2 KT làm 1 KV: -100k)`
+            };
+        }
+
+        const totalPay = baseKV1 + (numKV2 * 400000);
+        return {
+            amount: totalPay,
+            desc: `${isNgoaiThanh ? 'Ngoại thành' : 'Nội thành'} (1 KV1${numKV2 > 0 ? ` + ${numKV2} KV2` : ''})`
+        };
+    }
+
+    // Tính tổng thu nhập tháng hiện tại khớp 100% với cham-cong-1.html
+    function computeMonthlyAttendanceSummary(month, year) {
+        const summary = {};
+        TECHNICIANS.forEach(t => {
+            summary[t.shortName] = {
+                tech: t,
+                doneCount: 0,
+                baseIncome: 0,
+                phatSinh: 0,
+                parking: 100000,
+                advance: 0,
+                netSalary: 0
+            };
+        });
+
+        projectsData.forEach(p => {
+            const phases = parseProjectPhases(p);
+            const activeWorkTechIdsByDate = {};
+
+            phases.forEach(phCheck => {
+                const stCheck = phCheck.status || p.status || '';
+                if (!phCheck.isDampLog && stCheck !== 'Ẩm chưa làm' && ['Đã hoàn thành', 'Chưa thanh toán', 'Đã thanh toán', 'Đang thi công'].includes(stCheck)) {
+                    const dCheck = parseScheduleDate(phCheck.schedule, p.createdDate);
+                    if (dCheck && dCheck.formatted) {
+                        if (!activeWorkTechIdsByDate[dCheck.formatted]) activeWorkTechIdsByDate[dCheck.formatted] = new Set();
+                        (phCheck.technicians || []).forEach(tn => {
+                            const tm = findTechnicianByName(tn);
+                            if (tm) activeWorkTechIdsByDate[dCheck.formatted].add(tm.shortName);
+                        });
+                    }
+                }
+            });
+
+            phases.forEach(ph => {
+                const status = ph.status || p.status || '';
+                if (!['Đã hoàn thành', 'Chưa thanh toán', 'Đã thanh toán', 'Ẩm chưa làm'].includes(status)) return;
+                const isDampPhase = (status === 'Ẩm chưa làm') || !!ph.isDampLog;
+                if (isDampPhase && ph.noDampWage) return;
+
+                const dateObj = parseScheduleDate(ph.schedule, p.createdDate);
+                if (!dateObj || dateObj.month !== month || dateObj.year !== year) return;
+
+                let techList = Array.isArray(ph.technicians) ? [...ph.technicians] : [];
+                if (isDampPhase && activeWorkTechIdsByDate[dateObj.formatted]) {
+                    techList = techList.filter(tName => {
+                        const tm = findTechnicianByName(tName);
+                        return tm && !activeWorkTechIdsByDate[dateObj.formatted].has(tm.shortName);
+                    });
+                }
+
+                techList.forEach(tName => {
+                    const tm = findTechnicianByName(tName);
+                    if (!tm || !summary[tm.shortName]) return;
+                    const wageInfo = computePhaseWageForTech(p, ph, tm.shortName);
+                    summary[tm.shortName].doneCount += 1;
+                    summary[tm.shortName].baseIncome += wageInfo.amount;
+                });
+            });
+        });
+
+        manualEntries.forEach(entry => {
+            const dateObj = parseScheduleDate('', entry.dateFormatted || entry.date);
+            if (!dateObj || dateObj.month !== month || dateObj.year !== year) return;
+            const tm = TECHNICIANS.find(t => t.id === entry.techId);
+            if (!tm || !summary[tm.shortName]) return;
+            const amt = parseFloat(entry.amount) || 0;
+            if (entry.type === 'TAM_UNG') {
+                summary[tm.shortName].advance += amt;
+            } else if (['CHO_VIEC', 'SAN_AM', 'BAO_HANH'].includes(entry.type)) {
+                summary[tm.shortName].doneCount += 1;
+                summary[tm.shortName].baseIncome += amt;
+            } else {
+                summary[tm.shortName].phatSinh += amt;
+            }
+        });
+
+        Object.values(summary).forEach(s => {
+            const total = s.baseIncome + s.phatSinh + s.parking;
+            s.netSalary = Math.max(0, total - s.advance);
+        });
+
+        return summary;
+    }
+
+    // =========================================================================
+    // 5. CHỌN KỸ THUẬT VIÊN ĐANG LÀM VIỆC (XEM TOÀN BỘ LỊCH & PHỐI HỢP HỖ TRỢ)
+    // =========================================================================
+    function selectActiveTech(techShortName) {
+        activeTechShortName = techShortName || 'ALL';
+        try { localStorage.setItem(ACTIVE_TECH_STORAGE_KEY, activeTechShortName); } catch (e) {}
+
+        document.querySelectorAll('.tech-pill-btn').forEach(btn => {
+            btn.classList.remove('d-none', 'active');
+        });
+        const activeBtn = document.getElementById(`pill-tech-${activeTechShortName}`);
+        if (activeBtn) activeBtn.classList.add('active');
+
+        const badgeEl = document.getElementById('active-tech-group-badge');
+        if (badgeEl) {
+            if (activeTechShortName === 'ALL') {
+                badgeEl.className = 'badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25';
+                badgeEl.innerHTML = 'Đang xem: Tất cả đội thợ (4 KTV)';
+            } else {
+                const tObj = findTechnicianByName(activeTechShortName);
+                if (tObj && tObj.group === 'QUAY_DUNG') {
+                    badgeEl.className = 'badge bg-info bg-opacity-10 text-primary border border-info border-opacity-25';
+                    badgeEl.innerHTML = `<i class="fa-solid fa-eye me-1"></i>Đang xem: ${tObj.name} (${tObj.role})`;
+                } else if (tObj) {
+                    badgeEl.className = 'badge bg-secondary bg-opacity-10 text-dark border';
+                    badgeEl.innerHTML = `<i class="fa-solid fa-eye me-1"></i>Đang xem: ${tObj.name} (${tObj.role})`;
+                }
+            }
+        }
+
+        renderFieldJobs();
+    }
+
+    // Cho phép chọn Kỹ thuật thực hiện từng vị trí hoặc chọn "Thi công chung (Không phân tách người/khu)" ngay trên thẻ việc
+    function changePhaseAreaTech(projectId, phaseIndex, areaIndex, selectedVal) {
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+
+        let phases = parseProjectPhases(p);
+        const ph = phases[phaseIndex];
+        if (!ph) return;
+
+        const rawText = (ph.rawItemsText || ph.itemsText || '').trim();
+        let rawLines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+        if (rawLines.length === 0) return;
+
+        if (selectedVal === 'ALL_SHARED') {
+            ph.sharedAreaExecution = true;
+            rawLines = rawLines.map(l => l.replace(/\s*\|\s*KT:\s*[^|\]]+/gi, '').trim());
+            showToast(`Đã chuyển toàn bộ các khu vực của ${p.customerName} sang chế độ Thi công chung!`, 'success');
+        } else if (selectedVal === 'SHARED') {
+            rawLines[areaIndex] = (rawLines[areaIndex] || '').replace(/\s*\|\s*KT:\s*[^|\]]+/gi, '').trim();
+            const anyRemainingKt = rawLines.some(l => /\|\s*KT:\s*[^|\]]+/i.test(l));
+            ph.sharedAreaExecution = !anyRemainingKt;
+            showToast(`Đã đặt khu vực ${areaIndex + 1} ở chế độ Thi công chung!`, 'success');
+        } else {
+            if (rawLines.length === 1) {
+                // Đợt chỉ có 1 khu vực: đồng nhất luôn KTV ở Hàng 1 và dòng khu vực theo KTV vừa chọn
+                ph.sharedAreaExecution = true;
+                rawLines[0] = (rawLines[0] || '').replace(/\s*\|\s*KT:\s*[^|\]]+/gi, '').trim();
+                ph.technicians = [selectedVal];
+                if (phaseIndex === 0) p.technicians = [selectedVal];
+            } else {
+                ph.sharedAreaExecution = false;
+                const cleanLine = (rawLines[areaIndex] || '').replace(/\s*\|\s*KT:\s*[^|\]]+/gi, '').trim();
+                rawLines[areaIndex] = `${cleanLine} | KT: ${selectedVal}`;
+                // Đồng bộ ph.technicians theo danh sách KTV mới nhất trên các khu vực
+                const lineAssigned = [];
+                let allLinesHaveExplicit = true;
+                rawLines.forEach(l => {
+                    const m = l.match(/\|\s*KT:\s*([^|\]]+)/i);
+                    if (m) {
+                        m[1].split(/[\/,]/).map(s => s.trim()).filter(Boolean).forEach(t => {
+                            if (!lineAssigned.includes(t)) lineAssigned.push(t);
+                        });
+                    } else {
+                        allLinesHaveExplicit = false;
+                    }
+                });
+                if (allLinesHaveExplicit && lineAssigned.length > 0) {
+                    ph.technicians = lineAssigned;
+                } else {
+                    const curTechs = Array.isArray(ph.technicians) ? [...ph.technicians] : [];
+                    if (!curTechs.includes(selectedVal)) curTechs.push(selectedVal);
+                    ph.technicians = curTechs;
+                }
+                if (phaseIndex === 0) p.technicians = [...ph.technicians];
+            }
+            showToast(`Đã cập nhật đồng nhất kỹ thuật (${selectedVal}) cho vị trí số ${areaIndex + 1}!`, 'success');
+        }
+
+        const updatedItemsText = rawLines.join('\n');
+        ph.itemsText = updatedItemsText;
+        ph.rawItemsText = updatedItemsText;
+        p.phases = phases;
+
+        const billablePhases = phases.filter(x => !x.isDampLog && x.status !== 'Ẩm chưa làm');
+        const activePhasesForSummary = billablePhases.length > 0 ? billablePhases : phases;
+        p.itemsDetail = activePhasesForSummary.map(x => x.itemsText).filter(Boolean).join('\n');
+
+        saveProjectsDataAndSync(p);
+    }
+
+    function buildPhaseSlipInfo(p, ph, phTechs, leadTech, status) {
+        const contactMap = (ph.techContactStatus && typeof ph.techContactStatus === 'object') ? ph.techContactStatus : {};
+        let techCombinedText = 'Chưa phân công';
+        let techCombinedHtml = '<span class="text-muted">Chưa phân công</span>';
+
+        if (phTechs.length > 0) {
+            techCombinedText = phTechs.map(t => {
+                const st = contactMap[t] || 'Chưa liên hệ';
+                return st !== 'Chưa liên hệ' ? `${t} (${st})` : t;
+            }).join(', ');
+
+            techCombinedHtml = phTechs.map(t => {
+                const curSt = contactMap[t] || 'Chưa liên hệ';
+                let selStyle = 'border-color:#cbd5e1; background-color:#ffffff; color:#475569;';
+                if (curSt === 'Đã liên hệ') {
+                    selStyle = 'border-color:#16a34a; background-color:#dcfce7; color:#15803d; font-weight:700;';
+                } else if (curSt === 'Liên hệ chưa nghe máy') {
+                    selStyle = 'border-color:#d97706; background-color:#fef3c7; color:#b45309; font-weight:700;';
+                }
+                const foundTech = TECHNICIANS.find(x => x.shortName === t || x.name === t);
+                const shortDisplay = foundTech ? foundTech.shortName : (String(t || '').trim().split(/\s+/).pop() || t);
+                const selectBox = `<select class="form-select form-select-sm d-inline-block py-0 px-2" style="min-width:110px; width:auto; height:25px; font-size:0.75rem; padding:1px 22px 1px 8px; background-position:right 6px center; background-size:10px 8px; border-radius:6px; margin-left:6px; ${selStyle}" onchange="changePhaseTechContactStatus('${p.id}', ${ph.phaseIndex}, '${t}', this.value)" title="Cập nhật trạng thái liên hệ KH của ${shortDisplay}">
+                    <option value="Chưa liên hệ" ${curSt === 'Chưa liên hệ' ? 'selected' : ''}>Chưa liên hệ</option>
+                    <option value="Đã liên hệ" ${curSt === 'Đã liên hệ' ? 'selected' : ''}>Đã liên hệ</option>
+                    <option value="Liên hệ chưa nghe máy" ${curSt === 'Liên hệ chưa nghe máy' ? 'selected' : ''}>Liên hệ chưa nghe máy</option>
+                </select>`;
+                return `<span style="display:inline-flex; align-items:center;"><strong class="text-dark">${shortDisplay}</strong>${selectBox}</span>`;
+            }).join('<span class="text-secondary fw-bold" style="margin:0 4px;">,</span>');
+        }
+
+        const colorCode = ph.colorCode || p.colorCode || 'Chưa chọn';
+
+        const rawSched = (ph.schedule || 'Chưa chọn').trim();
+        const hasLanPrefix = /^Lần\s*\d+\s*:/i.test(rawSched);
+        const scheduleText = hasLanPrefix ? rawSched : `${ph.label || 'Lần 1'}: ${rawSched}`;
+
+        let rawNotes = (ph.notes && ph.notes.trim() !== '')
+            ? ph.notes.trim()
+            : ((p.notes && p.notes.trim() !== '') ? p.notes.trim() : '');
+        if (!rawNotes && status === 'Ẩm chưa làm') {
+            rawNotes = 'Sàn ẩm chưa thi công';
+        }
+        let formattedNotes = '';
+        if (rawNotes) {
+            formattedNotes = (rawNotes.startsWith('[') && rawNotes.endsWith(']')) ? rawNotes : `[${rawNotes}]`;
+        }
+
+        const areaAllocs = ensurePhaseAreaAllocations(ph, p);
+        const paintAlloc = ensurePhasePaintAllocation(ph, p);
+
+        // Chuẩn hóa danh sách hạng mục theo từng khu vực (Dòng 1: Tên KV + DT + SL + KTV | Dòng 2: Mã màu + Định mức bộ + Trạng thái VT | Dòng 3: Ghi chú nếu có)
+        const rawText = (ph.rawItemsText || ph.itemsText || '').trim();
+        const rawLines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+        const effectiveLines = rawLines.length > 0 ? rawLines : ['1. Khu vực thi công | DT: 0.0 m2 | SL: 1'];
+        let calcAreaSum = 0;
+
+        const defaultSharedTechText = phTechs.length > 0 ? phTechs.join(', ') : 'Chưa phân công';
+
+        const areaEntries = effectiveLines.map((line, idx) => {
+            const noBracket = line.replace(/\s*\[[^\]]+\]/g, '').trim();
+            const ktMatch = noBracket.match(/\|\s*KT:\s*([^|\]]+)/i);
+            const rawLineKt = ktMatch ? ktMatch[1].trim() : '';
+            const lineTechList = (rawLineKt && rawLineKt.toUpperCase() !== 'CHUNG')
+                ? rawLineKt.split(/[\/,]/).map(s => s.trim()).filter(Boolean)
+                : [];
+
+            const cleanNoKt = noBracket.replace(/\s*\|\s*KT:\s*[^|\]]+/gi, '').trim();
+            const parts = cleanNoKt.split('|').map(s => s.trim()).filter(Boolean);
+            let rawTitlePart = parts[0] || `${idx + 1}. Khu vực ${idx + 1}`;
+            if (!/^\d+\./.test(rawTitlePart)) {
+                rawTitlePart = `${idx + 1}. ${rawTitlePart}`;
+            }
+
+            const colMatch = rawTitlePart.match(/-\s*((?:KH|DL)\d+)/i);
+            const titleWithoutColor = rawTitlePart.replace(/\s*-\s*(?:KH|DL)\d+/gi, '').trim();
+
+            let areaNum = 0;
+            let qtyNum = 1;
+            const mArea = cleanNoKt.match(/DT:\s*([\d.]+)/i);
+            if (mArea) areaNum = parseFloat(mArea[1]) || 0;
+            const mQty = cleanNoKt.match(/SL:\s*(\d+)/i);
+            if (mQty) qtyNum = parseInt(mQty[1], 10) || 1;
+            calcAreaSum += areaNum * qtyNum;
+
+            const dtFormatted = `DT: ${areaNum.toFixed(1)} m2`;
+            const slFormatted = `SL: ${qtyNum}`;
+            const baseLine = `${titleWithoutColor} | ${dtFormatted} | ${slFormatted} |`;
+
+            // Xác định kỹ thuật phụ trách vị trí này (ưu tiên đồng nhất theo phTechs nếu thẻ | KT: cũ bị lệch/sót từ bản cũ)
+            let assignedTechDisplay = defaultSharedTechText;
+            let selectedTechVal = 'SHARED';
+            if (!ph.sharedAreaExecution && lineTechList.length > 0) {
+                const validLineTechs = (phTechs.length > 0)
+                    ? lineTechList.filter(t => phTechs.includes(t))
+                    : lineTechList;
+                const isSameAsFullMultiTeam = (phTechs.length >= 2 && validLineTechs.length >= phTechs.length && phTechs.every(t => validLineTechs.includes(t)));
+                if (validLineTechs.length > 0 && !isSameAsFullMultiTeam && !(phTechs.length === 1 && validLineTechs[0] === phTechs[0])) {
+                    assignedTechDisplay = validLineTechs.join(', ');
+                    selectedTechVal = validLineTechs[0];
+                }
+            }
+
+            const areaAlloc = areaAllocs[idx] || areaAllocs[0] || {
+                colorCode: colMatch ? colMatch[1].toUpperCase() : (colorCode.split(',')[0].trim() || 'Chưa chọn'),
+                b9: 0, b45: 0, b1: 0, kitText: '00 bộ', warehouseStatus: 'Chờ xuất kho'
+            };
+            const areaColor = (areaAlloc.manualColorOverride && areaAlloc.colorCode)
+                ? areaAlloc.colorCode
+                : (colMatch ? colMatch[1].toUpperCase() : (areaAlloc.colorCode || colorCode.split(',')[0].trim() || 'Chưa chọn'));
+            const areaKitText = formatShortKitText(areaAlloc);
+            const areaShortStatus = normalizeShortWhStatus(areaAlloc.warehouseStatus);
+
+            // Trích xuất ghi chú nguyên văn (không chỉnh sửa, không tự ý bọc ngoặc vuông)
+            const lineNoteMatch = line.match(/\[([^\]]+)\]/);
+            let areaNoteText = lineNoteMatch ? lineNoteMatch[1].trim() : '';
+            if (!areaNoteText && areaAlloc && (areaAlloc.notes || areaAlloc.note)) {
+                areaNoteText = (areaAlloc.notes || areaAlloc.note).trim();
+            }
+            const isLastLine = idx === effectiveLines.length - 1;
+            if (!areaNoteText && isLastLine && rawNotes) {
+                areaNoteText = rawNotes;
+            }
+            const cleanNote = areaNoteText ? areaNoteText.replace(/^\[+|\]+$/g, '').trim() : '';
+            const areaNote = cleanNote;
+
+            const plainLine1 = `${baseLine} (${assignedTechDisplay})`;
+            const plainLine2 = `   ${areaColor} - ${areaKitText} - ${areaShortStatus}`;
+            const plainLines = [plainLine1, plainLine2];
+            if (areaNote) plainLines.push(`   Ghi chú: ${areaNote}`);
+
+            return {
+                idx,
+                baseLine,
+                assignedTechDisplay,
+                selectedTechVal,
+                areaColor,
+                areaKitText,
+                areaShortStatus,
+                areaNote,
+                plainLine: plainLines.join('\n')
+            };
+        });
+
+        const cleanItemLines = areaEntries.map(e => e.plainLine);
+
+        const totalAreaVal = (typeof ph.totalArea === 'number' && ph.totalArea > 0)
+            ? ph.totalArea
+            : (calcAreaSum > 0 ? calcAreaSum : (parseFloat(p.totalArea) || 0));
+        const displayTotalArea = Number(totalAreaVal || 0).toFixed(1);
+
+        const remaining = (typeof p.remaining === 'number')
+            ? p.remaining
+            : Math.max(0, (p.totalCost || 0) - (p.advance || 0));
+
+        const shortKitText = formatShortKitText(paintAlloc);
+
+        const plainTextSlip = [
+            `Kỹ thuật: ${techCombinedText}`,
+            `Khách hàng: ${p.customerName || ''}`,
+            `Địa chỉ: ${p.address || ''}`,
+            `Số điện thoại: ${p.phone || ''}`,
+            `Lịch: ${scheduleText}`,
+            ...cleanItemLines,
+            `- Tổng diện tích: ${displayTotalArea} m2`,
+            `- Cần thu: ${formatVnd(remaining)} VNĐ`
+        ].join('\n');
+
+        return {
+            techCombinedText,
+            techCombinedHtml,
+            colorCode,
+            shortKitText,
+            scheduleText,
+            areaEntries,
+            cleanItemLines,
+            displayTotalArea,
+            paintAlloc,
+            remaining,
+            formattedNotes,
+            plainTextSlip
+        };
+    }
+
+    function copyPhaseSlipText(projectId, phaseIndex) {
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIndex] || phases[0];
+        const phTechs = Array.isArray(ph.technicians) ? ph.technicians : [];
+        const status = ph.status || p.status || 'Chờ thi công';
+        const leadTech = resolveLeadContactTech(ph, p);
+        const slip = buildPhaseSlipInfo(p, ph, phTechs, leadTech, status);
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(slip.plainTextSlip).then(() => {
+                showToast(`Đã sao chép thông tin giao việc (${p.customerName} - ${ph.label})!`, 'success');
+            }).catch(() => {
+                fallbackCopyTextToClipboard(slip.plainTextSlip);
+            });
+        } else {
+            fallbackCopyTextToClipboard(slip.plainTextSlip);
+        }
+    }
+
+    function fallbackCopyTextToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            showToast('Đã sao chép!', 'success');
+        } catch (e) {}
+        document.body.removeChild(ta);
+    }
+
+    function renderFieldJobs() {
+        const container = document.getElementById('field-jobs-container');
+        if (!container) return;
+
+        const searchText = (document.getElementById('field-search-input')?.value || '').trim().toLowerCase();
+        const dateFilter = document.getElementById('field-date-filter')?.value || 'ALL';
+        const statusFilter = document.getElementById('field-status-filter')?.value || 'ALL';
+
+        const now = new Date();
+        const todayStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        const tmr = new Date(now);
+        tmr.setDate(now.getDate() + 1);
+        const tomorrowStr = `${String(tmr.getDate()).padStart(2, '0')}/${String(tmr.getMonth() + 1).padStart(2, '0')}/${tmr.getFullYear()}`;
+        const curMonth = now.getMonth() + 1;
+        const curYear = now.getFullYear();
+
+        // Collect all phases across projects
+        const allPhaseCards = [];
+        let pendingCount = 0;
+        let leadContactCount = 0;
+        let teamworkCount = 0;
+
+        projectsData.forEach(p => {
+            const phases = parseProjectPhases(p);
+            const allProjectTechs = [...new Set(phases.flatMap(x => Array.isArray(x.technicians) ? x.technicians : []).filter(Boolean))];
+
+            phases.forEach(ph => {
+                const phTechs = Array.isArray(ph.technicians) ? ph.technicians : [];
+                const status = ph.status || p.status || 'Chờ thi công';
+                const leadTech = resolveLeadContactTech(ph, p);
+                const contactMap = (ph.techContactStatus && typeof ph.techContactStatus === 'object') ? ph.techContactStatus : {};
+
+                // Filter by selected technician
+                if (activeTechShortName !== 'ALL') {
+                    if (!phTechs.includes(activeTechShortName)) return;
+                }
+
+                // Count pending, contacted & teamwork KPIs
+                if (['Chờ thi công', 'Đang thi công'].includes(status)) {
+                    pendingCount++;
+                }
+                const hasContacted = Object.values(contactMap).includes('Đã liên hệ');
+                if (hasContacted) {
+                    leadContactCount++;
+                }
+                if (phTechs.length >= 2 || allProjectTechs.length >= 2) {
+                    teamworkCount++;
+                }
+
+                // Search filter
+                if (searchText) {
+                    const hay = `${p.id} ${p.customerName} ${p.phone} ${p.address} ${ph.colorCode} ${ph.itemsText} ${phTechs.join(' ')} ${allProjectTechs.join(' ')}`.toLowerCase();
+                    if (!hay.includes(searchText)) return;
+                }
+
+                // Unified schedule date parser (dùng chung 1 hàm duy nhất cho cả Lọc và Sắp xếp)
+                const todayMidForParse = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+                const parseUnifiedScheduleTs = (rawStr) => {
+                    const s = String(rawStr || '').trim();
+                    if (!s || /chưa chọn|chưa có/i.test(s)) return null;
+                    const iso = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                    if (iso) {
+                        const dt = new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10), 0, 0, 0, 0).getTime();
+                        if (!isNaN(dt)) return dt;
+                    }
+                    const m = s.match(/(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{4}))?/);
+                    if (m) {
+                        const day = parseInt(m[1], 10);
+                        const month = parseInt(m[2], 10) - 1;
+                        const year = m[3] ? parseInt(m[3], 10) : now.getFullYear();
+                        const dt = new Date(year, month, day, 0, 0, 0, 0).getTime();
+                        if (!isNaN(dt)) return dt;
+                    }
+                    if (/hôm nay/i.test(s)) return todayMidForParse;
+                    if (/ngày mai/i.test(s)) return todayMidForParse + 86400000;
+                    if (/ngày kia/i.test(s)) return todayMidForParse + 2 * 86400000;
+                    return null;
+                };
+
+                const explicitSchedTs = parseUnifiedScheduleTs(ph.schedule)
+                    ?? parseUnifiedScheduleTs(ph.scheduleDate)
+                    ?? parseUnifiedScheduleTs(p.schedule)
+                    ?? parseUnifiedScheduleTs(p.scheduleDate);
+
+                const dObj = explicitSchedTs !== null
+                    ? (() => {
+                        const dt = new Date(explicitSchedTs);
+                        return {
+                            day: dt.getDate(),
+                            month: dt.getMonth() + 1,
+                            year: dt.getFullYear(),
+                            formatted: `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`
+                        };
+                    })()
+                    : parseScheduleDate(ph.schedule, p.createdDate);
+
+                // Date filter
+                if (dateFilter === 'TODAY') {
+                    if (!dObj || dObj.formatted !== todayStr) return;
+                } else if (dateFilter === 'TOMORROW') {
+                    if (!dObj || dObj.formatted !== tomorrowStr) return;
+                } else if (dateFilter === 'THIS_MONTH') {
+                    if (dObj && (dObj.month !== curMonth || dObj.year !== curYear)) return;
+                }
+
+                // Status filter
+                const techReportCheck = ph.techPaymentReport || p.techPaymentReport || '';
+                const isPendingConfirmCheck = status !== 'Đã thanh toán' && (!!ph.paymentPendingConfirm || !!p.paymentPendingConfirm || techReportCheck === 'Trả tiền mặt' || techReportCheck === 'Đã chuyển khoản' || techReportCheck === 'Trả chuyển khoản');
+                if (statusFilter === 'ACTIVE_ONLY') {
+                    if (!['Chờ thi công', 'Đang thi công'].includes(status)) return;
+                } else if (statusFilter === 'DONE_ONLY') {
+                    if (!['Đã hoàn thành', 'Chưa thanh toán', 'Đã thanh toán'].includes(status)) return;
+                } else if (statusFilter === 'CHO_XAC_NHAN') {
+                    if (!isPendingConfirmCheck) return;
+                } else if (statusFilter === 'Chưa thanh toán') {
+                    const remVal = (typeof p.remaining === 'number') ? p.remaining : Math.max(0, (p.totalCost || 0) - (p.advance || 0));
+                    const isUnpaidDone = (status === 'Chưa thanh toán') || (status === 'Đã hoàn thành' && remVal > 0);
+                    if (!isUnpaidDone) return;
+                } else if (statusFilter !== 'ALL') {
+                    if (status !== statusFilter) return;
+                }
+
+                const isHistoricalDamp = (status === 'Ẩm chưa làm') && (ph.isDampLog || ph.hasSpawnedRework || phases.length > 1);
+                allPhaseCards.push({ p, ph, phTechs, allProjectTechs, status, leadTech, dObj, explicitSchedTs, isHistoricalDamp });
+            });
+        });
+
+        // Sắp xếp chuẩn vận hành Cổng Kỹ Thuật:
+        // Nhóm 1 (Trên cùng): Chưa hoàn thành + Lịch từ Hôm nay trở đi (Hôm nay -> Ngày mai -> Ngày kia -> Các ngày tới)
+        // Nhóm 2: Chưa hoàn thành + Lịch ngày đã qua (ngày gần nhất lên trên -> ngày cũ xuống dưới)
+        // Nhóm 3: Chưa hoàn thành + Chưa chọn lịch ("Chưa chọn", mới tạo nhất lên đầu)
+        // Nhóm 4 (Cuối cùng): Đã hoàn thành / Chưa thanh toán / Đã thanh toán / Lịch sử báo ẩm cũ (ngày gần nhất lên trên)
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+        allPhaseCards.sort((a, b) => {
+            const doneA = ['Đã hoàn thành', 'Chưa thanh toán', 'Đã thanh toán'].includes(a.status) || a.isHistoricalDamp;
+            const doneB = ['Đã hoàn thành', 'Chưa thanh toán', 'Đã thanh toán'].includes(b.status) || b.isHistoricalDamp;
+            const getGroup = (item, isDone) => {
+                if (isDone) return 4;
+                if (item.explicitSchedTs === null) return 3;
+                return item.explicitSchedTs >= todayMidnight ? 1 : 2;
+            };
+            const groupA = getGroup(a, doneA);
+            const groupB = getGroup(b, doneB);
+            if (groupA !== groupB) return groupA - groupB;
+
+            if (a.explicitSchedTs !== null && b.explicitSchedTs !== null) {
+                if (a.explicitSchedTs !== b.explicitSchedTs) {
+                    return groupA === 1
+                        ? (a.explicitSchedTs - b.explicitSchedTs)
+                        : (b.explicitSchedTs - a.explicitSchedTs);
+                }
+            } else if (a.explicitSchedTs !== null) {
+                return -1;
+            } else if (b.explicitSchedTs !== null) {
+                return 1;
+            } else {
+                const cDiff = (b.p.createdAt || 0) - (a.p.createdAt || 0);
+                if (cDiff !== 0) return cDiff;
+            }
+
+            const createDesc = (b.p.createdAt || 0) - (a.p.createdAt || 0);
+            if (createDesc !== 0) return createDesc;
+            return (a.ph.phaseIndex || 0) - (b.ph.phaseIndex || 0);
+        });
+
+        // Update KPI Cards
+        const monthlySummary = computeMonthlyAttendanceSummary(curMonth, curYear);
+        let kpiDone = 0;
+        if (activeTechShortName === 'ALL') {
+            Object.values(monthlySummary).forEach(s => {
+                kpiDone += s.doneCount;
+            });
+            const subEl = document.getElementById('kpi-field-teamwork-sub');
+            if (subEl) subEl.textContent = `Ca phối hợp >= 2 KTV (Tất cả đội thợ)`;
+        } else if (monthlySummary[activeTechShortName]) {
+            const s = monthlySummary[activeTechShortName];
+            kpiDone = s.doneCount;
+            const subEl = document.getElementById('kpi-field-teamwork-sub');
+            if (subEl) subEl.textContent = `Ca ${s.tech.shortName} phối hợp cùng KTV khác`;
+        }
+
+        document.getElementById('kpi-field-pending').textContent = `${pendingCount} ca`;
+        document.getElementById('kpi-field-done').textContent = `${kpiDone} công`;
+        document.getElementById('kpi-field-lead').textContent = `${leadContactCount} ca`;
+        const twEl = document.getElementById('kpi-field-teamwork');
+        if (twEl) twEl.textContent = `${teamworkCount} ca`;
+
+        if (allPhaseCards.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-5 bg-white rounded-4 border shadow-sm">
+                    <i class="fa-solid fa-clipboard-check fa-3x text-muted mb-3 opacity-50"></i>
+                    <h6 class="fw-bold text-dark">Không có lịch giao việc nào khớp bộ lọc</h6>
+                    <p class="small text-muted mb-0">Hãy thử đổi bộ lọc Thời gian sang "Tất cả ngày thi công" hoặc chọn Kỹ thuật viên khác.</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Render Cards theo đúng mẫu 2-3 dòng/khu vực đã chốt với người dùng
+        let html = '';
+        allPhaseCards.forEach(({ p, ph, phTechs, status, leadTech }) => {
+            const normPayTxt = (v) => (v === 'Đã chuyển khoản' || v === 'Trả chuyển khoản') ? 'Đã chuyển khoản' : (v === 'Trả tiền mặt' ? 'Trả tiền mặt' : '');
+            const payMethod = normPayTxt(ph.paymentMethod) || normPayTxt(p.paymentMethod);
+            const techReport = normPayTxt(ph.techPaymentReport) || normPayTxt(p.techPaymentReport);
+            const isProjectSettledPaid = (!ph.isDampLog && status !== 'Ẩm chưa làm') && (status === 'Đã thanh toán' || p.status === 'Đã thanh toán');
+            const isPendingPayConfirm = !isProjectSettledPaid && (!!ph.paymentPendingConfirm || !!p.paymentPendingConfirm || !!techReport);
+            let statusClass = 'status-cho-thi-cong';
+            let statusBadge = `<span class="badge bg-primary px-2.5 py-1.5"><i class="fa-regular fa-clock me-1"></i>Chờ thi công</span>`;
+            if (isProjectSettledPaid) {
+                statusClass = 'status-da-thanh-toan';
+                const confirmedMethod = payMethod || techReport;
+                const paySuffix = confirmedMethod ? ` • ${confirmedMethod}` : '';
+                statusBadge = `<span class="badge bg-success px-2.5 py-1.5"><i class="fa-solid fa-circle-check me-1"></i>ĐÃ NHẬN ĐỦ TIỀN${paySuffix}</span>`;
+            } else if (status === 'Đang thi công') {
+                statusClass = 'status-dang-thi-cong';
+                statusBadge = `<span class="badge bg-warning text-dark px-2.5 py-1.5"><i class="fa-solid fa-person-digging me-1"></i>Đang thi công</span>`;
+            } else if (status === 'Chưa thanh toán' && isPendingPayConfirm) {
+                statusClass = 'status-cho-xac-nhan';
+                const reportLabel = techReport || 'Đã báo thu';
+                statusBadge = `<span class="badge px-2.5 py-1.5" style="background:#d97706; color:white;"><i class="fa-solid fa-hourglass-half me-1"></i>Chờ xác nhận • ${reportLabel}</span>`;
+            } else if (status === 'Chưa thanh toán') {
+                statusClass = 'status-chua-thanh-toan';
+                statusBadge = `<span class="badge px-2.5 py-1.5" style="background:#dc2626; color:white;"><i class="fa-solid fa-file-invoice-dollar me-1"></i>Chưa thanh toán</span>`;
+            } else if (status === 'Đã hoàn thành') {
+                statusClass = isPendingPayConfirm ? 'status-cho-xac-nhan' : 'status-da-hoan-thanh';
+                statusBadge = isPendingPayConfirm
+                    ? `<span class="badge px-2.5 py-1.5" style="background:#d97706; color:white;"><i class="fa-solid fa-hourglass-half me-1"></i>Chờ xác nhận • ${techReport}</span>`
+                    : `<span class="badge bg-success px-2.5 py-1.5"><i class="fa-solid fa-check me-1"></i>Đã hoàn thành</span>`;
+            } else if (status === 'Ẩm chưa làm') {
+                statusClass = 'status-am-chua-lam';
+                statusBadge = `<span class="badge px-2.5 py-1.5" style="background:#7c3aed; color:white;"><i class="fa-solid fa-droplet-slash me-1"></i>Ẩm chưa làm</span>`;
+            }
+
+            const slip = buildPhaseSlipInfo(p, ph, phTechs, leadTech, status);
+
+            const cleanPhone = (p.phone || '').replace(/[^\d+]/g, '');
+            const safeAddress = (p.address || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const mapQuery = encodeURIComponent(p.address || 'Hà Nội');
+
+            // Hiển thị dòng Địa chỉ kèm nút Copy và Chỉ đường ngay cùng hàng
+            const addressDisplayHtml = p.address
+                ? `<span>${p.address}</span>
+                   <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ms-1 fw-semibold" style="font-size:0.74rem; border-radius:6px;" onclick="copyCustomerAddress('${safeAddress}')" title="Sao chép địa chỉ khách hàng">
+                       <i class="fa-regular fa-copy me-1"></i>Copy
+                   </button>
+                   <a href="https://www.google.com/maps/search/?api=1&query=${mapQuery}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 ms-1 fw-semibold text-decoration-none" style="font-size:0.74rem; border-radius:6px;" title="Mở Google Maps chỉ đường">
+                       <i class="fa-solid fa-map-location-dot me-1"></i>Chỉ đường
+                   </a>`
+                : `<span class="text-muted">(Chưa có địa chỉ)</span>`;
+
+            // Hiển thị dòng Số điện thoại kèm nút Gọi trực tiếp
+            const phoneDisplayHtml = cleanPhone
+                ? `<span class="fw-bold text-dark">${p.phone}</span>
+                   <a href="tel:${cleanPhone}" class="btn btn-sm btn-success py-0 px-2 ms-1 fw-bold text-white text-decoration-none" style="font-size:0.74rem; border-radius:6px;" title="Gọi điện cho khách hàng">
+                       <i class="fa-solid fa-phone-volume me-1"></i>Gọi
+                   </a>`
+                : `<span class="text-muted">(Chưa có SĐT)</span>`;
+
+            // Hiển thị từng khu vực theo phương án 3A:
+            // Dòng 1: 1. Nhà vệ sinh số 1 | DT: 4.0 m2 | SL: 1 | [(Tên KTV phụ trách / gộp chung)]
+            // Dòng 2: KH108 - 01 bộ 9kg + 03 bộ 1kg - [Chưa xuất / Đã xuất / Đã lấy]
+            // Dòng 3: Chỉ hiện khi có ghi chú (ẩn hoàn toàn chữ "Ghi chú:")
+            const allTechNames = TECHNICIANS.map(t => t.shortName);
+            const sharedTeamLabel = phTechs.length > 0 ? `(${phTechs.join(', ')})` : `(Chưa phân công)`;
+            const individualTechOptions = (phTechs.length >= 2 ? phTechs : allTechNames)
+                .filter(tName => !(phTechs.length === 1 && tName === phTechs[0]));
+
+            const itemsBlockHtml = slip.areaEntries.length > 0
+                ? slip.areaEntries.map((entry, entryIdx) => {
+                    const areaSelectHtml = `
+                        <select class="form-select form-select-sm d-inline-block py-0 px-1.5 ms-1 fw-bold text-primary" style="min-width:88px; width:auto; height:25px; font-size:0.75rem; padding:1px 20px 1px 7px; background-position:right 5px center; background-size:10px 8px; border-color:#bfdbfe; background-color:#eff6ff; border-radius:6px;" onchange="changePhaseAreaTech('${p.id}', ${ph.phaseIndex}, ${entry.idx}, this.value)" title="Kỹ thuật phụ trách thi công khu vực này">
+                            <option value="SHARED" ${entry.selectedTechVal === 'SHARED' ? 'selected' : ''}>${sharedTeamLabel}</option>
+                            ${individualTechOptions.map(tName => `<option value="${tName}" ${entry.selectedTechVal === tName ? 'selected' : ''}>(${tName})</option>`).join('')}
+                            ${slip.areaEntries.length >= 2 && phTechs.length >= 2 ? `<option value="ALL_SHARED">🔄 Cả đợt: ${sharedTeamLabel}</option>` : ''}
+                        </select>
+                    `;
+
+                    let pickupSelStyle = 'border-color:#f59e0b; background-color:#fffbeb; color:#b45309; font-weight:700;';
+                    if (entry.areaShortStatus === 'Đã lấy') {
+                        pickupSelStyle = 'border-color:#16a34a; background-color:#dcfce7; color:#15803d; font-weight:700;';
+                    } else if (entry.areaShortStatus === 'Đã xuất') {
+                        pickupSelStyle = 'border-color:#2563eb; background-color:#dbeafe; color:#1e40af; font-weight:700;';
+                    }
+
+                    const areaWhSelectHtml = `<select class="form-select form-select-sm d-inline-block shadow-none" style="min-width:112px; width:auto; height:25px; font-size:0.76rem; padding:1px 24px 1px 8px; border-radius:6px; background-position:right 6px center; background-size:10px 8px; cursor:pointer; text-align:left; white-space:nowrap; ${pickupSelStyle}" onchange="changeAreaMaterialPickupStatus('${p.id}', ${ph.phaseIndex}, ${entry.idx}, this.value)" title="Trạng thái vật tư của khu vực này">
+                        <option value="Chưa xuất" ${entry.areaShortStatus === 'Chưa xuất' ? 'selected' : ''}>Chưa xuất</option>
+                        <option value="Đã xuất" ${entry.areaShortStatus === 'Đã xuất' ? 'selected' : ''}>Đã xuất</option>
+                        <option value="Đã lấy" ${entry.areaShortStatus === 'Đã lấy' ? 'selected' : ''}>Đã lấy</option>
+                    </select>`;
+
+                    const borderBottomCls = entryIdx < slip.areaEntries.length - 1 ? 'border-bottom pb-1.5 mb-1.5' : 'py-0.5';
+                    const line3NoteHtml = entry.areaNote
+                        ? `<div class="small text-danger fw-semibold mt-1 d-flex align-items-start gap-1" style="font-size: 0.8rem; line-height: 1.35; padding-left:14px; cursor:pointer;" onclick="openEditPhaseNoteModal('${p.id}', ${ph.phaseIndex})" title="Bấm để xem hoặc cập nhật nhanh ghi chú">
+                            <i class="fa-regular fa-comment-dots text-warning mt-0.5 flex-shrink-0"></i>
+                            <span><strong>Ghi chú:</strong> ${entry.areaNote}</span>
+                        </div>`
+                        : '';
+
+                    return `
+                        <div class="${borderBottomCls}" style="border-color:#e2e8f0 !important;">
+                            <div class="d-flex align-items-center flex-wrap gap-1">
+                                <span class="fw-bold text-dark">${entry.baseLine}</span>
+                                ${areaSelectHtml}
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap gap-1 mt-1" style="padding-left:14px;">
+                                <strong class="px-1.5 py-0 rounded bg-warning bg-opacity-25 text-dark border border-warning" style="font-size:0.8rem;">${entry.areaColor}</strong>
+                                <span class="text-dark fw-semibold" style="font-size:0.84rem;">- ${entry.areaKitText} -</span>
+                                ${areaWhSelectHtml}
+                            </div>
+                            ${line3NoteHtml}
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="text-muted">Không có chi tiết hạng mục</div>`;
+
+            html += `
+                <div class="job-card ${statusClass}">
+                    <div class="job-card-header py-2 px-3 bg-light">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge bg-dark fw-bold">${p.id}</span>
+                            ${statusBadge}
+                            ${(() => {
+                                const sRole = p.salesOwnerRole || ((p.salesOwner || '').toLowerCase().includes('khanh') ? 'SALES_KHANH' : ((p.salesOwner || '').toLowerCase().includes('giám đốc') || (p.salesOwner || '').toLowerCase().includes('ceo') ? 'CEO' : ''));
+                                if (sRole === 'SALES_KHANH') {
+                                    return `<a href="tel:0964250369" class="badge text-decoration-none fw-bold" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-size:0.72rem;" title="Bấm để gọi KD Hoàng Phi Khanh"><i class="fa-solid fa-user-tie me-1"></i>KD: Khanh • 0964.250.369</a>`;
+                                } else if (sRole === 'CEO') {
+                                    return `<a href="tel:0972478171" class="badge text-decoration-none fw-bold" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a; font-size:0.72rem;" title="Bấm để gọi Giám Đốc"><i class="fa-solid fa-crown me-1"></i>KD: GĐ • 0972.478.171</a>`;
+                                }
+                                return '';
+                            })()}
+                        </div>
+                    </div>
+
+                    <div class="job-card-body py-2.5 px-3">
+                        <div class="job-slip-box">
+                            <!-- Hàng 1: Lịch thi công | Kỹ thuật (viết ngắn gọn, căn lề trái, icon người fa-user-gear, khoảng cách 8px rành mạch) -->
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; column-gap:12px; row-gap:5px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:7px 11px; margin-bottom:9px;">
+                                <div style="display:inline-flex; align-items:center; gap:8px; font-size:0.88rem;">
+                                    <i class="fa-regular fa-calendar-check text-primary" style="width:16px; text-align:center; flex-shrink:0;"></i>
+                                    <strong class="text-primary">${slip.scheduleText}</strong>
+                                </div>
+                                <span style="color:#94a3b8; font-weight:500; user-select:none;">|</span>
+                                <div style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.88rem;">
+                                    <i class="fa-solid fa-user-gear" style="color:#b45309; width:16px; text-align:center; flex-shrink:0;"></i>
+                                    <span style="display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px;">${slip.techCombinedHtml}</span>
+                                </div>
+                            </div>
+
+                            <!-- Hàng 2: Khách hàng | Số điện thoại (khoảng cách icon-chữ 8px, ngăn cách bằng "|") -->
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; column-gap:12px; row-gap:4px; margin-bottom:6px; font-size:0.88rem; padding:0 2px;">
+                                <div style="display:inline-flex; align-items:center; gap:8px;">
+                                    <i class="fa-solid fa-user text-secondary" style="width:16px; text-align:center; flex-shrink:0;"></i>
+                                    <strong class="text-dark">${p.customerName || ''}</strong>
+                                </div>
+                                <span style="color:#94a3b8; font-weight:500; user-select:none;">|</span>
+                                <div style="display:inline-flex; align-items:center; gap:8px;">
+                                    <i class="fa-solid fa-phone text-success" style="width:16px; text-align:center; font-size:0.82rem; flex-shrink:0;"></i>
+                                    <span>${phoneDisplayHtml}</span>
+                                </div>
+                            </div>
+
+                            <!-- Hàng 3: Địa chỉ trọn 1 hàng (thẳng trục dọc icon 16px, khoảng cách 8px) -->
+                            <div style="display:flex; align-items:flex-start; gap:8px; margin-bottom:9px; font-size:0.86rem; padding:0 2px;">
+                                <i class="fa-solid fa-location-dot text-danger" style="width:16px; text-align:center; margin-top:3px; flex-shrink:0;"></i>
+                                <div>${addressDisplayHtml}</div>
+                            </div>
+
+                            <div class="slip-items-block">
+                                ${itemsBlockHtml}
+                            </div>
+
+                            <div class="kt-summary-strip" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; column-gap:12px; row-gap:4px;">
+                                <span class="small fw-semibold text-secondary" style="display:inline-flex; align-items:center; gap:6px;">
+                                    <i class="fa-solid fa-ruler-combined text-primary"></i>
+                                    <span>Tổng DT: <strong class="text-dark">${slip.displayTotalArea} m²</strong></span>
+                                </span>
+                                <span style="color:#94a3b8; font-weight:500; user-select:none;">|</span>
+                                <span class="small fw-semibold text-secondary" style="display:inline-flex; align-items:center; gap:6px;">
+                                    <i class="fa-solid fa-hand-holding-dollar ${slip.remaining > 0 ? 'text-danger' : 'text-success'}"></i>
+                                    <span>Cần thu: <strong class="fs-6 ${slip.remaining > 0 ? 'text-danger' : 'text-success'}" style="font-variant-numeric:tabular-nums;">${new Intl.NumberFormat('en-US').format(Math.round(slip.remaining || 0))} đ</strong></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="job-card-footer d-flex justify-content-start align-items-center flex-wrap" style="gap:8px;">
+                        <div class="d-flex flex-wrap w-100 justify-content-start align-items-center" style="gap:8px;">
+                            ${status === 'Chờ thi công' ? `
+                                <button type="button" class="btn btn-warning text-dark kt-action-btn" onclick="quickStartPhaseWork('${p.id}', ${ph.phaseIndex})">
+                                    <i class="fa-solid fa-play"></i><span>Bắt đầu làm</span>
+                                </button>
+                            ` : ''}
+                            ${!ph.isDampLog && status !== 'Ẩm chưa làm' ? (() => {
+                                const normPm = (v) => (v === 'Đã chuyển khoản' || v === 'Trả chuyển khoản') ? 'Đã chuyển khoản' : (v === 'Trả tiền mặt' ? 'Trả tiền mặt' : '');
+                                if (isProjectSettledPaid) {
+                                    const confirmedPm = normPm(payMethod) || normPm(techReport);
+                                    return `
+                                    <span class="btn btn-success kt-action-btn" style="cursor:default; box-shadow:0 2px 6px rgba(22,163,74,0.28); pointer-events:none;">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span>ĐÃ NHẬN ĐỦ TIỀN${confirmedPm ? ` • ${confirmedPm}` : ''}</span>
+                                    </span>`;
+                                }
+                                if (status === 'Chưa thanh toán' || status === 'Đã hoàn thành') {
+                                    const currentReport = normPm(techReport) || 'Chưa thanh toán';
+                                    const payWrapStyle = isPendingPayConfirm
+                                        ? 'border:1.5px solid #d97706; background:#fffbeb; color:#b45309;'
+                                        : 'border:1.5px solid #dc2626; background:#fef2f2; color:#b91c1c;';
+                                    return `
+                                    <div class="kt-pay-pill" style="${payWrapStyle}" title="Báo cáo hình thức thanh toán (Chờ Kinh doanh / Tài chính xác nhận)">
+                                        <span class="px-2 fw-bold d-inline-flex align-items-center" style="font-size:0.78rem; white-space:nowrap;">
+                                            <i class="fa-solid ${isPendingPayConfirm ? 'fa-hourglass-half' : 'fa-wallet'}"></i>
+                                        </span>
+                                        <select class="form-select form-select-sm border-0 fw-bold shadow-none"
+                                                style="font-size:0.78rem; height:30px; padding:0 24px 0 2px; width:auto; cursor:pointer; background-color:transparent; color:inherit;"
+                                                onchange="changePhasePaymentMethod('${p.id}', ${ph.phaseIndex}, this.value)">
+                                            <option value="Chưa thanh toán" ${currentReport === 'Chưa thanh toán' ? 'selected' : ''}>Chưa thanh toán</option>
+                                            <option value="Trả tiền mặt" ${currentReport === 'Trả tiền mặt' ? 'selected' : ''}>Trả tiền mặt</option>
+                                            <option value="Đã chuyển khoản" ${currentReport === 'Đã chuyển khoản' ? 'selected' : ''}>Đã chuyển khoản</option>
+                                        </select>
+                                    </div>
+                                    <button type="button" class="btn btn-outline-success kt-action-btn" onclick="openCompleteJobModal('${p.id}', ${ph.phaseIndex})" title="Ghi thêm phát sinh bóc sàn nếu có">
+                                        <i class="fa-solid fa-plus-circle"></i><span>Phát sinh</span>
+                                    </button>`;
+                                }
+                                return `
+                                <button type="button" class="btn btn-success kt-action-btn" onclick="openCompleteJobModal('${p.id}', ${ph.phaseIndex})">
+                                    <i class="fa-solid fa-circle-check"></i><span>Báo hoàn thành</span>
+                                </button>`;
+                            })() : ''}
+                            ${!ph.isDampLog && !['Đã thanh toán', 'Chưa thanh toán', 'Đã hoàn thành'].includes(status) ? `
+                                <button type="button" class="btn text-dark kt-action-btn" style="background:#f59e0b; border:1px solid #d97706;" onclick="openFieldDampModal('${p.id}', ${ph.phaseIndex})" title="Báo cáo sự cố sàn ẩm, vướng thiết bị hoặc mặt bằng chưa bàn giao">
+                                    <i class="fa-solid fa-triangle-exclamation text-danger"></i><span>Báo sự cố</span>
+                                </button>
+                            ` : ''}
+                            <button type="button" class="btn btn-outline-warning text-dark kt-action-btn" style="background:#ffffff;" onclick="openEditPhaseNoteModal('${p.id}', ${ph.phaseIndex})" title="Xem hoặc cập nhật nhanh ghi chú hiện trường">
+                                <i class="fa-regular fa-comment-dots text-warning"></i><span>Ghi chú</span>
+                            </button>
+                            <button type="button" class="btn btn-outline-dark kt-action-btn" style="background:#ffffff;" onclick="copyPhaseSlipText('${p.id}', ${ph.phaseIndex})">
+                                <i class="fa-regular fa-copy"></i><span>Copy phiếu</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. NGHIỆP VỤ BẮT ĐẦU LÀM & HOÀN THÀNH THI CÔNG (CHẤM CÔNG TỰ ĐỘNG)
+    // =========================================================================
+    function quickStartPhaseWork(projectId, phaseIndex) {
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+
+        const phases = parseProjectPhases(p);
+        if (!phases[phaseIndex]) return;
+
+        phases[phaseIndex].status = 'Đang thi công';
+        if (!p.phaseStatuses || !Array.isArray(p.phaseStatuses)) {
+            p.phaseStatuses = phases.map(x => x.status);
+        }
+        p.phaseStatuses[phaseIndex] = 'Đang thi công';
+        p.phases = phases;
+        p.status = 'Đang thi công';
+
+        saveProjectsDataAndSync(p);
+        showToast(`Đã bắt đầu thi công ${p.customerName} (${phases[phaseIndex].label})!`, 'success');
+    }
+
+    function openCompleteJobModal(projectId, phaseIndex) {
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIndex] || phases[0];
+
+        document.getElementById('comp-project-id').value = p.id;
+        document.getElementById('comp-phase-idx').value = phaseIndex;
+        document.getElementById('comp-phase-badge').textContent = `${ph.label} • ${ph.schedule}`;
+
+        const districtInfo = detectDistrictType(p.address);
+        document.getElementById('comp-district-badge').textContent = districtInfo.name;
+        document.getElementById('comp-cust-name').textContent = `${p.customerName || 'Khách hàng'} (${p.id})`;
+        document.getElementById('comp-cust-addr').textContent = p.address || '';
+
+        const remaining = (typeof p.remaining === 'number') ? p.remaining : Math.max(0, (p.totalCost || 0) - (p.advance || 0));
+        document.getElementById('comp-remaining-amount').textContent = `${formatVnd(remaining)} đ`;
+
+        // Hiển thị danh sách kỹ thuật cùng phối hợp hoàn thành (Không công khai số tiền lương cá nhân)
+        const phTechs = Array.isArray(ph.technicians) ? ph.technicians : [];
+        const contactMap = (ph.techContactStatus && typeof ph.techContactStatus === 'object') ? ph.techContactStatus : {};
+        if (phTechs.length > 0) {
+            const techRows = phTechs.map(tName => {
+                const tObj = findTechnicianByName(tName);
+                const fullName = tObj ? tObj.name : tName;
+                const roleName = tObj ? tObj.role : 'Kỹ thuật';
+                const contactLabel = contactMap[tName] || 'Cùng phối hợp';
+                return `<div class="d-flex justify-content-between align-items-center py-1 border-bottom last-border-0">
+                    <span><i class="fa-solid fa-user-check text-success me-1"></i><strong>${fullName}</strong> <span class="text-muted">(${roleName})</span></span>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">${contactLabel} • Tự động chấm công</span>
+                </div>`;
+            }).join('');
+            document.getElementById('comp-wage-preview').innerHTML = `
+                <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-users-gear text-primary me-1"></i>Tổ kỹ thuật hoàn thành (${phTechs.length} KTV):</div>
+                ${techRows}
+            `;
+        } else {
+            document.getElementById('comp-wage-preview').innerHTML = `<div class="text-danger fw-semibold">Chưa phân công kỹ thuật cho đợt này!</div>`;
+        }
+
+        document.getElementById('comp-extra-type').value = 'NONE';
+        document.getElementById('comp-extra-amount').value = 0;
+        document.getElementById('comp-extra-amount').readOnly = true;
+        document.getElementById('comp-field-note').value = ph.notes || '';
+
+        // Mặc định khi mở modal Hoàn thành là "Chưa thanh toán" (hoặc giữ nguyên báo cáo trước đó của KT)
+        const rawCurRep = ph.techPaymentReport || p.techPaymentReport || '';
+        const defaultRadioVal = (rawCurRep === 'Đã chuyển khoản' || rawCurRep === 'Trả chuyển khoản')
+            ? 'Đã chuyển khoản'
+            : (rawCurRep === 'Trả tiền mặt' ? 'Trả tiền mặt' : 'Chưa thanh toán');
+        document.querySelectorAll('input[name="compStatusMode"]').forEach(r => {
+            r.checked = (r.value === defaultRadioVal);
+        });
+
+        if (!completeModalInstance) {
+            completeModalInstance = new bootstrap.Modal(document.getElementById('completeJobModal'));
+        }
+        completeModalInstance.show();
+    }
+
+    function onCompExtraTypeChange() {
+        const type = document.getElementById('comp-extra-type').value;
+        const amtEl = document.getElementById('comp-extra-amount');
+        if (type === 'NONE') {
+            amtEl.value = 0;
+            amtEl.readOnly = true;
+        } else if (type === 'BOC_NUA_SAN' || type === 'XU_LY_CO_ONG') {
+            amtEl.value = 100000;
+            amtEl.readOnly = false;
+        } else if (type === 'BOC_CA_SAN') {
+            amtEl.value = 200000;
+            amtEl.readOnly = false;
+        } else {
+            amtEl.value = 100000;
+            amtEl.readOnly = false;
+        }
+    }
+
+    // Kỹ thuật báo cáo hoàn thành / thanh toán (CHỈ tạo báo cáo chờ KD/Tài chính xác nhận, KHÔNG tự chốt Đã thanh toán hay trừ Còn lại = 0đ)
+    function syncProjectPaymentAndStatus(p, phases, phaseIndex, payReportChoice) {
+        const ph = phases[phaseIndex] || phases[0];
+        if (!ph) return;
+        // Nếu Kinh doanh / Tài chính đã xác nhận Đã thanh toán -> không cho KT ghi đè xuống
+        if (ph.status === 'Đã thanh toán' || p.status === 'Đã thanh toán') return;
+
+        const nowTs = Date.now();
+        const isBank = (payReportChoice === 'Đã chuyển khoản' || payReportChoice === 'Trả chuyển khoản');
+        const isReportedPaid = (payReportChoice === 'Trả tiền mặt' || isBank);
+        const normalizedReport = isBank ? 'Đã chuyển khoản' : (payReportChoice === 'Trả tiền mặt' ? 'Trả tiền mặt' : 'Chưa thanh toán');
+
+        ph.status = 'Chưa thanh toán';
+        ph.completedAt = ph.completedAt || nowTs;
+        ph.techPaymentReport = normalizedReport;
+        ph.paymentPendingConfirm = isReportedPaid;
+        ph.techPaymentReportedAt = isReportedPaid ? nowTs : null;
+
+        p.completedAt = p.completedAt || nowTs;
+        p.techPaymentReport = normalizedReport;
+        p.techPaymentReportedAt = isReportedPaid ? nowTs : null;
+
+        if (!p.phaseStatuses || !Array.isArray(p.phaseStatuses)) {
+            p.phaseStatuses = phases.map(x => x.status);
+        }
+        p.phaseStatuses[phaseIndex] = 'Chưa thanh toán';
+        p.phases = phases;
+
+        const activePhases = phases.filter(x => !x.isDampLog && x.status !== 'Ẩm chưa làm');
+        const allDone = activePhases.length > 0 && activePhases.every(x => ['Đã hoàn thành', 'Chưa thanh toán', 'Đã thanh toán'].includes(x.status));
+        p.paymentPendingConfirm = activePhases.some(x => !!x.paymentPendingConfirm && x.status !== 'Đã thanh toán');
+
+        if (allDone || phases.length <= 1) {
+            p.status = 'Chưa thanh toán';
+        } else {
+            p.status = 'Đang thi công';
+        }
+    }
+
+    function changePhasePaymentMethod(projectId, phaseIndex, payChoice) {
+        if (!payChoice) return;
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIndex] || phases[0];
+        if (!ph) return;
+        if (ph.status === 'Đã thanh toán' || p.status === 'Đã thanh toán') {
+            showToast('Công trình này đã được Công ty xác nhận ĐÃ NHẬN ĐỦ TIỀN!', 'success');
+            return;
+        }
+
+        const isReportedPaid = (payChoice === 'Trả tiền mặt' || payChoice === 'Đã chuyển khoản' || payChoice === 'Trả chuyển khoản');
+        syncProjectPaymentAndStatus(p, phases, phaseIndex, payChoice);
+        saveProjectsDataAndSync(p);
+
+        const toastMsg = isReportedPaid
+            ? `Đã gửi báo cáo "${payChoice === 'Trả chuyển khoản' ? 'Đã chuyển khoản' : payChoice}" cho ${p.customerName} — Chờ xác nhận!`
+            : `Đã chuyển "${p.customerName}" sang trạng thái Chưa thanh toán!`;
+        showToast(toastMsg, isReportedPaid ? 'info' : 'warning');
+    }
+
+    function submitCompleteJobModal() {
+        const projectId = document.getElementById('comp-project-id').value;
+        const phaseIndex = parseInt(document.getElementById('comp-phase-idx').value, 10) || 0;
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+
+        const chosenMode = document.querySelector('input[name="compStatusMode"]:checked')?.value || 'Chưa thanh toán';
+        const isReportedPaid = (chosenMode === 'Trả tiền mặt' || chosenMode === 'Đã chuyển khoản' || chosenMode === 'Trả chuyển khoản');
+
+        const fieldNote = document.getElementById('comp-field-note').value.trim();
+        const extraType = document.getElementById('comp-extra-type').value;
+        const extraAmount = parseFloat(document.getElementById('comp-extra-amount').value) || 0;
+
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIndex] || phases[0];
+        if (fieldNote) {
+            ph.notes = fieldNote;
+            if (phaseIndex === 0 || !p.notes) {
+                p.notes = fieldNote;
+            }
+        }
+
+        syncProjectPaymentAndStatus(p, phases, phaseIndex, chosenMode);
+
+        // Nếu có phát sinh bóc sàn / xử lý cổ ống -> Ghi nhận tự động vào Bảng chấm công
+        if (extraType !== 'NONE' && extraAmount > 0) {
+            const phTechs = Array.isArray(ph.technicians) ? ph.technicians : [];
+            const targetTechShort = (activeTechShortName !== 'ALL' && phTechs.includes(activeTechShortName))
+                ? activeTechShortName
+                : (phTechs[0] || 'Minh');
+            const techObj = findTechnicianByName(targetTechShort);
+            if (techObj) {
+                const dObj = parseScheduleDate(ph.schedule, p.createdDate) || {
+                    day: new Date().getDate(),
+                    month: new Date().getMonth() + 1,
+                    year: new Date().getFullYear(),
+                    formatted: `${String(new Date().getDate()).padStart(2, '0')}/${String(new Date().getMonth() + 1).padStart(2, '0')}/${new Date().getFullYear()}`
+                };
+                const noteMap = {
+                    'BOC_NUA_SAN': 'Bóc 1/2 sàn',
+                    'BOC_CA_SAN': 'Bóc toàn bộ sàn',
+                    'XU_LY_CO_ONG': 'Xử lý cổ ống / vết nứt',
+                    'CUSTOM': fieldNote || 'Phát sinh hiện trường'
+                };
+                manualEntries.push({
+                    id: 'ps-' + Date.now(),
+                    techId: techObj.id,
+                    dateFormatted: dObj.formatted,
+                    type: 'BOC_SON',
+                    amount: extraAmount,
+                    note: noteMap[extraType] || 'Phát sinh hiện trường',
+                    targetProjectId: p.id,
+                    targetPhaseIndex: phaseIndex
+                });
+                saveManualEntriesAndSync();
+            }
+        }
+
+        saveProjectsDataAndSync(p);
+        if (completeModalInstance) completeModalInstance.hide();
+        const labelMsg = isReportedPaid
+            ? `Hoàn thành • Báo ${chosenMode} (Chờ KD/Tài chính xác nhận)`
+            : 'Hoàn thành • Chưa thanh toán';
+        showToast(`Đã xác nhận "${labelMsg}" & tự động chấm công cho công trình ${p.customerName}!`, 'success');
+    }
+
+    // =========================================================================
+    // 7. BÁO SÀN ẨM & TÁCH ĐỢT HIỆN TRƯỜNG TRÊN DI ĐỘNG
+    // =========================================================================
+    let fieldDampContext = {
+        projectId: null,
+        phaseIdx: 0,
+        areaItems: []
+    };
+
+    function populate30DaysSelect(selectEl) {
+        if (!selectEl) return;
+        const today = new Date();
+        let html = '<option value="Chưa chọn">Chưa chọn</option>';
+        for (let i = 0; i < 30; i++) {
+            const d = new Date(today);
+            d.setDate(today.getDate() + i);
+            const fmt = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+            html += `<option value="${fmt}" data-vnday="${VN_DAYS[d.getDay()]}">${fmt} (${VN_DAYS[d.getDay()]})</option>`;
+        }
+        selectEl.innerHTML = html;
+    }
+
+    function onFieldDampDayChange() {
+        const dayVal = document.getElementById('fdamp-rework-day').value;
+        const dateEl = document.getElementById('fdamp-rework-date');
+        populate30DaysSelect(dateEl);
+        if (dayVal !== 'Chưa chọn') {
+            for (let i = 0; i < dateEl.options.length; i++) {
+                if (dateEl.options[i].dataset.vnday === dayVal) {
+                    dateEl.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+    }
+
+    function openFieldDampModal(projectId, phaseIndex) {
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIndex] || phases[0];
+        const phTechs = Array.isArray(ph.technicians) ? ph.technicians : [];
+
+        // Parse area lines
+        const rawLines = (ph.itemsText || '').split('\n').map(l => l.replace(/\s*\[[^\]]+\]/g, '').trim()).filter(Boolean);
+        const items = [];
+        rawLines.forEach((line, idx) => {
+            const cleanLine = line.replace(/\s*\|\s*KT:\s*[^|\]]+/gi, '').trim();
+            let area = 0, qty = 1, cost = 0;
+            const mArea = cleanLine.match(/DT:\s*([\d.]+)/i);
+            if (mArea) area = parseFloat(mArea[1]) || 0;
+            const mQty = cleanLine.match(/SL:\s*(\d+)/i);
+            if (mQty) qty = parseInt(mQty[1], 10) || 1;
+            const mCost = cleanLine.match(/Thành tiền:\s*([\d.,]+)/i) || cleanLine.match(/([\d.,]+)\s*(?:đ|vnđ)/i);
+            if (mCost) cost = parseFloat(mCost[1].replace(/[.,]/g, '')) || 0;
+            if (!cost && rawLines.length === 1) cost = getCostOfItemOrPhase(ph);
+
+            const baseTitle = (cleanLine.split('|')[0] || `Khu vực ${idx + 1}`).replace(/^\d+\.\s*/, '').trim();
+            if (qty > 1 && qty <= 10) {
+                const uCost = Math.round(cost / qty);
+                for (let k = 1; k <= qty; k++) {
+                    items.push({
+                        idx: items.length,
+                        name: `${baseTitle} ${k}`,
+                        area,
+                        qty: 1,
+                        cost: uCost,
+                        techs: phTechs.length >= 2 ? [phTechs[(k - 1) % phTechs.length]] : [...phTechs],
+                        lineText: `${items.length + 1}. ${baseTitle} ${k} | DT: ${area}m² | SL: 1 | Thành tiền: ${formatVnd(uCost)}đ`
+                    });
+                }
+            } else {
+                items.push({
+                    idx: items.length,
+                    name: baseTitle,
+                    area,
+                    qty: 1,
+                    cost,
+                    techs: phTechs.length >= 2 && rawLines.length >= 2 ? [phTechs[idx % phTechs.length]] : [...phTechs],
+                    lineText: cleanLine
+                });
+            }
+        });
+
+        if (items.length === 0) {
+            items.push({
+                idx: 0,
+                name: 'Khu vực 1',
+                area: ph.totalArea || 0,
+                qty: 1,
+                cost: getCostOfItemOrPhase(ph),
+                techs: [...phTechs],
+                lineText: `1. Khu vực 1 | DT: ${ph.totalArea || 0}m² | SL: 1`
+            });
+        }
+
+        fieldDampContext = { projectId, phaseIdx: phaseIndex, areaItems: items };
+        document.getElementById('fdamp-project-id').value = projectId;
+        document.getElementById('fdamp-phase-idx').value = phaseIndex;
+        document.getElementById('fdamp-cust-title').textContent = `${p.customerName || 'Khách hàng'} (${p.id} - ${ph.label})`;
+        document.getElementById('fdamp-cust-addr').textContent = p.address || '';
+
+        const incNoteEl = document.getElementById('fdamp-incident-note');
+        if (incNoteEl) incNoteEl.value = '';
+
+        document.getElementById('fdamp-rework-day').value = 'Chưa chọn';
+        populate30DaysSelect(document.getElementById('fdamp-rework-date'));
+
+        renderFieldDampAreas();
+
+        if (!fieldDampModalInstance) {
+            fieldDampModalInstance = new bootstrap.Modal(document.getElementById('fieldDampModal'));
+        }
+        fieldDampModalInstance.show();
+    }
+
+    function splitFieldDampArea() {
+        const items = fieldDampContext.areaItems;
+        if (items.length === 1) {
+            const orig = items[0];
+            const p = projectsData.find(x => x.id === fieldDampContext.projectId);
+            const ph = p ? parseProjectPhases(p)[fieldDampContext.phaseIdx] : {};
+            const phTechs = (ph && ph.technicians) || [];
+            const halfArea = orig.area > 0 ? Number((orig.area / 2).toFixed(1)) : 0;
+            const halfCost = orig.cost > 0 ? Math.round(orig.cost / 2) : 0;
+            fieldDampContext.areaItems = [
+                {
+                    idx: 0,
+                    name: `${orig.name} 1`,
+                    area: halfArea,
+                    qty: 1,
+                    cost: halfCost,
+                    techs: phTechs.length >= 1 ? [phTechs[0]] : [],
+                    lineText: `1. ${orig.name} 1 | DT: ${halfArea}m² | SL: 1 | Thành tiền: ${formatVnd(halfCost)}đ`
+                },
+                {
+                    idx: 1,
+                    name: `${orig.name} 2`,
+                    area: halfArea,
+                    qty: 1,
+                    cost: halfCost,
+                    techs: phTechs.length >= 2 ? [phTechs[1]] : (phTechs.length >= 1 ? [phTechs[0]] : []),
+                    lineText: `2. ${orig.name} 2 | DT: ${halfArea}m² | SL: 1 | Thành tiền: ${formatVnd(halfCost)}đ`
+                }
+            ];
+            renderFieldDampAreas();
+            showToast('Đã tách thành 2 khu vực để chọn khu vực ẩm và khu vực khô!', 'success');
+        }
+    }
+
+    function renderFieldDampAreas() {
+        const listEl = document.getElementById('fdamp-areas-list');
+        const items = fieldDampContext.areaItems;
+        listEl.innerHTML = items.map((it, idx) => {
+            const isChecked = (items.length >= 2) ? (idx === 0) : true;
+            return `
+                <label class="p-2.5 rounded border d-flex justify-content-between align-items-center bg-light" style="cursor:pointer;">
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="checkbox" class="form-check-input chk-fdamp-area m-0" value="${idx}" ${isChecked ? 'checked' : ''} onchange="updateFieldDampPreview()" style="width:1.2rem; height:1.2rem;">
+                        <div>
+                            <div class="fw-bold text-dark small">${idx + 1}. ${it.name}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">DT: ${it.area}m² ${it.techs.length ? `• KT: ${it.techs.join('/')}` : ''}</div>
+                        </div>
+                    </div>
+                    <span class="badge ${isChecked ? 'bg-danger' : 'bg-success'}" id="fdamp-badge-${idx}">
+                        ${isChecked ? 'Bị sự cố/ẩm (Hoãn)' : 'Đủ ĐK (Làm ngay)'}
+                    </span>
+                </label>
+            `;
+        }).join('');
+        updateFieldDampPreview();
+    }
+
+    function updateFieldDampPreview() {
+        const items = fieldDampContext.areaItems;
+        const checkedIdxs = Array.from(document.querySelectorAll('.chk-fdamp-area:checked')).map(c => parseInt(c.value, 10));
+        items.forEach((_, idx) => {
+            const b = document.getElementById(`fdamp-badge-${idx}`);
+            if (b) {
+                const isD = checkedIdxs.includes(idx);
+                b.className = `badge ${isD ? 'bg-danger' : 'bg-success'}`;
+                b.textContent = isD ? 'Bị sự cố/ẩm (Hoãn)' : 'Đủ ĐK (Làm ngay)';
+            }
+        });
+
+        const dampCount = checkedIdxs.length;
+        const dryCount = items.length - dampCount;
+        const dispatchCard = document.getElementById('fdamp-dispatch-card');
+        if (dispatchCard) {
+            dispatchCard.classList.toggle('d-none', !(dampCount > 0 && dryCount > 0));
+        }
+
+        const previewEl = document.getElementById('fdamp-preview-box');
+        if (!previewEl) return;
+
+        if (dampCount === 0) {
+            previewEl.innerHTML = `<span class="text-danger fw-bold">Vui lòng tích chọn ít nhất 1 khu vực bị sự cố / ẩm!</span>`;
+            previewEl.classList.remove('d-none');
+        } else {
+            previewEl.innerHTML = '';
+            previewEl.classList.add('d-none');
+        }
+    }
+
+    function confirmFieldDampSplit() {
+        const { projectId, phaseIdx, areaItems } = fieldDampContext;
+        const p = projectsData.find(item => item.id === projectId);
+        if (!p) return;
+
+        const checkedIdxs = Array.from(document.querySelectorAll('.chk-fdamp-area:checked')).map(c => parseInt(c.value, 10));
+        if (checkedIdxs.length === 0) {
+            alert('Vui lòng tích chọn ít nhất 1 khu vực bị sự cố / ẩm!');
+            return;
+        }
+
+        const dampItems = areaItems.filter((_, idx) => checkedIdxs.includes(idx));
+        const dryItems = areaItems.filter((_, idx) => !checkedIdxs.includes(idx));
+
+        const postponeModeEl = document.querySelector('input[name="fdampPostponeMode"]:checked');
+        const postponeMode = postponeModeEl ? postponeModeEl.value : 'PA1_GRIND';
+
+        const incidentNoteText = (document.getElementById('fdamp-incident-note')?.value || '').trim();
+        const phTechs = Array.isArray(p.phases?.[phaseIdx]?.technicians) ? p.phases[phaseIdx].technicians : [];
+        const reportedTech = (activeTechShortName && activeTechShortName !== 'ALL') ? activeTechShortName : (phTechs[0] || 'KTV');
+
+        let dampWageMode = 'DAMP_GRIND_WAIT_500K';
+        let dampSplitReason = 'DAMP_GRIND_WAIT';
+        let isPreGrind = true;
+        let dampNoteTag = '[Đã mài sàn chờ khô]';
+        let reworkNoteTag = '[Thi công lại sau đợt ẩm - Đã mài L1]';
+
+        if (postponeMode === 'PA2_WAIT_DAMP') {
+            dampWageMode = 'DAMP_NOT_WORKED_300K';
+            dampSplitReason = 'DAMP_NOT_WORKED';
+            isPreGrind = false;
+            dampNoteTag = '[Sàn ẩm chưa thi công]';
+            reworkNoteTag = '[Thi công lại sau đợt ẩm - Mài + Sơn hoàn thiện]';
+        } else if (postponeMode === 'PA3_WAIT_EQUIP') {
+            dampWageMode = 'EQUIP_ADJUST_300K';
+            dampSplitReason = 'EQUIP_ADJUST_NOT_WORKED';
+            isPreGrind = false;
+            dampNoteTag = '[Vướng thiết bị chưa thi công]';
+            reworkNoteTag = '[Thi công lại sau khi xử lý thiết bị]';
+        }
+
+        if (incidentNoteText) {
+            dampNoteTag += ` [KTV ${reportedTech} báo: ${incidentNoteText}]`;
+            reworkNoteTag += ` [KTV ${reportedTech}: ${incidentNoteText}]`;
+        } else {
+            dampNoteTag += ` [KTV ${reportedTech} báo sự cố]`;
+        }
+
+        let existingPhases = parseProjectPhases(p);
+        const origPhase = existingPhases[phaseIdx] || existingPhases[0];
+        const origSchedClean = (origPhase.schedule || 'Chưa chọn').replace(/^Lần\s*\d+:\s*/i, '').trim();
+        const origPhTechs = Array.isArray(origPhase.technicians) ? origPhase.technicians : [];
+        const leadTech = resolveLeadContactTech(origPhase, p);
+
+        const rwDay = document.getElementById('fdamp-rework-day').value;
+        const rwDate = document.getElementById('fdamp-rework-date').value;
+        const reworkSched = (rwDay !== 'Chưa chọn' && rwDate !== 'Chưa chọn') ? `${rwDay} (${rwDate})` : 'Chưa chọn';
+
+        const newPhases = [];
+
+        if (dryItems.length === 0) {
+            // Cả nhà bị sự cố / ẩm -> Tách thành Lần 1 (Sự cố / Ẩm chưa làm) + Lần 2 (Chờ thi công)
+            newPhases.push({
+                ...origPhase,
+                schedule: origSchedClean,
+                technicians: [...origPhTechs],
+                leadContactTech: leadTech,
+                noDampWage: false,
+                wageMode: dampWageMode,
+                splitReason: dampSplitReason,
+                itemsText: dampItems.map(x => x.lineText).join('\n'),
+                rawItemsText: dampItems.map(x => x.lineText).join('\n'),
+                cost: 0,
+                status: 'Ẩm chưa làm',
+                isDampLog: true,
+                hasSpawnedRework: true,
+                incidentReportedAt: Date.now(),
+                incidentReportedBy: reportedTech,
+                incidentMode: postponeMode,
+                incidentNote: incidentNoteText,
+                notes: dampNoteTag
+            });
+            newPhases.push({
+                ...origPhase,
+                schedule: reworkSched,
+                technicians: [...origPhTechs],
+                leadContactTech: leadTech,
+                noDampWage: false,
+                isPreGrindedFloor: isPreGrind,
+                splitReason: dampSplitReason,
+                itemsText: dampItems.map(x => x.lineText).join('\n'),
+                rawItemsText: dampItems.map(x => x.lineText).join('\n'),
+                cost: getCostOfItemOrPhase(origPhase),
+                status: 'Chờ thi công',
+                isDampLog: false,
+                hasSpawnedRework: false,
+                incidentPendingApproval: true,
+                incidentReportedAt: Date.now(),
+                incidentReportedBy: reportedTech,
+                incidentMode: postponeMode,
+                incidentNote: incidentNoteText,
+                suggestedSchedule: reworkSched,
+                notes: reworkNoteTag
+            });
+        } else {
+            // Có cả khu ẩm và khu khô
+            const mode = document.querySelector('input[name="fdampDispatchMode"]:checked')?.value || 'MERGE_2_TECHS';
+            const dampTechs = (mode === 'PAY_DAMP_500K') ? [origPhTechs[0] || 'Vương'] : [];
+            const dryTechs = (mode === 'MERGE_2_TECHS')
+                ? [...origPhTechs]
+                : (origPhTechs.length >= 2 ? [origPhTechs[1]] : [...origPhTechs]);
+
+            // Lần 1: Báo sự cố / ẩm
+            newPhases.push({
+                ...origPhase,
+                schedule: origSchedClean,
+                technicians: dampTechs,
+                leadContactTech: leadTech,
+                noDampWage: dampTechs.length === 0,
+                wageMode: dampWageMode,
+                splitReason: dampSplitReason,
+                itemsText: dampItems.map(x => x.lineText).join('\n'),
+                rawItemsText: dampItems.map(x => x.lineText).join('\n'),
+                totalArea: dampItems.reduce((s, x) => s + (x.area || 0), 0),
+                cost: 0,
+                status: 'Ẩm chưa làm',
+                isDampLog: true,
+                hasSpawnedRework: true,
+                incidentReportedAt: Date.now(),
+                incidentReportedBy: reportedTech,
+                incidentMode: postponeMode,
+                incidentNote: incidentNoteText,
+                notes: dampTechs.length === 0
+                    ? 'Khu vực ẩm hoãn lại; kỹ thuật đã gộp sang làm khu khô / điều chuyển'
+                    : `Khu vực ẩm hoãn lại; ${dampNoteTag} cho ${dampTechs.join('/')}`
+            });
+
+            // Lần 2: Khu vực khô hoàn thành ngay trong ngày
+            newPhases.push({
+                ...origPhase,
+                schedule: origSchedClean,
+                technicians: dryTechs,
+                leadContactTech: resolveLeadContactTech({ technicians: dryTechs, leadContactTech: leadTech }, p),
+                noDampWage: false,
+                itemsText: dryItems.map(x => x.lineText).join('\n'),
+                rawItemsText: dryItems.map(x => x.lineText).join('\n'),
+                totalArea: dryItems.reduce((s, x) => s + (x.area || 0), 0),
+                cost: dryItems.reduce((s, x) => s + (x.cost || 0), 0),
+                status: 'Đã hoàn thành',
+                isDampLog: false,
+                isMerged2Techs: (mode === 'MERGE_2_TECHS' && dryItems.length === 1 && dryTechs.length >= 2),
+                hasSpawnedRework: false,
+                notes: (mode === 'MERGE_2_TECHS')
+                    ? `Gộp ${dryTechs.join('/')} cùng phối hợp thi công khu vực khô`
+                    : `Thi công hoàn thành khu vực khô (${dryTechs.join('/')})`
+            });
+
+            // Lần 3: Đợt chờ thi công lại cho khu vực ẩm
+            newPhases.push({
+                ...origPhase,
+                schedule: reworkSched,
+                technicians: [...origPhTechs],
+                leadContactTech: leadTech,
+                noDampWage: false,
+                itemsText: dampItems.map(x => x.lineText).join('\n'),
+                rawItemsText: dampItems.map(x => x.lineText).join('\n'),
+                totalArea: dampItems.reduce((s, x) => s + (x.area || 0), 0),
+                cost: dampItems.reduce((s, x) => s + (x.cost || 0), 0),
+                status: 'Chờ thi công',
+                isDampLog: false,
+                isPreGrindedFloor: isPreGrind,
+                splitReason: dampSplitReason,
+                isMerged2Techs: false,
+                hasSpawnedRework: false,
+                incidentPendingApproval: true,
+                incidentReportedAt: Date.now(),
+                incidentReportedBy: reportedTech,
+                incidentMode: postponeMode,
+                incidentNote: incidentNoteText,
+                suggestedSchedule: reworkSched,
+                notes: reworkNoteTag
+            });
+        }
+
+        existingPhases.splice(phaseIdx, 1, ...newPhases);
+        existingPhases.forEach((itemPh, idx) => {
+            itemPh.phaseIndex = idx;
+            itemPh.label = `Lần ${idx + 1}`;
+            const cSched = (itemPh.schedule || 'Chưa chọn').replace(/^Lần\s*\d+:\s*/i, '').trim();
+            itemPh.schedule = `Lần ${idx + 1}: ${cSched}`;
+        });
+
+        p.phases = existingPhases;
+        p.phaseStatuses = existingPhases.map(x => x.status);
+        p.schedule = existingPhases.map(x => x.schedule).join('\n');
+        p.status = dryItems.length > 0 ? 'Đang thi công' : 'Ẩm chưa làm';
+
+        // Gắn cờ khẩn cấp để dự án lập tức nằm trên TOP ĐẦU của Bảng theo dõi dự án (chờ Sale duyệt)
+        p.incidentPendingApproval = true;
+        p.incidentReportedAt = Date.now();
+        p.incidentReportedBy = reportedTech;
+        p.incidentMode = postponeMode;
+        p.incidentNote = incidentNoteText;
+        p.suggestedSchedule = reworkSched;
+
+        saveProjectsDataAndSync(p);
+        if (fieldDampModalInstance) fieldDampModalInstance.hide();
+        showToast(`Đã báo sự cố thành công! Báo cáo đã gửi về Sale duyệt & ghim trên Top đầu danh sách.`, 'success');
+    }
+
+    function loadDataAndRender() {
+        loadDataFromLocal();
+        selectActiveTech(activeTechShortName);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (window.self !== window.top) {
+            document.body.classList.add('in-iframe-workspace');
+        }
+        loadDataFromLocal();
+        initFirebase();
+        selectActiveTech(activeTechShortName);
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY || e.key === MANUAL_ATTENDANCE_KEY) {
+                loadDataFromLocal();
+                renderFieldJobs();
+            }
+        });
+
+        try {
+            if (window.BroadcastChannel) {
+                const bc = new BroadcastChannel('TS_SYNC_CHANNEL');
+                bc.onmessage = () => {
+                    loadDataFromLocal();
+                    renderFieldJobs();
+                };
+            }
+        } catch (e) {}
+    });
+
+    // =========================================================================
+    // MODAL & HÀM CẬP NHẬT GHI CHÚ ĐỒNG BỘ 2 CHIỀU GIỮA CỔNG KỸ THUẬT & THEO DÕI
+    // =========================================================================
+    let editPhaseNoteModalInstance = null;
+
+    function openEditPhaseNoteModal(projectId, phaseIdx) {
+        const p = projectsData.find(x => x.id === projectId);
+        if (!p) return;
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIdx] || phases[0];
+
+        document.getElementById('edit-note-project-id').value = projectId;
+        document.getElementById('edit-note-phase-idx').value = phaseIdx;
+        document.getElementById('edit-note-phase-badge').innerText = ph.label || `Lần ${phaseIdx + 1}`;
+        document.getElementById('edit-note-cust-name').innerText = p.customerName || 'Khách hàng';
+
+        let currentNote = (ph.notes || (phaseIdx === 0 ? p.notes : '') || '').replace(/^\[+|\]+$/g, '').trim();
+        document.getElementById('edit-note-text').value = currentNote;
+
+        const modalEl = document.getElementById('editPhaseNoteModal');
+        if (!editPhaseNoteModalInstance && modalEl && typeof bootstrap !== 'undefined') {
+            editPhaseNoteModalInstance = new bootstrap.Modal(modalEl);
+        }
+        if (editPhaseNoteModalInstance) {
+            editPhaseNoteModalInstance.show();
+        }
+    }
+
+    function savePhaseNoteFromTechModal() {
+        const projectId = document.getElementById('edit-note-project-id').value;
+        const phaseIdx = parseInt(document.getElementById('edit-note-phase-idx').value, 10) || 0;
+        const newNote = document.getElementById('edit-note-text').value.trim();
+
+        const p = projectsData.find(x => x.id === projectId);
+        if (!p) return;
+        const phases = parseProjectPhases(p);
+        const ph = phases[phaseIdx] || phases[0];
+
+        ph.notes = newNote;
+        if (phaseIdx === 0 || !p.notes) {
+            p.notes = newNote;
+        }
+        p.phases = phases;
+
+        // Lưu dữ liệu vào LocalStorage + Firebase + Phát tín hiệu qua BroadcastChannel
+        saveProjectsDataAndSync(p);
+
+        if (editPhaseNoteModalInstance) {
+            editPhaseNoteModalInstance.hide();
+        }
+        showToast("Đã lưu ghi chú thành công và đồng bộ sang Cổng theo dõi dự án!", "success");
+    }
+</script>
+
+    <!-- Modal Sửa Ghi Chú Hiện Trường Nhanh Trên Cổng Kỹ Thuật (Đồng bộ tức thì sang Cổng Theo Dõi) -->
+    <div class="modal fade" id="editPhaseNoteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white">
+                    <h6 class="modal-title fw-bold">
+                        <i class="fa-regular fa-comment-dots text-warning me-2"></i>Cập Nhật Ghi Chú Hiện Trường
+                    </h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <input type="hidden" id="edit-note-project-id">
+                    <input type="hidden" id="edit-note-phase-idx">
+                    <div class="mb-2 d-flex align-items-center gap-1.5">
+                        <span class="badge bg-primary me-1" id="edit-note-phase-badge">Lần 1</span>
+                        <strong class="text-dark" id="edit-note-cust-name">Khách hàng</strong>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-dark mb-1">Nội dung ghi chú (Đồng bộ nguyên văn sang Cổng Theo dõi dự án):</label>
+                        <textarea id="edit-note-text" class="form-control" rows="3" placeholder="Nhập ghi chú hiện trường, hẹn khách, tình trạng sàn, yêu cầu dặn dò..."></textarea>
+                    </div>
+                    <div class="small text-muted" style="font-size:0.75rem;">
+                        <i class="fa-solid fa-circle-info text-primary me-1"></i>Ghi chú này sẽ hiển thị nguyên văn trên cả Cổng Kỹ thuật và Cổng Theo dõi dự án.
+                    </div>
+                </div>
+                <div class="modal-footer p-2 bg-light">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-sm btn-primary fw-bold px-3" onclick="savePhaseNoteFromTechModal()">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>Lưu &amp; Đồng Bộ Sang Cổng Theo Dõi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

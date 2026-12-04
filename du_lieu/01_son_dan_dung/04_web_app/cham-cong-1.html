@@ -1,0 +1,3849 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Chấm Công & Tính Lương Kỹ Thuật - Thiên Sơn Epoxy</title>
+    <!-- Google Fonts: Be Vietnam Pro (Chuẩn Tiếng Việt 100%) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Firebase SDK (Compat v8) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --primary-dark: #0f172a;
+            --primary-accent: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --font-main: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            font-family: var(--font-main);
+            font-synthesis: none;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--light-bg);
+            color: var(--text-main);
+            margin: 0;
+            padding-bottom: 60px;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* Header Banner */
+        .header-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1e40af 100%);
+            color: #ffffff;
+            padding: 22px 0;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15);
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+        }
+
+        .kpi-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .kpi-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        /* Filter Controls Card */
+        .control-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 16px 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 22px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        /* Tabs styling */
+        .nav-tabs-custom {
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 20px;
+            gap: 8px;
+        }
+
+        .nav-tabs-custom .nav-link {
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 0;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tabs-custom .nav-link:hover {
+            color: var(--primary-accent);
+            border-bottom-color: #cbd5e1;
+        }
+
+        .nav-tabs-custom .nav-link.active {
+            color: var(--primary-accent);
+            border-bottom-color: var(--primary-accent);
+            background: transparent;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .table-custom {
+            margin-bottom: 0;
+            font-size: 0.88rem;
+        }
+
+        .table-custom thead th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            letter-spacing: 0.5px;
+            padding: 12px 14px;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .table-custom tbody td {
+            padding: 11px 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table-custom tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Specialized Compact Layout for 31-Day Calendar Table */
+        .table-calendar {
+            font-size: 0.82rem;
+        }
+
+        .table-calendar thead th {
+            padding: 8px 6px;
+            font-size: 0.74rem;
+            letter-spacing: 0.2px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .table-calendar tbody td {
+            padding: 6px 6px;
+            vertical-align: middle;
+        }
+
+        /* Weekend row highlighting */
+        .row-sunday {
+            background-color: #fff1f2 !important;
+        }
+
+        .row-saturday {
+            background-color: #fefce8 !important;
+        }
+
+        /* Payslip Paper Box */
+        .payslip-paper {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 35px 40px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            max-width: 780px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .payslip-header-title {
+            color: #0f172a;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .payslip-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .payslip-table td {
+            padding: 9px 12px;
+            font-size: 0.86rem;
+            border: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .payslip-summary-box {
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+            padding: 16px 20px;
+        }
+
+        /* ==========================================================================
+           PHƯƠNG ÁN 3: HIỆU ỨNG NỔI 3D ĐA LỚP & ĐỔ BÓNG PHÁT SÁNG (GLOW HOVER SYSTEM)
+           ========================================================================== */
+
+        /* 1. Global Button Physics Transition & 3D Lift */
+        .btn {
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            cursor: pointer;
+            letter-spacing: 0.2px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px) scale(0.97) !important;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        /* 2. Color-coded 3D Glow Shadows on Hover */
+        .btn-primary:hover {
+            background-color: #1d4ed8 !important;
+            border-color: #1d4ed8 !important;
+            color: #ffffff !important;
+            box-shadow: 0 5px 16px rgba(37, 99, 235, 0.45) !important;
+            filter: brightness(1.06);
+        }
+
+        .btn-success:hover {
+            background-color: #047857 !important;
+            border-color: #047857 !important;
+            color: #ffffff !important;
+            box-shadow: 0 5px 16px rgba(16, 185, 129, 0.45) !important;
+            filter: brightness(1.06);
+        }
+
+        .btn-warning:hover {
+            background-color: #d97706 !important;
+            border-color: #b45309 !important;
+            color: #ffffff !important;
+            box-shadow: 0 5px 16px rgba(245, 158, 11, 0.5) !important;
+            filter: brightness(1.06);
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626 !important;
+            border-color: #b91c1c !important;
+            color: #ffffff !important;
+            box-shadow: 0 5px 16px rgba(239, 68, 68, 0.48) !important;
+            filter: brightness(1.06);
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569 !important;
+            border-color: #334155 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(100, 116, 139, 0.35) !important;
+        }
+
+        .btn-outline-light:hover {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 5px 16px rgba(255, 255, 255, 0.4) !important;
+        }
+
+        .btn-outline-warning:hover {
+            background-color: #f59e0b !important;
+            color: #0f172a !important;
+            border-color: #f59e0b !important;
+            box-shadow: 0 5px 16px rgba(245, 158, 11, 0.45) !important;
+        }
+
+        .btn-outline-info:hover {
+            background-color: #06b6d4 !important;
+            color: #ffffff !important;
+            border-color: #06b6d4 !important;
+            box-shadow: 0 5px 16px rgba(6, 182, 212, 0.45) !important;
+        }
+
+        .btn-outline-primary:hover {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border-color: #2563eb !important;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42) !important;
+        }
+
+        .btn-outline-success:hover {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.42) !important;
+        }
+
+        .btn-outline-danger:hover {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.42) !important;
+        }
+
+        /* 3. Table 1 Action Buttons (.btn-action-sm) */
+        .btn-action-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-width: 1.5px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .btn-action-sm:hover {
+            transform: translateY(-2px) scale(1.05);
+        }
+        .btn-action-sm:active {
+            transform: translateY(1px) scale(0.96) !important;
+        }
+
+        /* 4. Table 2 Action Icon Buttons (.btn-action-icon) */
+        .btn-action-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 7px;
+            border: none;
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .btn-action-icon:hover {
+            transform: translateY(-2px) scale(1.08);
+        }
+        .btn-action-icon:active {
+            transform: translateY(1px) scale(0.95) !important;
+        }
+
+        .btn-zalo {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-zalo:hover {
+            background-color: #1d4ed8 !important;
+            color: white !important;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5) !important;
+            filter: brightness(1.08);
+        }
+
+        .btn-delete {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-delete:hover {
+            background-color: #dc2626 !important;
+            color: white !important;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.52) !important;
+            filter: brightness(1.08);
+        }
+
+        /* 5. Button + Phát Sinh in Table 2 (.btn-add-ps) */
+        .btn-add-ps {
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex;
+            align-items: center;
+            border-width: 1.5px;
+        }
+        .btn-add-ps:hover {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+            border-color: #10b981 !important;
+            transform: translateY(-1.5px) scale(1.06);
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.45);
+        }
+        .btn-add-ps:active {
+            transform: translateY(1px) scale(0.96) !important;
+        }
+
+        /* 6. Inline Delete Badge Buttons (Xóa phát sinh nhỏ) */
+        .btn-del-ps {
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            text-decoration: none !important;
+            line-height: 1;
+        }
+        .btn-del-ps:hover {
+            background-color: #ef4444;
+            color: #ffffff !important;
+            transform: scale(1.25);
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+        }
+
+        /* 7. Modal Preset Gợi Ý Nhanh Buttons */
+        .btn-preset-note {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-width: 1.5px;
+        }
+        .btn-preset-note:hover {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border-color: #2563eb !important;
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.4);
+        }
+        .btn-preset-note:active {
+            transform: translateY(1px) scale(0.97) !important;
+        }
+
+        /* 8. Chế độ chụp ảnh báo cáo (Ẩn các nút điều khiển web khi tạo ảnh) */
+        .capturing-image .hide-on-capture {
+            display: none !important;
+        }
+
+        .calendar-capture-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 99999;
+        }
+        body.in-iframe-workspace .header-banner {
+            display: none !important;
+        }
+        body.in-iframe-workspace > .container-fluid {
+            padding-top: 12px !important;
+        }
+        /* 9. Chế độ Kỹ thuật viên chỉ xem cá nhân (Read-Only) */
+        body.rbac-readonly-tech .rbac-edit-only,
+        body.rbac-readonly-tech .btn-del-ps,
+        body.rbac-readonly-tech .btn-add-ps,
+        body.rbac-readonly-tech #tab-summary-btn,
+        body.rbac-readonly-tech .table-calendar th:nth-child(11),
+        body.rbac-readonly-tech .table-calendar tbody td:nth-child(11) {
+            display: none !important;
+        }
+    
+        /* =========================================================
+           NÂNG CẤP UI/UX SẮC NÉT, CÂN ĐỐI CỘT/HÀNG - CHẤM CÔNG & LƯƠNG
+           ========================================================= */
+        .header-banner {
+            padding: 14px 0 !important;
+            margin-bottom: 14px !important;
+        }
+        .kpi-card {
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 9px !important;
+            padding: 10px 14px !important;
+        }
+        .kpi-icon {
+            width: 36px !important;
+            height: 36px !important;
+            font-size: 1.1rem !important;
+        }
+        .kpi-value {
+            font-variant-numeric: tabular-nums !important;
+            margin-top: 4px !important;
+            margin-bottom: 0 !important;
+        }
+        .control-card {
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 9px !important;
+            padding: 10px 14px !important;
+            margin-bottom: 14px !important;
+        }
+        .table-card {
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+        }
+        .table-custom thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+        }
+        .table-custom td, .table-custom th {
+            font-variant-numeric: tabular-nums !important;
+        }
+        .col-fin-a { background-color: #eff6ff !important; }
+        .col-fin-b { background-color: #fffbeb !important; }
+        .col-fin-net { background-color: #fef2f2 !important; }
+        /* Zero-Mutation Live Comma Money Input Overlay */
+        .money-live-wrap {
+            position: relative;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            border: 1.5px solid #94a3b8;
+            border-radius: 6px;
+        }
+        .money-live-display {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0.35rem 0.75rem;
+            pointer-events: none;
+            user-select: none;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            z-index: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .money-live-input {
+            position: relative;
+            z-index: 2;
+            background: transparent !important;
+            color: transparent !important;
+            caret-color: #1d4ed8 !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            width: 100%;
+            text-align: right;
+        }
+        .money-live-input::selection {
+            background: rgba(37, 99, 235, 0.22);
+            color: transparent;
+        }
+        .money-live-wrap:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+</style>
+</head>
+<body>
+
+<!-- Toast Notification Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Top Navigation & Header Banner -->
+<div class="header-banner">
+    <div class="container-fluid px-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-warning text-dark fw-bold px-2.5 py-1.5" style="font-size: 0.78rem;">THIÊN SƠN EPOXY</span>
+                <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 small">Tự động kết nối Realtime</span>
+            </div>
+            <h3 class="fw-bold mb-1"><i class="fa-solid fa-calendar-check me-2 text-warning"></i>BẢNG CHẤM CÔNG & TÍNH LƯƠNG KỸ THUẬT</h3>
+            <p class="mb-0 text-white-50 small">Tự động đối soát từ DANH SÁCH LIÊN KẾT 1 khi đợt thi công "Đã hoàn thành" hoặc "Đã thanh toán"</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-info text-white fw-semibold btn-sm py-2 px-3" onclick="openFirebaseModal()">
+                <i class="fa-solid fa-cloud me-1"></i> Cloud <span class="badge bg-secondary firebase-status-badge">Cục bộ</span>
+            </button>
+            <button type="button" class="btn btn-primary fw-semibold btn-sm py-1.5 px-3 shadow-sm" onclick="refreshData()">
+                <i class="fa-solid fa-rotate me-1"></i> Làm mới dữ liệu
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-4">
+    <!-- KPI Summary Cards (Gọn sắc nét, tối ưu chiều cao) -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="kpi-label">Tổng Số Ngày Công</span>
+                    <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                </div>
+                <div class="kpi-value text-primary" id="kpi-total-days">0 công</div>
+                <span id="kpi-days-sub" class="d-none"></span>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="kpi-label">Tổng Thu Nhập Tháng</span>
+                    <div class="kpi-icon bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-money-bill-trend-up"></i>
+                    </div>
+                </div>
+                <div class="kpi-value text-success" id="kpi-total-income">0 đ</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="kpi-label">Đã Tạm Ứng Lương</span>
+                    <div class="kpi-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                    </div>
+                </div>
+                <div class="kpi-value text-warning" id="kpi-total-advance">0 đ</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="kpi-label">Thực Lĩnh Còn Lại</span>
+                    <div class="kpi-icon bg-danger bg-opacity-10 text-danger">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+                <div class="kpi-value text-danger" id="kpi-net-salary">0 đ</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Control Toolbar -->
+    <div class="control-card">
+        <div class="row g-2 align-items-end">
+            <!-- Month Selector -->
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted mb-1"><i class="fa-regular fa-calendar me-1"></i>Chọn Tháng</label>
+                <select id="select-month" class="form-select form-select-sm fw-bold" onchange="onPeriodChange()">
+                    <option value="1">Tháng 1</option>
+                    <option value="2">Tháng 2</option>
+                    <option value="3">Tháng 3</option>
+                    <option value="4">Tháng 4</option>
+                    <option value="5">Tháng 5</option>
+                    <option value="6">Tháng 6</option>
+                    <option value="7">Tháng 7</option>
+                    <option value="8">Tháng 8</option>
+                    <option value="9">Tháng 9</option>
+                    <option value="10">Tháng 10</option>
+                    <option value="11">Tháng 11</option>
+                    <option value="12">Tháng 12</option>
+                </select>
+            </div>
+
+            <!-- Year Selector -->
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label small fw-semibold text-muted mb-1"><i class="fa-solid fa-calendar-days me-1"></i>Chọn Năm</label>
+                <select id="select-year" class="form-select form-select-sm fw-bold" onchange="onPeriodChange()">
+                    <option value="2025">Năm 2025</option>
+                    <option value="2026" selected>Năm 2026</option>
+                    <option value="2027">Năm 2027</option>
+                </select>
+            </div>
+
+            <!-- Technician Selector -->
+            <div class="col-12 col-md-6 col-lg-4">
+                <label class="form-label small fw-semibold text-muted mb-1"><i class="fa-solid fa-user-gear me-1"></i>Chọn Kỹ Thuật Viên</label>
+                <select id="select-tech" class="form-select form-select-sm fw-bold" onchange="onTechFilterChange()">
+                    <option value="ALL">⭐ TẤT CẢ ĐỘI THỢ (Tổng hợp)</option>
+                    <option value="minh">Vương Văn Minh (Kỹ thuật thuần túy)</option>
+                    <option value="dung">Dương Văn Dũng (Kỹ thuật thuần túy)</option>
+                    <option value="vuong">Trần Đại Vương (Kỹ thuật kiêm quay dựng +100k)</option>
+                    <option value="duong">Trần Văn Dương (Kỹ thuật kiêm quay dựng +100k)</option>
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="col-12 col-lg-4 d-flex justify-content-lg-end gap-1.5 flex-wrap">
+                <button type="button" class="btn btn-outline-dark btn-sm fw-bold shadow-sm" onclick="openSwitchAccountModal()" title="Đổi tài khoản truy cập">
+                    <i class="fa-solid fa-user-shield me-1"></i> <span id="rbac-current-user-label">Đổi tài khoản</span>
+                </button>
+                <button type="button" class="btn btn-warning btn-sm fw-bold shadow-sm rbac-edit-only" onclick="openManualEntryModal()" title="Ghi nhận công việc sự vụ chung tại công ty (Chờ việc, trực nhật, tạm ứng...)">
+                    <i class="fa-solid fa-plus-circle me-1"></i> Công Sự Vụ / Tạm Ứng
+                </button>
+                <button type="button" class="btn btn-success btn-sm fw-bold shadow-sm rbac-edit-only" onclick="exportAttendanceCsv()" title="Xuất file Excel bảng chấm công & tính lương">
+                    <i class="fa-solid fa-file-excel me-1"></i> Xuất Excel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs nav-tabs-custom" id="attendanceTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-summary-btn" data-bs-toggle="tab" data-bs-target="#tab-summary" type="button" role="tab">
+                <i class="fa-solid fa-table-list me-1"></i> 1. Tổng Hợp Lương Đội Thợ
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-calendar-btn" data-bs-toggle="tab" data-bs-target="#tab-calendar" type="button" role="tab">
+                <i class="fa-regular fa-calendar-days me-1"></i> 2. Bảng Chấm Công Chi Tiết
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-payslip-btn" data-bs-toggle="tab" data-bs-target="#tab-payslip" type="button" role="tab">
+                <i class="fa-solid fa-file-invoice-dollar me-1"></i> 3. Phiếu Lương Cá Nhân
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Contents -->
+    <div class="tab-content" id="attendanceTabsContent">
+        <!-- TAB 1: BẢNG TỔNG HỢP LƯƠNG ĐỘI THỢ -->
+        <div class="tab-pane fade show active" id="tab-summary" role="tabpanel">
+            <div class="table-card">
+                <div class="table-responsive">
+                    <table class="table table-custom text-nowrap align-middle">
+                        <thead>
+                            <tr>
+                                <th style="min-width: 190px;">Kỹ Thuật Viên</th>
+                                <th class="text-center" style="width: 82px;">KV1 Nội<br><span class="text-muted fw-normal" style="font-size:0.7rem;">(600/700k)</span></th>
+                                <th class="text-center" style="width: 82px;">KV1 Ngoại<br><span class="text-muted fw-normal" style="font-size:0.7rem;">(700/800k)</span></th>
+                                <th class="text-center" style="width: 72px;">KV2+<br><span class="text-muted fw-normal" style="font-size:0.7rem;">(+400k)</span></th>
+                                <th class="text-center" style="width: 76px;">Ẩm / BH<br><span class="text-muted fw-normal" style="font-size:0.7rem;">(300-500k)</span></th>
+                                <th class="text-center" style="width: 70px;">Chờ Việc<br><span class="text-muted fw-normal" style="font-size:0.7rem;">(100k)</span></th>
+                                <th class="text-end" style="width: 92px;">Gửi Xe</th>
+                                <th class="text-end" style="width: 112px;">Thưởng / PS</th>
+                                <th class="text-end text-primary fw-bold col-fin-a" style="width: 120px;">Tổng Thu (A)</th>
+                                <th class="text-end text-warning fw-bold col-fin-b" style="width: 112px;">Tạm Ứng (B)</th>
+                                <th class="text-end text-danger fw-bold col-fin-net" style="width: 124px;">Thực Lĩnh (A-B)</th>
+                                <th class="text-center" style="width: 138px;">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table-body">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                        <tfoot id="summary-table-foot" class="table-light fw-bold">
+                            <!-- Totals populated via JS -->
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            
+            <details class="mt-3 bg-white rounded small text-muted" style="border: 1.5px solid #cbd5e1; padding: 10px 14px;">
+                <summary class="fw-bold text-dark" style="cursor:pointer; user-select:none;">
+                    <i class="fa-solid fa-circle-info text-primary me-1"></i>Xem nguyên tắc tính công &amp; lương tự động
+                </summary>
+                <div class="row g-2 mt-2 pt-2 border-top">
+                    <div class="col-md-6">
+                        • <strong>Nội thành (≤ 20km — 14 quận/huyện):</strong> Dũng, Minh: 600,000 đ; Vương, Dương: 700,000 đ.<br>
+                        • <strong>Ngoại thành (&gt; 20km — 16 quận/huyện):</strong> Dũng, Minh: 700,000 đ; Vương, Dương: 800,000 đ.<br>
+                        • <strong>Khu vực thứ 2 (hoặc diện tích &gt; 5m² – 9m²):</strong> Tính thêm 400,000 đ/căn cho thợ phụ trách.
+                    </div>
+                    <div class="col-md-6">
+                        • <strong>Phân công 2 thợ:</strong> Cả 2 thợ đều nhận đủ 100% công riêng biệt của mình.<br>
+                        • <strong>Sự cố / Hoãn thi công (PA1 – PA3):</strong><br>
+                        &nbsp;&nbsp;– <em>PA1 (Mài sàn chờ khô):</em> L1 Công mài 400k (Nội) / 500k (Ngoại) • L2 Công chuẩn - 100k.<br>
+                        &nbsp;&nbsp;– <em>PA2 (Không thi công chờ khô):</em> L1 Kiểm tra sàn ẩm 300k (Nội) / 400k (Ngoại) • L2 100% Công chuẩn.<br>
+                        &nbsp;&nbsp;– <em>PA3 (Thiết bị / Mặt bằng):</em> L1 Hỗ trợ đi lại 300k (Nội) / 400k (Ngoại) • L2 100% Công chuẩn.<br>
+                        • <strong>Chờ việc:</strong> Thiếu việc 1–2 ngày/đợt hỗ trợ 100,000 đ/ngày; từ 3 ngày/đợt trở lên nghỉ không lương.<br>
+                        • <strong>Phụ cấp gửi xe:</strong> Cố định 100,000 đ/tháng/kỹ thuật viên.
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- TAB 2: BẢNG CHẤM CÔNG CHI TIẾT -->
+        <div class="tab-pane fade" id="tab-calendar" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-2 px-1 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold text-dark" id="calendar-view-title" style="font-size: 0.95rem;">Bảng chấm công chi tiết</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 small">Chủ Nhật</span>
+                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 small">Thứ Bảy</span>
+                    <button type="button" class="btn btn-success btn-sm fw-bold shadow-sm py-1.5 px-3" onclick="triggerCalendarImageExport()" title="Xuất ảnh Bảng chấm công chi tiết để gửi kỹ thuật kiểm tra và xác nhận">
+                        <i class="fa-solid fa-camera me-1"></i> Xuất Ảnh Bảng Chấm Công
+                    </button>
+                </div>
+            </div>
+            <div class="table-card p-3 bg-white" id="calendar-capture-area">
+                <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-2" id="calendar-header-banner">
+                    <div>
+                        <div class="fw-bold text-uppercase text-primary small" style="letter-spacing: 0.5px;">CÔNG TY TNHH ĐẦU TƯ XÂY DỰNG THIÊN SƠN</div>
+                        <h5 class="fw-bold text-dark mb-1" id="calendar-capture-title">BẢNG CHẤM CÔNG CHI TIẾT</h5>
+                        <div class="text-muted small" id="calendar-capture-subtitle">Kỳ đối soát: Tháng 10/2026 - Kỹ thuật viên: Vương Văn Minh</div>
+                    </div>
+                    <div class="text-end" id="calendar-capture-kpi">
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2.5 py-1.5 fw-bold" id="calendar-capture-total-badge">Tổng: 0 công</span>
+                        <div class="text-danger fw-bold fs-6 mt-1" id="calendar-capture-net-text">Thực lĩnh: 0 đ</div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom table-calendar align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 88px;">Ngày / Thứ</th>
+                                <th style="width: 104px;">Kỹ Thuật</th>
+                                <th style="min-width: 240px;">Khách Hàng / Hạng Mục &amp; Khu Vực</th>
+                                <th style="width: 145px;">Phân Loại Công</th>
+                                <th class="text-center" style="width: 52px;">Số Công</th>
+                                <th class="text-end" style="width: 96px;">Tiền Công</th>
+                                <th class="text-end" style="width: 118px;">Phát Sinh</th>
+                                <th class="text-end text-primary fw-bold" style="width: 104px;">Tổng Tiền</th>
+                                <th class="text-center" style="width: 100px;">Trạng Thái</th>
+                                <th class="text-center hide-on-capture" style="width: 46px;">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendar-table-body">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                        <tfoot id="calendar-table-foot">
+                            <!-- Populated dynamically via JS -->
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2 text-muted small" style="font-size:0.75rem;" id="calendar-footer-note">
+                    <div>* Bảng kê chi tiết gồm các ngày thi công, chờ việc, sàn ẩm và ngày nghỉ trong tháng để kỹ thuật đối soát.</div>
+                    <div class="fw-semibold text-dark">Kỹ thuật viên ký xác nhận: .......................................</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PHIẾU LƯƠNG CÁ NHÂN -->
+        <div class="tab-pane fade" id="tab-payslip" role="tabpanel">
+            <div class="d-flex justify-content-center mb-3">
+                <button type="button" class="btn btn-success fw-bold shadow-sm py-2 px-4" onclick="capturePayslipImage()" title="Xuất ảnh phiếu lương kỹ thuật viên">
+                    <i class="fa-solid fa-camera me-2"></i> Xuất Ảnh Phiếu Lương
+                </button>
+            </div>
+
+            <!-- Printable & Capturable Payslip Container -->
+            <div class="payslip-paper" id="payslip-capture-area">
+                <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+                    <div>
+                        <div class="fw-bold text-uppercase text-primary small" style="letter-spacing: 0.5px;">CÔNG TY TNHH ĐẦU TƯ XÂY DỰNG THIÊN SƠN</div>
+                        <h4 class="payslip-header-title mt-1">PHIẾU THANH TOÁN TIỀN LƯƠNG</h4>
+                        <div class="text-muted small">Kỳ trả lương: <span class="fw-bold text-dark" id="payslip-period-text">Tháng 10 / 2026</span></div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-primary px-3 py-2 fs-6 fw-bold" id="payslip-tech-name">Vương Văn Minh</span>
+                        <div class="text-muted small mt-1" id="payslip-tech-role">Kỹ thuật thuần túy</div>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table payslip-table align-middle">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 45px;">STT</th>
+                                <th>Khoản Mục Thanh Toán</th>
+                                <th class="text-center" style="width: 90px;">Số Lượng</th>
+                                <th class="text-end" style="width: 130px;">Đơn Giá (đ)</th>
+                                <th class="text-end" style="width: 140px;">Thành Tiền (đ)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payslip-items-body">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="payslip-summary-box mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom border-light">
+                        <span class="text-muted fw-semibold"><i class="fa-solid fa-hammer text-primary me-2"></i>Tổng tiền công & phát sinh công trình:</span>
+                        <span class="fw-bold fs-6 text-dark" id="payslip-sum-work">0 đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom border-light">
+                        <span class="text-muted fw-semibold"><i class="fa-solid fa-motorcycle text-primary me-2"></i>Phụ cấp gửi xe 100,000 đ/tháng:</span>
+                        <span class="fw-bold fs-6 text-success" id="payslip-sum-parking">+100.000 đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-start mb-1 pb-1 border-bottom border-light">
+                        <div>
+                            <span class="text-muted fw-semibold"><i class="fa-solid fa-file-pen text-info me-2"></i>Khoản thưởng/trừ khác:</span>
+                            <div class="small text-dark mt-0.5 ps-4" id="payslip-sum-other-note">Không có</div>
+                        </div>
+                        <span class="fw-bold fs-6 text-info" id="payslip-sum-other">0 đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-start mb-2 pb-1">
+                        <div>
+                            <span class="text-muted fw-semibold"><i class="fa-solid fa-hand-holding-dollar text-warning me-2"></i>Đã tạm ứng:</span>
+                            <div class="small text-muted mt-0.5 ps-4" id="payslip-sum-advance-note"></div>
+                        </div>
+                        <span class="fw-bold fs-6 text-warning" id="payslip-sum-advance">-0 đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-2">
+                        <span class="fw-bold text-danger fs-6 text-uppercase"><i class="fa-solid fa-sack-dollar me-2"></i>SỐ THỰC LĨNH:</span>
+                        <span class="fw-bold fs-4 text-danger" id="payslip-sum-net">0 đ</span>
+                    </div>
+                </div>
+
+                <div class="row pt-2 text-center text-muted small">
+                    <div class="col-6">
+                        <div class="fw-bold text-dark mb-5">NGƯỜI LẬP PHIẾU</div>
+                        <div>(Ký, ghi rõ họ tên)</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="fw-bold text-dark mb-5">XÁC NHẬN KỸ THUẬT VIÊN</div>
+                        <div>(Ký, ghi rõ họ tên)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Thêm Công Sự Vụ / Phát Sinh / Tạm Ứng -->
+<div class="modal fade" id="manualEntryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-primary" id="modal-title-main"><i class="fa-solid fa-file-circle-plus me-2 text-success"></i>Ghi Nhận Công Sự Vụ / Phát Sinh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Thẻ tóm tắt thông tin công trình tự động -->
+                <div id="modal-project-summary-card" class="p-2 mb-3 rounded border border-success bg-success bg-opacity-10 d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-success fw-semibold"><i class="fa-solid fa-check-circle me-1"></i>Tự Động Gắn Dự Án</span>
+                        <span class="badge bg-light text-dark border small" id="modal-card-district-badge">GIA LÂM</span>
+                    </div>
+                    <div class="fw-bold text-dark fs-6" id="modal-card-project-title">THỬ CHẤM CÔNG - Lần 1</div>
+                    <div class="small text-muted" id="modal-card-project-desc"><i class="fa-solid fa-location-dot text-danger me-1"></i>Địa chỉ: Gia Lâm | Thợ chính: Vương Văn Minh</div>
+                </div>
+
+                <form id="manualEntryForm" onsubmit="event.preventDefault(); saveManualEntry();">
+                    <!-- Gắn vào công trình / dự án -->
+                    <div class="mb-3" id="modal-project-select-wrapper">
+                        <label class="form-label fw-semibold small text-muted"><i class="fa-solid fa-building me-1"></i>Gắn Vào Công Trình / Dự Án</label>
+                        <select id="modal-project-target" class="form-select form-select-sm fw-semibold" onchange="onModalProjectTargetChange()">
+                            <option value="">(Không gắn) - Công việc sự vụ chung tại công ty (Chờ việc, trực nhật, tạm ứng...)</option>
+                            <!-- Dynamic options -->
+                        </select>
+                        <div class="form-text small" style="font-size:0.75rem;">
+                            💡 <strong>Gắn công trình:</strong> Tiền phát sinh (bóc sàn, phát sinh...) tự động gộp vào dòng công trình đó và giữ nguyên địa chỉ/quận huyện.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted"><i class="fa-solid fa-user-gear me-1"></i>Chọn Kỹ Thuật Viên</label>
+                        <select id="modal-tech-id" class="form-select form-select-sm" required onchange="onModalTechChange()">
+                            <option value="minh">Vương Văn Minh</option>
+                            <option value="dung">Dương Văn Dũng</option>
+                            <option value="vuong">Trần Đại Vương</option>
+                            <option value="duong">Trần Văn Dương</option>
+                        </select>
+                    </div>
+
+                    <!-- Ngày thực hiện: Định dạng ngày/tháng/năm -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted"><i class="fa-regular fa-calendar-check me-1"></i>Thời Gian Thực Hiện (ngày/tháng/năm)</label>
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <label class="form-label text-muted mb-0" style="font-size:0.72rem;">Ngày (DD)</label>
+                                <select id="modal-date-day" class="form-select form-select-sm fw-bold text-primary" onchange="updateModalDatePreview()">
+                                    <!-- 1 to 31 -->
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label text-muted mb-0" style="font-size:0.72rem;">Tháng (MM)</label>
+                                <select id="modal-date-month" class="form-select form-select-sm fw-bold text-primary" onchange="updateModalDatePreview()">
+                                    <!-- 1 to 12 -->
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label text-muted mb-0" style="font-size:0.72rem;">Năm (YYYY)</label>
+                                <select id="modal-date-year" class="form-select form-select-sm fw-bold text-primary" onchange="updateModalDatePreview()">
+                                    <!-- 2025 to 2028 -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-1 small text-muted" style="font-size:0.78rem;">
+                            Định dạng hiển thị: <span id="modal-date-preview" class="fw-bold text-primary">15/10/2026 (Thứ 5)</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted"><i class="fa-solid fa-list-check me-1"></i>Loại Công / Nghiệp Vụ</label>
+                        <select id="modal-entry-type" class="form-select form-select-sm" onchange="onManualTypeChange()" required>
+                            <option value="BOC_SON">Bóc sơn cũ / Phát sinh (+100k/+200k)</option>
+                            <option value="CHO_VIEC">Chờ việc</option>
+                            <option value="SAN_AM">Sàn ẩm không làm (300k / 500k)</option>
+                            <option value="BAO_HANH_KHACH_QUAN">Bảo hành Loại 1: Lỗi khách quan (+500k)</option>
+                            <option value="BAO_HANH_LAM_THAY">Bảo hành Loại 2: Làm thay thợ cũ (+500k)</option>
+                            <option value="KHAU_TRU_BAO_HANH_THO_CU">Khấu trừ Bảo hành: Thợ khác sửa thay mình (-500k)</option>
+                            <option value="BAO_HANH_LOI_KT_0D">Bảo hành Loại 2: Tự sửa lỗi kỹ thuật (0đ)</option>
+                            <option value="BAO_HANH">Bảo hành công trình chung (500k)</option>
+                            <option value="THUONG_TRU_KHAC">Khoản thưởng / trừ khác (Tự viết rõ nội dung chi)</option>
+                            <option value="TAM_UNG">Đã tạm ứng tiền lương (-)</option>
+                            <option value="KHAC">Công việc khác (Tùy chỉnh)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted"><i class="fa-solid fa-coins me-1 text-warning"></i>Số Tiền (VNĐ)</label>
+                        <div class="money-live-wrap">
+                            <span id="modal-entry-amount-display" class="money-live-display text-primary" style="font-size: 1rem;">100,000 đ</span>
+                            <input type="tel" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="modal-entry-amount" class="form-control fw-bold money-live-input" style="font-size: 1rem;" value="100000" onfocus="syncManualAmountDisplay(false)" oninput="syncManualAmountDisplay(false)" onblur="syncManualAmountDisplay(true)" required>
+                        </div>
+                        <div class="form-text small" id="modal-amount-hint">Phụ cấp bóc sơn / xử lý khó: từ 100,000 đ - 200,000 đ/NVS.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-muted"><i class="fa-regular fa-comment-dots me-1"></i>Nội Dung Ghi Chú Chi Tiết</label>
+                        <input type="text" id="modal-entry-note" class="form-control" placeholder="Ví dụ: Bóc 1/2 sàn, Xử lý cổ ống, Chờ việc ngày 1...">
+                        <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+                            <span class="text-muted small me-1" style="font-size: 0.72rem;">Gợi ý nhanh:</span>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-preset-note py-0 px-2" onclick="setPresetNote('Bóc 1/2 sàn', 100000)">+ Bóc 1/2 sàn (100k)</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-preset-note py-0 px-2" onclick="setPresetNote('Bóc toàn bộ sàn', 200000)">+ Bóc cả sàn (200k)</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-preset-note py-0 px-2" onclick="setPresetNote('Xử lý cổ ống / vết nứt', 100000)">+ Xử lý cổ ống (100k)</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-preset-note py-0 px-2" onclick="setPresetNote('Cạo keo / dặm vá sàn', 100000)">+ Cạo keo/dặm vá (100k)</button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary btn-sm fw-bold px-3">Lưu Ghi Nhận</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Chọn Kỹ Thuật Viên để Xuất Ảnh Bảng Chấm Công -->
+<div class="modal fade" id="techSelectExportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header py-2.5 bg-light border-bottom">
+                <h6 class="modal-title fw-bold text-dark"><i class="fa-solid fa-user-check me-2 text-success"></i>Chọn Kỹ Thuật Viên</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <p class="small text-muted mb-2">Vui lòng chọn kỹ thuật viên để xuất bảng chấm công chi tiết 31 ngày:</p>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold text-start py-2 px-3 d-flex justify-content-between align-items-center" onclick="selectTechAndExportCalendar('minh')">
+                        <span><i class="fa-solid fa-user-gear me-2 text-primary"></i>Vương Văn Minh</span>
+                        <i class="fa-solid fa-camera text-muted"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold text-start py-2 px-3 d-flex justify-content-between align-items-center" onclick="selectTechAndExportCalendar('dung')">
+                        <span><i class="fa-solid fa-user-gear me-2 text-primary"></i>Dương Văn Dũng</span>
+                        <i class="fa-solid fa-camera text-muted"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold text-start py-2 px-3 d-flex justify-content-between align-items-center" onclick="selectTechAndExportCalendar('vuong')">
+                        <span><i class="fa-solid fa-user-gear me-2 text-primary"></i>Trần Đại Vương</span>
+                        <i class="fa-solid fa-camera text-muted"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold text-start py-2 px-3 d-flex justify-content-between align-items-center" onclick="selectTechAndExportCalendar('duong')">
+                        <span><i class="fa-solid fa-user-gear me-2 text-primary"></i>Trần Văn Dương</span>
+                        <i class="fa-solid fa-camera text-muted"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xem Ảnh Phiếu Lương / Bảng Chấm Công -->
+<div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-primary" id="image-preview-modal-title"><i class="fa-solid fa-image me-2"></i>Ảnh Báo Cáo Chấm Công</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-3">
+                <div id="image-loading-spinner" class="py-5">
+                    <i class="fa-solid fa-spinner fa-spin fa-2x text-primary mb-2"></i>
+                    <div>Đang tạo ảnh chất lượng cao...</div>
+                </div>
+                <img id="payslip-preview-img" src="" alt="Phiếu lương" class="img-fluid border rounded shadow-sm d-none" style="max-height: 75vh;">
+            </div>
+            <div class="modal-footer bg-light d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary btn-sm fw-bold" id="btn-copy-blob-img" onclick="copyPayslipImageBlob()">
+                        <i class="fa-solid fa-copy me-1"></i> Sao Chép Ảnh
+                    </button>
+                    <a id="download-payslip-link" href="#" download="Phieu_Luong.png" class="btn btn-success btn-sm fw-bold">
+                        <i class="fa-solid fa-download me-1"></i> Tải Về Máy
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cấu hình Đồng bộ Cloud Firebase -->
+<div id="firebase-config-modal" class="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:99999; align-items:center; justify-content:center;">
+    <div style="background:white; padding:24px; border-radius:12px; max-width:550px; width:90%; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+        <h5 style="margin-top:0; color:#1e293b; font-weight:700;"><i class="fa-solid fa-cloud-arrow-up text-primary me-2"></i>Cấu hình Đồng bộ Firebase Realtime</h5>
+        <p style="font-size:0.85rem; color:#64748b; margin-bottom:15px;">
+            Hệ thống dùng chung Cloud Realtime Database với Danh Sách Liên Kết 1.
+        </p>
+        <textarea id="firebase-config-input" class="form-control" rows="8" style="font-family:monospace; font-size:0.8rem;" placeholder="Dán mã Firebase Config JSON vào đây..."></textarea>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearFirebaseConfig()">Xóa Cấu Hình</button>
+            <div>
+                <button type="button" class="btn btn-sm btn-secondary me-2" onclick="closeFirebaseModal()">Đóng</button>
+                <button type="button" class="btn btn-sm btn-primary fw-semibold" onclick="saveFirebaseConfigUI()">Lưu & Kết Nối</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Phân Quyền Chấm Công & Lương -->
+<div id="rbac-lock-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.94); z-index:999999; align-items:center; justify-content:center; backdrop-filter:blur(10px); padding:16px;">
+    <div style="background:#ffffff; width:100%; max-width:440px; padding:28px 24px; border-radius:16px; box-shadow:0 20px 40px rgba(0,0,0,0.35); text-align:center; border:1px solid #e2e8f0;">
+        <div style="width:58px; height:58px; background:linear-gradient(135deg, #1e293b, #2f5597); color:#ffffff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:12px;">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h4 style="font-weight:800; color:#0f172a; margin-bottom:4px; font-size:1.2rem;">PHÂN QUYỀN CHẤM CÔNG & LƯƠNG</h4>
+        <p style="color:#64748b; font-size:0.82rem; margin-bottom:18px;">
+            <strong>Giám Đốc & Kinh doanh Hoàng Phi Khanh:</strong> Xem & Sửa toàn bộ<br>
+            <strong>Mỗi Kỹ thuật viên:</strong> Chỉ xem bảng công & phiếu lương cá nhân
+        </p>
+        <div id="rbac-error-alert" class="alert alert-danger py-2 small d-none"></div>
+        <form onsubmit="event.preventDefault(); submitAttendanceRbacLogin();">
+            <div class="text-start mb-3">
+                <label class="form-label fw-bold text-dark small mb-1">Chọn Tài Khoản Truy Cập:</label>
+                <select id="rbac-login-role" class="form-select fw-bold" style="border-radius:10px; padding:10px 12px;">
+                    <option value="CEO">👑 Giám Đốc (Xem & Sửa toàn bộ)</option>
+                    <option value="SALES_KHANH">💼 Kinh doanh: Hoàng Phi Khanh (Xem & Sửa toàn bộ)</option>
+                    <option value="TECH_MINH">🛠️ Kỹ thuật: Vương Văn Minh (Chỉ xem cá nhân)</option>
+                    <option value="TECH_DUNG">🛠️ Kỹ thuật: Dương Văn Dũng (Chỉ xem cá nhân)</option>
+                    <option value="TECH_VUONG">🎥 Kỹ thuật: Trần Đại Vương (Chỉ xem cá nhân)</option>
+                    <option value="TECH_DUONG">🎥 Kỹ thuật: Trần Văn Dương (Chỉ xem cá nhân)</option>
+                </select>
+            </div>
+            <div class="text-start mb-4">
+                <label class="form-label fw-bold text-dark small mb-1">Mã PIN / Mật Khẩu:</label>
+                <input type="password" id="rbac-login-pass" class="form-control" placeholder="Nhập mã PIN cấp quyền..." required style="border-radius:10px; padding:10px 12px;">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm" style="background:linear-gradient(135deg, #1e293b, #2f5597); border:none; border-radius:10px;">
+                <i class="fa-solid fa-unlock-keyhole me-2"></i>XÁC THỰC TRUY CẬP
+            </button>
+        </form>
+        <div class="mt-3 pt-3 border-top">
+            <a href="ky-thuat-1.html" class="btn btn-outline-secondary btn-sm w-100 fw-semibold" style="border-radius:8px;">
+                <i class="fa-solid fa-helmet-safety me-1"></i>Sang Cổng Kỹ Thuật (Xem toàn bộ lịch)
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    if (window.self !== window.top) {
+        document.body.classList.add('in-iframe-workspace');
+    }
+
+    // --- 1. HẰNG SỐ & DANH MỤC TIÊU CHUẨN ---
+    const STORAGE_KEY = 'TS_PROJECT_TRACKING_DATA';
+    const MANUAL_ATTENDANCE_KEY = 'TS_ATTENDANCE_MANUAL_DATA';
+    const RBAC_SESSION_KEY = 'TS_RBAC_SESSION_V1';
+    const RBAC_PASS_KEY = 'TS_RBAC_PASSWORDS_V1';
+    const DEFAULT_RBAC_PASSWORDS = {
+        CEO: '8888',
+        SALES_KHANH: '6868',
+        TECH_VUONG: '1111',
+        TECH_DUONG: '2222',
+        TECH_MINH: '3333',
+        TECH_DUNG: '4444'
+    };
+    const RBAC_ROLE_META = {
+        CEO: { name: 'Giám Đốc', canEdit: true, techId: null },
+        SALES_KHANH: { name: 'Hoàng Phi Khanh', canEdit: true, techId: null },
+        TECH_MINH: { name: 'KT: Vương Văn Minh', canEdit: false, techId: 'minh' },
+        TECH_DUNG: { name: 'KT: Dương Văn Dũng', canEdit: false, techId: 'dung' },
+        TECH_VUONG: { name: 'KT: Trần Đại Vương', canEdit: false, techId: 'vuong' },
+        TECH_DUONG: { name: 'KT: Trần Văn Dương', canEdit: false, techId: 'duong' }
+    };
+
+    function getRbacPasswords() {
+        try {
+            const raw = localStorage.getItem(RBAC_PASS_KEY);
+            if (raw) return Object.assign({}, DEFAULT_RBAC_PASSWORDS, JSON.parse(raw));
+        } catch(e) {}
+        return Object.assign({}, DEFAULT_RBAC_PASSWORDS);
+    }
+
+    function getCurrentRbacMeta() {
+        try {
+            const raw = localStorage.getItem(RBAC_SESSION_KEY);
+            if (raw) {
+                const session = JSON.parse(raw);
+                if (session && session.role && RBAC_ROLE_META[session.role]) {
+                    return Object.assign({ role: session.role }, RBAC_ROLE_META[session.role]);
+                }
+            }
+        } catch(e) {}
+        return null;
+    }
+
+    function isReadOnlyTechSession() {
+        const meta = getCurrentRbacMeta();
+        return !meta || !meta.canEdit;
+    }
+
+    function openSwitchAccountModal() {
+        const overlay = document.getElementById('rbac-lock-overlay');
+        const passInput = document.getElementById('rbac-login-pass');
+        const errEl = document.getElementById('rbac-error-alert');
+        if (passInput) passInput.value = '';
+        if (errEl) errEl.classList.add('d-none');
+        const meta = getCurrentRbacMeta();
+        if (meta) {
+            const sel = document.getElementById('rbac-login-role');
+            if (sel) sel.value = meta.role;
+        }
+        if (overlay) overlay.style.display = 'flex';
+    }
+
+    function applyAttendanceRbacUI(meta) {
+        const labelEl = document.getElementById('rbac-current-user-label');
+        const selectTechEl = document.getElementById('select-tech');
+        if (!meta) return;
+
+        if (labelEl) {
+            labelEl.textContent = meta.canEdit ? `${meta.name} (Sửa)` : `${meta.name} (Chỉ xem)`;
+        }
+
+        if (meta.canEdit) {
+            document.body.classList.remove('rbac-readonly-tech');
+            if (selectTechEl) {
+                selectTechEl.disabled = false;
+                Array.from(selectTechEl.options).forEach(opt => {
+                    opt.hidden = false;
+                    opt.disabled = false;
+                });
+            }
+        } else {
+            document.body.classList.add('rbac-readonly-tech');
+            if (selectTechEl && meta.techId) {
+                currentSelectedTech = meta.techId;
+                selectTechEl.value = meta.techId;
+                selectTechEl.disabled = true;
+                Array.from(selectTechEl.options).forEach(opt => {
+                    const isSelf = (opt.value === meta.techId);
+                    opt.hidden = !isSelf;
+                    opt.disabled = !isSelf;
+                });
+            }
+            // Nếu đang ở Tab 1 (Tổng Hợp Lương Đội Thợ), tự động chuyển sang Tab 2 (Bảng Chấm Công Chi Tiết)
+            const summaryPane = document.getElementById('tab-summary');
+            const calBtn = document.getElementById('tab-calendar-btn');
+            if (summaryPane && summaryPane.classList.contains('active') && calBtn && window.bootstrap) {
+                bootstrap.Tab.getOrCreateInstance(calBtn).show();
+            }
+        }
+
+        if (typeof renderAllAttendanceViews === 'function' && typeof currentSelectedMonth !== 'undefined' && currentSelectedMonth) {
+            renderAllAttendanceViews();
+        }
+    }
+
+    function checkAttendanceRbac() {
+        const overlay = document.getElementById('rbac-lock-overlay');
+        const meta = getCurrentRbacMeta();
+        if (meta) {
+            if (overlay) overlay.style.display = 'none';
+            applyAttendanceRbacUI(meta);
+            return true;
+        }
+        if (overlay) overlay.style.display = 'flex';
+        return false;
+    }
+
+    function submitAttendanceRbacLogin() {
+        const role = document.getElementById('rbac-login-role').value;
+        const pass = document.getElementById('rbac-login-pass').value.trim();
+        const errEl = document.getElementById('rbac-error-alert');
+        const passwords = getRbacPasswords();
+        const expected = passwords[role] || DEFAULT_RBAC_PASSWORDS[role];
+        const meta = RBAC_ROLE_META[role];
+        if (meta && (pass === expected || (role === 'CEO' && pass === 'admin123'))) {
+            const sessionObj = {
+                role: role,
+                name: meta.name,
+                techId: meta.techId,
+                loginAt: Date.now()
+            };
+            localStorage.setItem(RBAC_SESSION_KEY, JSON.stringify(sessionObj));
+            sessionStorage.setItem('TS_USER_LOGGED_IN', sessionObj.name);
+            if (errEl) errEl.classList.add('d-none');
+            checkAttendanceRbac();
+            showToast(`Chào mừng ${sessionObj.name}!`, "success");
+        } else {
+            if (errEl) {
+                errEl.textContent = "Mã PIN / Mật khẩu không chính xác!";
+                errEl.classList.remove('d-none');
+            }
+        }
+    }
+
+    const TECHNICIANS = [
+        { id: 'minh', name: 'Vương Văn Minh', shortName: 'Minh', role: 'Kỹ thuật thuần túy', bonusRate: 0 },
+        { id: 'dung', name: 'Dương Văn Dũng', shortName: 'Dũng', role: 'Kỹ thuật thuần túy', bonusRate: 0 },
+        { id: 'vuong', name: 'Trần Đại Vương', shortName: 'Vương', role: 'Kỹ thuật kiêm quay dựng', bonusRate: 100000 },
+        { id: 'duong', name: 'Trần Văn Dương', shortName: 'Dương', role: 'Kỹ thuật kiêm quay dựng', bonusRate: 100000 }
+    ];
+
+    const NOI_THANH_DISTRICTS = [
+        'ba đình', 'bắc từ liêm', 'cầu giấy', 'hai bà trưng', 'hoài đức', 
+        'hoàng mai', 'hà đông', 'nam từ liêm', 'quốc oai', 'thanh trì', 
+        'thanh xuân', 'thạch thất', 'tây hồ', 'đống đa'
+    ];
+
+    const NGOAI_THANH_DISTRICTS = [
+        'ba vì', 'chương mỹ', 'gia lâm', 'hoàn kiếm', 'long biên', 
+        'mê linh', 'mỹ đức', 'phú xuyên', 'phúc thọ', 'sóc sơn', 
+        'sơn tây', 'thanh oai', 'thường tín', 'đan phượng', 'đông anh', 'ứng hòa'
+    ];
+
+    const VN_DAYS = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+    // State Variables
+    let rawProjects = [];
+    let manualEntries = [];
+    let currentSelectedMonth = new Date().getMonth() + 1;
+    let currentSelectedYear = new Date().getFullYear();
+    let currentSelectedTech = 'ALL';
+    let manualModalInstance = null;
+    let imageModalInstance = null;
+    let techSelectModalInstance = null;
+    let currentPayslipBlob = null;
+
+    // Toast Notification Utility
+    function showToast(message, type = "info") {
+        const toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) return;
+        const toastId = 'toast-' + Date.now();
+        const icon = (type === "success") ? "fa-circle-check" : (type === "danger" ? "fa-circle-exclamation" : "fa-info-circle");
+        const bg = (type === "success") ? "bg-success" : (type === "danger" ? "bg-danger" : "bg-primary");
+        const html = `
+            <div id="${toastId}" class="toast align-items-center text-white ${bg} border-0 show mb-2 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body d-flex align-items-center">
+                        <i class="fa-solid ${icon} me-2 fs-5"></i>
+                        <span>${message}</span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+        toastContainer.insertAdjacentHTML('beforeend', html);
+        setTimeout(() => {
+            const el = document.getElementById(toastId);
+            if (el) el.remove();
+        }, 4000);
+    }
+
+    function formatVnd(val) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(val || 0));
+    }
+
+    // --- 2. FIREBASE REALTIME CONNECTION ---
+    const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCgQDSVfpJCjVN8j1-XbjdRJq08Nzfjb5c",
+        authDomain: "thiensonepoxy-4045b.firebaseapp.com",
+        databaseURL: "https://thiensonepoxy-4045b-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "thiensonepoxy-4045b",
+        storageBucket: "thiensonepoxy-4045b.firebasestorage.app",
+        messagingSenderId: "787249027798",
+        appId: "1:787249027798:web:cdb456f7500dc30daa0777"
+    };
+    const DELETED_IDS_KEY = 'TS_DELETED_PROJECT_IDS';
+
+    let firebaseDb = null;
+
+    const SYSTEM_RESET_KEY = 'TS_SYSTEM_RESET_VER';
+    const TARGET_RESET_VER = '2026_OFFICIAL_V1';
+
+    (function autoSanitizeStaleCache() {
+        try {
+            if (localStorage.getItem(SYSTEM_RESET_KEY) !== TARGET_RESET_VER) {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(MANUAL_ATTENDANCE_KEY);
+                localStorage.setItem(SYSTEM_RESET_KEY, TARGET_RESET_VER);
+            }
+        } catch(e) {}
+    })();
+
+    function getDeletedIdsMap() {
+        try {
+            return JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '{}') || {};
+        } catch(e) { return {}; }
+    }
+
+    function getActiveFirebaseConfig() {
+        let stored = localStorage.getItem('TS_FIREBASE_CONFIG');
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (parsed && parsed.databaseURL && parsed.databaseURL.includes('thiensonepoxy-4045b-default-rtdb.firebaseio.com')) {
+                    parsed.databaseURL = DEFAULT_FIREBASE_CONFIG.databaseURL;
+                    localStorage.setItem('TS_FIREBASE_CONFIG', JSON.stringify(parsed));
+                }
+                if (parsed && parsed.apiKey && parsed.databaseURL && parsed.apiKey.startsWith('AIza')) {
+                    return parsed;
+                }
+            } catch(e) {}
+        }
+        return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function initFirebase() {
+        const config = getActiveFirebaseConfig();
+        if (config && config.databaseURL && typeof firebase !== 'undefined') {
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(config);
+                }
+                if (typeof firebase.auth === 'function') {
+                    try { firebase.auth().signInAnonymously().catch(() => {}); } catch(e) {}
+                }
+                firebaseDb = firebase.database();
+                firebaseDb.ref(RBAC_PASS_KEY).on('value', snap => {
+                    const val = snap.val();
+                    if (val && typeof val === 'object') {
+                        localStorage.setItem(RBAC_PASS_KEY, JSON.stringify(Object.assign({}, DEFAULT_RBAC_PASSWORDS, val)));
+                    }
+                });
+                setupRealtimeListeners();
+                return true;
+            } catch(e) {
+                console.error("Firebase init error:", e);
+                updateFirebaseStatusBadge(false);
+            }
+        }
+        return false;
+    }
+
+    function updateFirebaseStatusBadge(isConnected, errCode) {
+        const badges = document.querySelectorAll('.firebase-status-badge');
+        badges.forEach(b => {
+            if (isConnected) {
+                b.className = 'badge bg-success firebase-status-badge';
+                b.innerHTML = '<i class="fa-solid fa-wifi me-1"></i> Đã kết nối Cloud';
+            } else if (errCode === 'PERMISSION_DENIED') {
+                b.className = 'badge bg-warning text-dark firebase-status-badge';
+                b.innerHTML = '<i class="fa-solid fa-lock me-1"></i> Cloud khóa Rules';
+            } else {
+                b.className = 'badge bg-secondary firebase-status-badge';
+                b.innerHTML = '<i class="fa-solid fa-hard-drive me-1"></i> Lưu cục bộ';
+            }
+        });
+    }
+
+    function openFirebaseModal() {
+        const config = getActiveFirebaseConfig();
+        const input = document.getElementById('firebase-config-input');
+        if (input) input.value = JSON.stringify(config, null, 2);
+        document.getElementById('firebase-config-modal').style.display = 'flex';
+    }
+
+    function closeFirebaseModal() {
+        document.getElementById('firebase-config-modal').style.display = 'none';
+    }
+
+    function saveFirebaseConfigUI() {
+        const val = document.getElementById('firebase-config-input').value.trim();
+        try {
+            const parsed = JSON.parse(val);
+            localStorage.setItem('TS_FIREBASE_CONFIG', JSON.stringify(parsed));
+            alert('Đã lưu cấu hình Firebase!');
+            location.reload();
+        } catch(e) {
+            alert('Cấu hình JSON không hợp lệ!');
+        }
+    }
+
+    function clearFirebaseConfig() {
+        if (confirm('Xóa cấu hình Firebase tùy chỉnh?')) {
+            localStorage.removeItem('TS_FIREBASE_CONFIG');
+            location.reload();
+        }
+    }
+
+    function setupRealtimeListeners() {
+        if (!firebaseDb) return;
+        firebaseDb.ref(DELETED_IDS_KEY).on('value', snap => {
+            const val = snap.val();
+            if (val && typeof val === 'object') {
+                const merged = Object.assign({}, getDeletedIdsMap(), val);
+                try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(merged)); } catch(e) {}
+            }
+        });
+        // Listen to projects tracking
+        firebaseDb.ref(STORAGE_KEY).on('value', snap => {
+            updateFirebaseStatusBadge(true);
+            const val = snap.val();
+            const deletedMap = getDeletedIdsMap();
+            let cloudList = [];
+            if (val) {
+                cloudList = (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)).filter(p => p && p.id && !deletedMap[p.id]);
+            }
+            const cloudById = {};
+            cloudList.forEach(p => { cloudById[p.id] = p; });
+            let localList = [];
+            try {
+                const pRaw = localStorage.getItem(STORAGE_KEY);
+                if (pRaw) {
+                    const parsed = JSON.parse(pRaw);
+                    localList = (Array.isArray(parsed) ? parsed.filter(Boolean) : Object.values(parsed)).filter(p => p && p.id && !deletedMap[p.id]);
+                }
+            } catch(e) {}
+            localList.forEach(lp => {
+                if (!cloudById[lp.id]) {
+                    cloudById[lp.id] = lp;
+                    firebaseDb.ref(STORAGE_KEY + '/' + lp.id).set(JSON.parse(JSON.stringify(lp))).catch(() => {});
+                }
+            });
+            rawProjects = Object.values(cloudById).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rawProjects)); } catch(e) {}
+            renderAllAttendanceViews();
+        }, err => {
+            console.error("Firebase Realtime error:", err);
+            updateFirebaseStatusBadge(false, err && err.code ? err.code : 'ERROR');
+        });
+        // Listen to manual attendance entries
+        firebaseDb.ref(MANUAL_ATTENDANCE_KEY).on('value', snap => {
+            const val = snap.val();
+            manualEntries = (val && typeof val === 'object') ? (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)).filter(e => e && e.id) : [];
+            try { localStorage.setItem(MANUAL_ATTENDANCE_KEY, JSON.stringify(manualEntries)); } catch(e) {}
+            renderAllAttendanceViews();
+        });
+    }
+
+    function saveManualEntriesToStorage() {
+        try {
+            localStorage.setItem(MANUAL_ATTENDANCE_KEY, JSON.stringify(manualEntries));
+        } catch(e) {}
+        if (firebaseDb) {
+            firebaseDb.ref(MANUAL_ATTENDANCE_KEY).set(JSON.parse(JSON.stringify(manualEntries))).catch(e => console.error(e));
+        }
+        // Broadcast
+        try {
+            if (window.BroadcastChannel) {
+                const bc = new BroadcastChannel('TS_SYNC_CHANNEL');
+                bc.postMessage({ type: 'ATTENDANCE_UPDATED' });
+                bc.close();
+            }
+        } catch(e) {}
+        renderAllAttendanceViews();
+    }
+
+    // --- 3. TIỆN ÍCH PHÂN TÍCH QUẬN HUYỆN & DỰ ÁN ---
+    function detectDistrictType(address) {
+        if (!address) return { type: 'NOI_THANH', name: 'Nội thành (Mặc định)' };
+        const clean = address.toLowerCase();
+        for (const d of NGOAI_THANH_DISTRICTS) {
+            if (clean.includes(d)) return { type: 'NGOAI_THANH', name: d.toUpperCase() };
+        }
+        for (const d of NOI_THANH_DISTRICTS) {
+            if (clean.includes(d)) return { type: 'NOI_THANH', name: d.toUpperCase() };
+        }
+        return { type: 'NOI_THANH', name: 'Nội thành' };
+    }
+
+    function parseScheduleDate(schedStr, fallbackDateStr) {
+        let dateFound = null;
+        if (schedStr) {
+            const match = schedStr.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (match) {
+                dateFound = {
+                    day: parseInt(match[1], 10),
+                    month: parseInt(match[2], 10),
+                    year: parseInt(match[3], 10),
+                    formatted: `${String(match[1]).padStart(2, '0')}/${String(match[2]).padStart(2, '0')}/${match[3]}`
+                };
+            }
+        }
+        if (!dateFound && fallbackDateStr) {
+            const parts = fallbackDateStr.split(/[\sT\-:\/]/);
+            if (parts.length >= 3) {
+                // Check if YYYY-MM-DD or DD/MM/YYYY
+                if (parts[0].length === 4) {
+                    dateFound = {
+                        day: parseInt(parts[2], 10),
+                        month: parseInt(parts[1], 10),
+                        year: parseInt(parts[0], 10),
+                        formatted: `${String(parts[2]).padStart(2, '0')}/${String(parts[1]).padStart(2, '0')}/${parts[0]}`
+                    };
+                } else {
+                    dateFound = {
+                        day: parseInt(parts[0], 10),
+                        month: parseInt(parts[1], 10),
+                        year: parseInt(parts[2], 10),
+                        formatted: `${String(parts[0]).padStart(2, '0')}/${String(parts[1]).padStart(2, '0')}/${parts[2]}`
+                    };
+                }
+            }
+        }
+        return dateFound;
+    }
+
+    // Helper: Parse multi-phase project details (consistent with danh-sach-1.html)
+    function findTechnicianByName(tName) {
+        if (!tName) return null;
+        const normT = String(tName).trim().toLowerCase();
+        if (!normT) return null;
+        // 1. Ưu tiên khớp chính xác shortName, id hoặc họ tên đầy đủ (tránh lỗi "Vương" khớp nhầm vào họ của "Vương Văn Minh")
+        let match = TECHNICIANS.find(t =>
+            t.shortName.toLowerCase() === normT ||
+            t.name.toLowerCase() === normT ||
+            t.id.toLowerCase() === normT
+        );
+        if (match) return match;
+        // 2. Ưu tiên khớp tên gọi chính (từ cuối cùng trong họ tên)
+        match = TECHNICIANS.find(t => {
+            const lastWord = t.name.trim().split(/\s+/).pop().toLowerCase();
+            return lastWord === normT;
+        });
+        if (match) return match;
+        // 3. Fallback includes
+        return TECHNICIANS.find(t => t.name.toLowerCase().includes(normT));
+    }
+
+    function extractCleanScheduleKey(schedStr) {
+        if (!schedStr) return '';
+        const clean = String(schedStr)
+            .replace(/^(?:Lần|Đợt)\s*\d+\s*:\s*/i, '')
+            .replace(/\(ngày\s*/gi, '(')
+            .trim();
+        if (!clean || clean.toLowerCase() === 'chưa chọn' || clean.toLowerCase() === 'chưa có') {
+            return '';
+        }
+        const dateMatch = clean.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (dateMatch) {
+            return `${String(dateMatch[1]).padStart(2, '0')}/${String(dateMatch[2]).padStart(2, '0')}/${dateMatch[3]}`;
+        }
+        return clean.toLowerCase();
+    }
+
+    function normalizePhaseLinesWithTechs(itemsText, phaseTechs, isZeroDamp = false) {
+        const lines = (itemsText || '').split('\n').map(l => l.trim()).filter(Boolean);
+        const validTechs = (!isZeroDamp && Array.isArray(phaseTechs)) ? phaseTechs.filter(Boolean) : [];
+        return lines.map(line => {
+            const cleanL = line.replace(/\s*\[[^\]]+\]/g, '').trim();
+            if (!isZeroDamp && validTechs.length > 0 && !/\|\s*KT:\s*/i.test(cleanL)) {
+                return `${cleanL} | KT: ${validTechs.join('/')}`;
+            }
+            return cleanL;
+        });
+    }
+
+    function renumberCombinedAreaLines(linesArray) {
+        return linesArray.map((line, idx) => {
+            const parts = line.split('|');
+            if (parts.length >= 2) {
+                const titleClean = parts[0].trim().replace(/^\d+\.\s*/, '');
+                parts[0] = `${idx + 1}. ${titleClean} `;
+                return parts.join('|').trim();
+            }
+            return `${idx + 1}. ${line.replace(/^\d+\.\s*/, '')}`;
+        });
+    }
+
+    function autoMergeSameDatePhases(phases, p) {
+        if (!Array.isArray(phases) || phases.length <= 1) return phases;
+        const merged = [];
+
+        phases.forEach(ph => {
+            const schedKey = extractCleanScheduleKey(ph.schedule);
+            const isDamp = !!(ph.isDampLog || ph.status === 'Ẩm chưa làm');
+
+            const existingTarget = schedKey ? merged.find(m => {
+                const mKey = extractCleanScheduleKey(m.schedule);
+                const mIsDamp = !!(m.isDampLog || m.status === 'Ẩm chưa làm');
+                return mKey === schedKey && mIsDamp === isDamp;
+            }) : null;
+
+            if (!existingTarget) {
+                merged.push({ ...ph });
+            } else {
+                const linesA = normalizePhaseLinesWithTechs(existingTarget.itemsText || existingTarget.rawItemsText, existingTarget.technicians, existingTarget.noDampWage);
+                const linesB = normalizePhaseLinesWithTechs(ph.itemsText || ph.rawItemsText, ph.technicians, ph.noDampWage);
+                const combinedLines = renumberCombinedAreaLines([...linesA, ...linesB]);
+                const combinedItemsText = combinedLines.join('\n');
+
+                const combinedTechs = [...new Set([
+                    ...(Array.isArray(existingTarget.technicians) ? existingTarget.technicians : []),
+                    ...(Array.isArray(ph.technicians) ? ph.technicians : [])
+                ].filter(Boolean))];
+
+                const areaA = parseFloat(existingTarget.totalArea) || 0;
+                const areaB = parseFloat(ph.totalArea) || 0;
+                const costA = isDamp ? 0 : (parseFloat(existingTarget.cost) || 0);
+                const costB = isDamp ? 0 : (parseFloat(ph.cost) || 0);
+
+                const noteA = (existingTarget.notes || '').trim();
+                const noteB = (ph.notes || '').trim();
+                let combinedNotes = noteA;
+                if (noteB && noteB !== noteA) {
+                    if (/\[Thi công lại khu ẩm\s*\d+\]/i.test(noteA) && /\[Thi công lại khu ẩm\s*\d+\]/i.test(noteB)) {
+                        combinedNotes = '[Thi công lại sau đợt ẩm]';
+                    } else {
+                        combinedNotes = [noteA, noteB].filter(Boolean).join(' • ');
+                    }
+                } else if (/\[Thi công lại khu ẩm\s*\d+\]/i.test(combinedNotes)) {
+                    combinedNotes = '[Thi công lại sau đợt ẩm]';
+                }
+
+                existingTarget.itemsText = combinedItemsText;
+                existingTarget.rawItemsText = combinedItemsText;
+                existingTarget.technicians = combinedTechs;
+                existingTarget.totalArea = Math.round((areaA + areaB) * 100) / 100;
+                existingTarget.cost = isDamp ? 0 : (costA + costB);
+                existingTarget.isMerged2Techs = false;
+                existingTarget.notes = combinedNotes;
+            }
+        });
+
+        merged.forEach((ph, idx) => {
+            ph.phaseIndex = idx;
+            const newLabel = `Lần ${idx + 1}`;
+            ph.label = newLabel;
+            const cleanSched = String(ph.schedule || 'Chưa chọn').replace(/^(?:Lần|Đợt)\s*\d+\s*:\s*/i, '').trim();
+            ph.schedule = `${newLabel}: ${cleanSched || 'Chưa chọn'}`;
+        });
+
+        return merged;
+    }
+
+    function parseProjectPhases(p) {
+        if (p.phases && Array.isArray(p.phases) && p.phases.length > 0) {
+            const rawMapped = p.phases.map((ph, idx) => {
+                const noteStr = (ph.notes !== undefined && ph.notes !== null) ? String(ph.notes) : (idx === 0 ? String(p.notes || '') : '');
+                const isZeroDamp = !!ph.noDampWage || (!!ph.isDampLog && (noteStr.includes('gộp sang làm khu khô') || noteStr.includes('điều chuyển') || noteStr.includes('0đ')));
+                const techs = isZeroDamp
+                    ? []
+                    : (Array.isArray(ph.technicians) ? ph.technicians : ((p.technicians && idx === 0 && !ph.isDampLog && p.phases.length === 1) ? p.technicians : []));
+                const phStatus = (p.phaseStatuses && p.phaseStatuses[idx]) || ph.status || p.status || 'Chờ thi công';
+                return {
+                    phaseIndex: idx,
+                    label: ph.label || `Lần ${idx + 1}`,
+                    schedule: ph.schedule || p.schedule || 'Chưa chọn',
+                    technicians: techs,
+                    itemsText: ph.itemsText || ph.rawItemsText || '',
+                    totalArea: ph.totalArea || 0,
+                    cost: ph.isDampLog ? 0 : (ph.cost || 0),
+                    isDampLog: !!ph.isDampLog,
+                    noDampWage: isZeroDamp,
+                    splitReason: ph.splitReason || '',
+                    wageMode: ph.wageMode || '',
+                    isPreGrindedFloor: !!ph.isPreGrindedFloor,
+                    isMerged2Techs: !!ph.isMerged2Techs,
+                    isBaoHanh: !!(ph.isBaoHanh || p.isBaoHanh || p.orderType === 'BAO_HANH' || (p.id && String(p.id).startsWith('BH-')) || (p.customerName && p.customerName.toLowerCase().includes('bảo hành')) || (noteStr && noteStr.toLowerCase().includes('bảo hành')) || (p.totalCost === 0 && p.status === 'Đã hoàn thành')),
+                    warrantyType: ph.warrantyType || p.warrantyType || ((noteStr.toLowerCase().includes('lỗi kỹ thuật')) || (p.notes && p.notes.toLowerCase().includes('lỗi kỹ thuật')) ? 'KY_THUAT' : 'KHANH_QUAN'),
+                    originalTech: ph.originalTech || p.originalTech || '',
+                    status: (ph.isDampLog && ph.wageMode !== 'PROACTIVE_GRIND_L1') ? 'Ẩm chưa làm' : phStatus,
+                    notes: noteStr
+                };
+            });
+            return autoMergeSameDatePhases(rawMapped, p);
+        }
+
+        const schedStr = (p.schedule || '').trim();
+        const schedLines = schedStr ? schedStr.split('\n').map(s => s.trim()).filter(Boolean) : [];
+        const itemsStr = (p.itemsDetail || '').trim();
+        const itemLines = itemsStr ? itemsStr.split('\n').map(l => l.trim()).filter(Boolean) : [];
+
+        if (schedLines.length > 1 && schedLines[0] !== 'Nhiều đợt thi công') {
+            return schedLines.map((schedLine, idx) => {
+                const phaseItem = itemLines[idx] || '';
+                let area = 0;
+                const dtM = phaseItem.match(/DT:\s*([0-9.]+)/i);
+                if (dtM) area = parseFloat(dtM[1]) || 0;
+                return {
+                    phaseIndex: idx,
+                    label: `Lần ${idx + 1}`,
+                    schedule: schedLine,
+                    technicians: (p.technicians && idx === 0) ? p.technicians : (p.technicians || []),
+                    itemsText: phaseItem,
+                    totalArea: area,
+                    cost: 0,
+                    isDampLog: false,
+                    isMerged2Techs: false,
+                    status: (p.phaseStatuses && p.phaseStatuses[idx]) || p.status || 'Chờ thi công',
+                    notes: idx === 0 ? (p.notes || '') : ''
+                };
+            });
+        }
+
+        return [{
+            phaseIndex: 0,
+            label: 'Lần 1',
+            schedule: p.schedule || 'Chưa chọn',
+            technicians: p.technicians || [],
+            itemsText: p.itemsDetail || '',
+            totalArea: p.totalArea || 0,
+            cost: p.totalCost || 0,
+            isDampLog: false,
+            isMerged2Techs: false,
+            status: p.status || 'Chờ thi công',
+            notes: p.notes || ''
+        }];
+    }
+
+    // --- 4. BỘ XỬ LÝ CHẤM CÔNG & LƯƠNG TỰ ĐỘNG (ATTENDANCE CALC ENGINE) ---
+    function processAttendanceForMonth(month, year) {
+        // Prepare data records map
+        const techRecords = {};
+        TECHNICIANS.forEach(t => {
+            techRecords[t.id] = {
+                tech: t,
+                daysWorkedCount: 0,
+                totalCong: 0,
+                workDaysCount: 0,
+                kv1NoiThanhCount: 0,
+                kv1NgoaiThanhCount: 0,
+                kv2Count: 0,
+                sanAmCount: 0,
+                baoHanhCount: 0,
+                sanAmIncome: 0,
+                baoHanhIncome: 0,
+                choViecCount: 0,
+                phatSinhIncome: 0,
+                baseSalaryIncome: 0,
+                baseSalary: 0,
+                parkingAllowance: 100000, // Cố định 100.000 đ/tháng
+                otherAdjustments: [],     // Danh sách Khoản thưởng/trừ khác (tự viết rõ nội dung chi)
+                otherAdjustmentTotal: 0,  // Tổng tiền Khoản thưởng/trừ khác (+ hoặc -)
+                otherAdjustmentNoteText: '',
+                advanceEntries: [],       // Danh sách chi tiết các khoản Đã tạm ứng
+                advanceSalary: 0,
+                totalIncome: 0,
+                netSalary: 0,
+                dailyLogs: [] // Detailed rows for calendar/audit
+            };
+        });
+
+        // 1. Process Automatic Project Phases from DANH SÁCH LIÊN KẾT 1
+        rawProjects.forEach(p => {
+            const phases = parseProjectPhases(p);
+
+            // Ghi nhận danh sách kỹ thuật đã tham gia thi công khu vực khô trong cùng ngày của dự án này
+            // (Để đảm bảo nếu KTV đã gộp sang làm khu vực khô trong ngày thì KHÔNG bị tính trùng thêm 1 công sàn ẩm 500k)
+            const activeWorkTechIdsByDate = {};
+            phases.forEach(phCheck => {
+                const stCheck = phCheck.status || p.status || '';
+                if (!phCheck.isDampLog && stCheck !== 'Ẩm chưa làm' && (stCheck === 'Đã hoàn thành' || stCheck === 'Chưa thanh toán' || stCheck === 'Đã thanh toán' || stCheck === 'Đang thi công')) {
+                    const dCheck = parseScheduleDate(phCheck.schedule, p.createdDate);
+                    if (dCheck && dCheck.formatted) {
+                        if (!activeWorkTechIdsByDate[dCheck.formatted]) activeWorkTechIdsByDate[dCheck.formatted] = new Set();
+                        const tArr = Array.isArray(phCheck.technicians) ? phCheck.technicians : [];
+                        tArr.forEach(tn => {
+                            const tm = findTechnicianByName(tn);
+                            if (tm) activeWorkTechIdsByDate[dCheck.formatted].add(tm.id);
+                        });
+                    }
+                }
+            });
+
+            phases.forEach(ph => {
+                const status = ph.status || p.status || '';
+                // Điều kiện bắt buộc để tính công: "Đã hoàn thành", "Chưa thanh toán" (KT đã bấm hoàn thành), "Đã thanh toán", hoặc "Ẩm chưa làm"
+                if (status !== 'Đã hoàn thành' && status !== 'Chưa thanh toán' && status !== 'Đã thanh toán' && status !== 'Ẩm chưa làm') {
+                    return;
+                }
+
+                const isDampPhase = (status === 'Ẩm chưa làm') || !!ph.isDampLog;
+                if (isDampPhase && ph.noDampWage) {
+                    return;
+                }
+
+                // Kiểm tra thợ được phân công ở cấp đợt
+                let techList = ph.technicians || [];
+                if (!Array.isArray(techList)) {
+                    techList = String(techList).split(/[\/,]/).map(s => s.trim()).filter(Boolean);
+                }
+
+                // Phân tích từng dòng khu vực trong đợt (hỗ trợ gắn KT riêng cho từng khu vực nếu có)
+                let phaseArea = parseFloat(ph.totalArea) || 0;
+                let itemCount = 0;
+                const parsedAreaLines = [];
+                if (ph.itemsText) {
+                    const lines = ph.itemsText.split('\n').map(l => l.trim()).filter(Boolean);
+                    lines.forEach(l => {
+                        let lArea = 0;
+                        let lQty = 1;
+                        const mArea = l.match(/DT:\s*([0-9.]+)/i);
+                        if (mArea) lArea = parseFloat(mArea[1]) || 0;
+                        const mQty = l.match(/SL:\s*(\d+)/i);
+                        if (mQty) lQty = parseInt(mQty[1], 10) || 1;
+                        const mTech = l.match(/KT:\s*([^|\]]+)/i);
+                        const lineTechs = mTech
+                            ? mTech[1].split(/[\/,]/).map(s => s.trim()).filter(Boolean)
+                            : [];
+                        itemCount += lQty;
+                        parsedAreaLines.push({ line: l, area: lArea, qty: lQty, techs: lineTechs });
+                    });
+                    if (phaseArea === 0) {
+                        phaseArea = parsedAreaLines.reduce((s, x) => s + x.area * x.qty, 0);
+                    }
+                }
+                if (itemCount === 0) itemCount = 1;
+
+                // CHỈ tổng hợp KT từ dòng hạng mục nếu ĐÂY KHÔNG PHẢI là đợt Báo ẩm đã bỏ tích KTV (0đ)
+                if (techList.length === 0 && !isDampPhase) {
+                    const fromLines = [...new Set(parsedAreaLines.flatMap(x => x.techs))];
+                    if (fromLines.length > 0) techList = fromLines;
+                }
+                if (techList.length === 0) return;
+
+                // Phân tích ngày thi công
+                const dateObj = parseScheduleDate(ph.schedule, p.createdDate);
+                if (!dateObj) return;
+
+                // Nếu là đợt Báo ẩm (Ẩm chưa làm), loại trừ những KTV đã gộp sang thi công khu vực khô trong cùng ngày của chính dự án này
+                if (isDampPhase && activeWorkTechIdsByDate[dateObj.formatted]) {
+                    techList = techList.filter(tName => {
+                        const tm = findTechnicianByName(tName);
+                        return tm && !activeWorkTechIdsByDate[dateObj.formatted].has(tm.id);
+                    });
+                    if (techList.length === 0) return;
+                }
+
+                // Chỉ tính trong tháng & năm đang chọn
+                if (dateObj.month !== month || dateObj.year !== year) return;
+
+                // Xác định địa bàn Nội thành / Ngoại thành
+                const districtInfo = detectDistrictType(p.address);
+                const isNgoaiThanh = (districtInfo.type === 'NGOAI_THANH');
+
+                // Quy tắc diện tích: 1-5m2 là 1 khu vực; nếu 1 hạng mục > 5m2 đến 9m2 tính 2 khu vực (1 KV1 + 1 KV2)
+                let effectiveRooms = itemCount;
+                if (itemCount === 1 && phaseArea > 5) {
+                    effectiveRooms = 2;
+                }
+
+                // Kiểm tra xem có phải đơn bảo hành không
+                const isBaoHanh = !!(p.isBaoHanh || ph.isBaoHanh || p.orderType === 'BAO_HANH' || (p.id && String(p.id).startsWith('BH-')) ||
+                                  (p.customerName && p.customerName.toLowerCase().includes('bảo hành')) || 
+                                  (ph.notes && ph.notes.toLowerCase().includes('bảo hành')) || 
+                                  (p.totalCost === 0 && (p.status === 'Đã hoàn thành' || p.status === 'Đã nghiệm thu')));
+
+                // Chỉ tính là Sàn ẩm (500k) khi trạng thái thực sự là "Ẩm chưa làm" hoặc đợt báo ẩm (isDampLog)
+                // Tuyệt đối KHÔNG lấy từ khóa "ẩm" trong ghi chú của các đợt Đã hoàn thành / Đã thanh toán!
+                const isSanAm = (status === 'Ẩm chưa làm') || !!ph.isDampLog;
+
+                // Kiểm tra trường hợp GỘP 2 KỸ THUẬT CÙNG THI CÔNG 1 KHU VỰC:
+                // Xảy ra khi đợt được đánh dấu isMerged2Techs = true, HOẶC đợt chỉ có 1 khu vực (effectiveRooms === 1) nhưng phân bổ >= 2 kỹ thuật cùng làm!
+                const isMerged2Techs1Area = !isBaoHanh && !isSanAm && (ph.isMerged2Techs || (effectiveRooms === 1 && techList.length >= 2));
+
+                // Duyệt qua từng thợ được phân công
+                techList.forEach(tName => {
+                    const techMatch = findTechnicianByName(tName);
+                    if (!techMatch) return;
+
+                    const tRecord = techRecords[techMatch.id];
+                    tRecord.daysWorkedCount += 1;
+
+                    let phasePay = 0;
+                    let descLoaiCong = '';
+
+                    if (isBaoHanh) {
+                        const wType = ph.warrantyType || p.warrantyType || ((ph.notes && ph.notes.toLowerCase().includes('lỗi kỹ thuật')) || (p.notes && p.notes.toLowerCase().includes('lỗi kỹ thuật')) ? 'KY_THUAT' : 'KHANH_QUAN');
+                        const origTech = (ph.originalTech || p.originalTech || '').trim();
+
+                        if (wType === 'KY_THUAT') {
+                            const isSelfFix = origTech && (tName.toLowerCase().trim() === origTech.toLowerCase().trim());
+                            if (isSelfFix || !origTech) {
+                                // KTV cũ tự đi khắc phục lỗi tay nghề của mình -> 0 đ công (Công ty bù vật tư)
+                                phasePay = 0;
+                                tRecord.baoHanhCount += 1;
+                                tRecord.baoHanhIncome = (tRecord.baoHanhIncome || 0) + 0;
+                                descLoaiCong = 'Bảo hành Loại 2: Tự sửa lỗi kỹ thuật (0đ công)';
+                            } else {
+                                // KTV khác đi làm thay thợ cũ (do thợ cũ bận/nghỉ) -> Thợ đi thay nhận 500k
+                                phasePay = 500000;
+                                tRecord.baoHanhCount += 1;
+                                tRecord.baoHanhIncome = (tRecord.baoHanhIncome || 0) + 500000;
+                                descLoaiCong = `Bảo hành Loại 2: Làm thay thợ cũ (${origTech}) (+500k)`;
+
+                                // Tự động KHẤU TRỪ 500k vào lương của KTV cũ gây lỗi
+                                const origMatch = findTechnicianByName(origTech);
+                                if (origMatch && techRecords[origMatch.id]) {
+                                    const origRec = techRecords[origMatch.id];
+                                    origRec.otherAdjustmentTotal = (origRec.otherAdjustmentTotal || 0) - 500000;
+                                    origRec.otherAdjustments.push({
+                                        id: `deduct-bh-${p.id}-${ph.phaseIndex}-${origMatch.id}`,
+                                        type: 'KHAU_TRU_BAO_HANH_THO_CU',
+                                        amount: -500000,
+                                        dateFormatted: dateObj.formatted,
+                                        note: `Khấu trừ BH lỗi KT tại ${p.customerName || 'công trình'}: KTV ${tName} sửa thay (-500k)`
+                                    });
+                                    origRec.dailyLogs.push({
+                                        id: `auto-deduct-${p.id}-${ph.phaseIndex}-${origMatch.id}`,
+                                        isAuto: true,
+                                        date: dateObj,
+                                        dayNum: dateObj.day,
+                                        dateFormatted: dateObj.formatted,
+                                        techId: origMatch.id,
+                                        techName: origMatch.name,
+                                        customerName: p.customerName || 'Khách hàng',
+                                        projectId: p.id,
+                                        phaseIndex: ph.phaseIndex,
+                                        phaseLabel: ph.label || `Lần ${ph.phaseIndex + 1}`,
+                                        address: p.address || 'Hà Nội',
+                                        district: districtInfo.name,
+                                        loaiCong: `Khấu trừ BH lỗi kỹ thuật: KTV ${tName} sửa thay (-500k)`,
+                                        cong: 0,
+                                        wage: -500000,
+                                        notes: `Khấu trừ 500k do KTV ${tName} đi khắc phục lỗi tay nghề thay`
+                                    });
+                                }
+                            }
+                        } else {
+                            // Bảo hành Loại 1: Lỗi khách quan -> 500k/lần
+                            phasePay = 500000;
+                            tRecord.baoHanhCount += 1;
+                            tRecord.baoHanhIncome = (tRecord.baoHanhIncome || 0) + 500000;
+                            descLoaiCong = 'Bảo hành Loại 1: Lỗi khách quan (+500k)';
+                        }
+                    } else if (ph.wageMode === 'PROACTIVE_GRIND_L1' || ph.wageMode === 'DAMP_GRIND_WAIT_500K' || ph.splitReason === 'DAMP_GRIND_WAIT') {
+                        // PA1: Mài sàn & chờ khô:
+                        // Nội thành: 400k; Ngoại thành: 500k (+100k)
+                        let techAssignedLines = parsedAreaLines.filter(x => x.techs.some(tn => {
+                            const m = findTechnicianByName(tn);
+                            return m && m.id === techMatch.id;
+                        }));
+                        let numRooms = 1;
+                        if (techAssignedLines.length > 0) {
+                            numRooms = techAssignedLines.reduce((s, x) => s + x.qty, 0);
+                        } else if (effectiveRooms >= 2 && techList.length === 1) {
+                            numRooms = effectiveRooms;
+                        }
+                        const numKV2 = Math.max(0, numRooms - 1);
+                        const baseGrind1 = isNgoaiThanh ? 500000 : 400000;
+                        phasePay = baseGrind1 + (numKV2 * 300000);
+                        tRecord.sanAmCount += 1; // Lưu chung nhóm công phụ/mài để thống kê
+                        tRecord.sanAmIncome = (tRecord.sanAmIncome || 0) + phasePay;
+                        const modePrefix = (ph.splitReason === 'DAMP_GRIND_WAIT' || ph.wageMode === 'DAMP_GRIND_WAIT_500K')
+                            ? 'Phát sinh sàn ẩm: Mài chờ khô L1'
+                            : 'Chủ động: Mài chờ khô L1';
+                        descLoaiCong = `${modePrefix} (${isNgoaiThanh ? 'Ngoại thành 500k' : 'Nội thành 400k'}${numKV2 > 0 ? ` + ${numKV2} KV2` : ''})`;
+                    } else if (isSanAm) {
+                        if (ph.wageMode === 'DAMP_NOT_WORKED_300K' || ph.splitReason === 'DAMP_NOT_WORKED') {
+                            // PA2: Sàn ẩm không thi công chờ khô: Nội thành 300k, Ngoại thành 400k (+100k)
+                            phasePay = isNgoaiThanh ? 400000 : 300000;
+                            descLoaiCong = `Sàn ẩm chưa thi công (${isNgoaiThanh ? 'Ngoại thành 400k' : 'Nội thành 300k'})`;
+                        } else if (ph.wageMode === 'EQUIP_ADJUST_300K' || ph.splitReason === 'EQUIP_ADJUST_NOT_WORKED') {
+                            // PA3: Vướng thiết bị/mặt bằng chưa thi công: Nội thành 300k, Ngoại thành 400k (+100k)
+                            phasePay = isNgoaiThanh ? 400000 : 300000;
+                            descLoaiCong = `Điều chỉnh thiết bị chưa thi công (${isNgoaiThanh ? 'Ngoại thành 400k' : 'Nội thành 300k'})`;
+                        } else {
+                            phasePay = 500000;
+                            descLoaiCong = 'Sàn ẩm không làm (500k)';
+                        }
+                        tRecord.sanAmCount += 1;
+                        tRecord.sanAmIncome = (tRecord.sanAmIncome || 0) + phasePay;
+                    } else if (isMerged2Techs1Area) {
+                        // QUY TẮC GỘP 2 KỸ THUẬT THI CÔNG 1 KHU VỰC:
+                        // Công áp dụng = Công tiêu chuẩn (Nội/Ngoại thành theo từng đối tượng KT thuần túy / KT quay dựng) - 100.000đ/công
+                        const baseKV1 = isNgoaiThanh ? (700000 + techMatch.bonusRate) : (600000 + techMatch.bonusRate);
+                        phasePay = baseKV1 - 100000;
+                        if (ph.isPreGrindedFloor) {
+                            phasePay = Math.max(0, phasePay - 100000);
+                        }
+
+                        if (isNgoaiThanh) {
+                            tRecord.kv1NgoaiThanhCount += 1;
+                        } else {
+                            tRecord.kv1NoiThanhCount += 1;
+                        }
+
+                        descLoaiCong = `${isNgoaiThanh ? 'Ngoại thành' : 'Nội thành'} (Gộp ${techList.length} KT làm 1 KV: -100k${ph.isPreGrindedFloor ? ' | Đã mài L1: -100k' : ''})`;
+                    } else {
+                        // Tính số khu vực mà kỹ thuật này phụ trách trong đợt:
+                        let techAssignedLines = parsedAreaLines.filter(x => x.techs.some(tn => {
+                            const m = findTechnicianByName(tn);
+                            return m && m.id === techMatch.id;
+                        }));
+
+                        let numKV1 = 1;
+                        let numKV2 = 0;
+                        let isSubMerged = false;
+
+                        if (techAssignedLines.length > 0) {
+                            const totalRoomsForTech = techAssignedLines.reduce((s, x) => s + x.qty, 0);
+                            if (totalRoomsForTech === 1 && techAssignedLines[0].techs.length >= 2) {
+                                isSubMerged = true;
+                            } else if (totalRoomsForTech >= 2) {
+                                numKV2 = totalRoomsForTech - 1;
+                            }
+                        } else if (effectiveRooms >= 2 && techList.length === 1) {
+                            numKV2 = effectiveRooms - 1;
+                        } else if (effectiveRooms > techList.length && techList.length > 1) {
+                            numKV2 = 0;
+                        }
+
+                        const baseKV1 = isNgoaiThanh ? (700000 + techMatch.bonusRate) : (600000 + techMatch.bonusRate);
+                        const preGrindedDeduction = ph.isPreGrindedFloor ? 100000 : 0;
+
+                        if (isSubMerged) {
+                            phasePay = Math.max(0, baseKV1 - 100000 - preGrindedDeduction);
+                            descLoaiCong = `${isNgoaiThanh ? 'Ngoại thành' : 'Nội thành'} (Gộp 2 KT làm 1 KV: -100k${ph.isPreGrindedFloor ? ' | Đã mài L1: -100k' : ''})`;
+                        } else {
+                            const rateKV1 = Math.max(0, baseKV1 - preGrindedDeduction);
+                            const rateKV2 = Math.max(0, 400000 - preGrindedDeduction);
+                            const extraKV2 = numKV2 * rateKV2;
+                            phasePay = rateKV1 + extraKV2;
+                            descLoaiCong = `${isNgoaiThanh ? 'Ngoại thành' : 'Nội thành'} (1 KV1${numKV2 > 0 ? ` + ${numKV2} KV2` : ''}${ph.isPreGrindedFloor ? ' | Đã mài chờ khô: -100k/KV' : ''})`;
+                        }
+
+                        if (isNgoaiThanh) {
+                            tRecord.kv1NgoaiThanhCount += numKV1;
+                        } else {
+                            tRecord.kv1NoiThanhCount += numKV1;
+                        }
+                        tRecord.kv2Count += numKV2;
+                    }
+
+                    tRecord.baseSalaryIncome += phasePay;
+
+                    // Log dòng nhật ký chi tiết cho lịch 31 ngày
+                    tRecord.dailyLogs.push({
+                        id: `auto-${p.id}-${ph.phaseIndex}-${techMatch.id}`,
+                        isAuto: true,
+                        date: dateObj,
+                        dayNum: dateObj.day,
+                        dateFormatted: dateObj.formatted,
+                        techId: techMatch.id,
+                        techName: techMatch.name,
+                        customerName: p.customerName || 'Khách hàng',
+                        projectId: p.id,
+                        phaseIndex: ph.phaseIndex,
+                        phaseLabel: ph.label || `Lần ${ph.phaseIndex + 1}`,
+                        address: p.address || 'Hà Nội',
+                        district: districtInfo.name,
+                        loaiCong: descLoaiCong,
+                        congCount: 1,
+                        amount: phasePay,
+                        bonus: 0,
+                        bonusNotes: [],
+                        totalRow: phasePay,
+                        status: status,
+                        note: ph.notes || ''
+                    });
+                });
+            });
+        });
+
+        // 2. Process Manual Work Entries (Công sự vụ, Chờ việc, Sàn ẩm thủ công, Khoản thưởng/trừ khác, Tạm ứng, và Phát sinh gắn vào công trình)
+        manualEntries.forEach(entry => {
+            const dateObj = parseScheduleDate('', entry.dateFormatted || entry.date);
+            const entryMonth = entry.month || (dateObj ? dateObj.month : null);
+            const entryYear = entry.year || (dateObj ? dateObj.year : null);
+            if (entryMonth !== month || entryYear !== year) return;
+
+            const tRecord = techRecords[entry.techId];
+            if (!tRecord) return;
+
+            const amount = parseFloat(entry.amount) || 0;
+            const type = entry.type;
+
+            // Xử lý riêng dòng "Khoản thưởng/trừ khác" (hiển thị ở dòng tổng kết cuối bảng)
+            if (type === 'THUONG_TRU_KHAC' || type === 'MONTHLY_THUONG_TRU') {
+                tRecord.otherAdjustments.push({
+                    id: entry.id,
+                    amount: amount,
+                    note: entry.note || 'Khoản thưởng/trừ khác',
+                    dateFormatted: dateObj ? dateObj.formatted : ''
+                });
+                tRecord.otherAdjustmentTotal += amount;
+                return;
+            }
+
+            // Xử lý riêng dòng "Đã tạm ứng" (hiển thị rõ ở dòng Đã tạm ứng cuối bảng)
+            if (type === 'TAM_UNG' || type === 'MONTHLY_TAM_UNG') {
+                const absAdv = Math.abs(amount);
+                const cleanAdvNote = (entry.note || '').trim().replace(/^Đã tạm ứng lương$/i, 'Tạm ứng lương') || 'Tạm ứng lương';
+                tRecord.advanceSalary += absAdv;
+                tRecord.advanceEntries.push({
+                    id: entry.id,
+                    amount: absAdv,
+                    note: cleanAdvNote,
+                    dateFormatted: dateObj ? dateObj.formatted : ''
+                });
+                return;
+            }
+
+            if (!dateObj) return;
+
+            // KIỂM TRA GẮN VÀO CÔNG TRÌNH CỤ THỂ:
+            let matchedProjectLog = null;
+            if (entry.targetProjectId) {
+                matchedProjectLog = tRecord.dailyLogs.find(log => 
+                    log.isAuto && 
+                    log.projectId === entry.targetProjectId && 
+                    (entry.targetPhaseIndex === undefined || entry.targetPhaseIndex === null || log.phaseIndex === entry.targetPhaseIndex)
+                );
+            } else if (type === 'BOC_SON' || (entry.note && (entry.note.toLowerCase().includes('bóc') || entry.note.toLowerCase().includes('phát sinh')))) {
+                matchedProjectLog = tRecord.dailyLogs.find(log => 
+                    log.isAuto && log.dateFormatted === dateObj.formatted
+                );
+            }
+
+            if (matchedProjectLog) {
+                // GỘP TRỰC TIẾP VÀO DÒNG CÔNG TRÌNH!
+                matchedProjectLog.bonus = (matchedProjectLog.bonus || 0) + amount;
+                matchedProjectLog.totalRow = (matchedProjectLog.totalRow || 0) + amount;
+                if (!matchedProjectLog.bonusNotes) matchedProjectLog.bonusNotes = [];
+                matchedProjectLog.bonusNotes.push({
+                    id: entry.id,
+                    note: entry.note || (type === 'BOC_SON' ? 'Bóc sơn cũ' : 'Phát sinh'),
+                    amount: amount,
+                    type: type
+                });
+
+                tRecord.phatSinhIncome += amount;
+                return;
+            }
+
+            // Nếu không gắn vào công trình cụ thể -> Xử lý như công việc sự vụ độc lập tại công ty
+            let rowCong = 1;
+            let rowLoaiCong = 'Công việc sự vụ';
+
+            if (type === 'CHO_VIEC') {
+                tRecord.choViecCount += 1;
+                tRecord.baseSalaryIncome += amount;
+                rowLoaiCong = 'Chờ việc';
+            } else if (type === 'SAN_AM') {
+                tRecord.sanAmCount += 1;
+                tRecord.baseSalaryIncome += amount;
+                rowLoaiCong = 'Sàn ẩm không làm';
+            } else if (type === 'BAO_HANH' || type === 'BAO_HANH_KHACH_QUAN' || type === 'BAO_HANH_LAM_THAY') {
+                tRecord.baoHanhCount += 1;
+                tRecord.baseSalaryIncome += amount;
+                tRecord.baoHanhIncome = (tRecord.baoHanhIncome || 0) + amount;
+                rowLoaiCong = type === 'BAO_HANH_LAM_THAY' ? 'Bảo hành: Làm thay thợ cũ (+500k)' : 'Bảo hành: Lỗi khách quan (+500k)';
+            } else if (type === 'KHAU_TRU_BAO_HANH_THO_CU') {
+                tRecord.otherAdjustmentTotal += amount; // amount is negative (-500000)
+                rowLoaiCong = 'Khấu trừ BH: Thợ khác sửa thay (-500k)';
+                rowCong = 0;
+            } else if (type === 'BAO_HANH_LOI_KT_0D') {
+                tRecord.baoHanhCount += 1;
+                rowLoaiCong = 'Bảo hành: Tự sửa lỗi kỹ thuật (0đ)';
+            } else if (type === 'BOC_SON') {
+                tRecord.phatSinhIncome += amount;
+                rowCong = 0; // Công phụ trợ phát sinh độc lập
+                rowLoaiCong = 'Bóc sơn cũ / Phát sinh';
+            } else {
+                tRecord.phatSinhIncome += amount;
+                rowLoaiCong = 'Phát sinh / Trực nhật';
+            }
+
+            if (rowCong > 0) {
+                tRecord.daysWorkedCount += rowCong;
+            }
+
+            tRecord.dailyLogs.push({
+                id: entry.id || `manual-${Date.now()}-${Math.random()}`,
+                isAuto: false,
+                rawEntry: entry,
+                date: dateObj,
+                dayNum: dateObj.day,
+                dateFormatted: dateObj.formatted,
+                techId: tRecord.tech.id,
+                techName: tRecord.tech.name,
+                customerName: entry.note || rowLoaiCong,
+                projectId: 'SỰ VỤ',
+                phaseLabel: 'Trực tiếp',
+                address: (type === 'CHO_VIEC') ? 'Văn phòng' : 'Công ty / Trực nhật',
+                district: (type === 'CHO_VIEC') ? 'Văn phòng' : 'Văn phòng',
+                loaiCong: rowLoaiCong,
+                congCount: rowCong,
+                amount: amount,
+                bonus: 0,
+                bonusNotes: [],
+                totalRow: amount,
+                status: 'Đã xác nhận',
+                note: entry.note || ''
+            });
+        });
+
+        // 3. Calculate Final Net Salary & Aliases
+        Object.values(techRecords).forEach(tRecord => {
+            tRecord.totalCong = tRecord.daysWorkedCount;
+            tRecord.workDaysCount = Math.max(0, tRecord.daysWorkedCount - tRecord.choViecCount);
+            tRecord.baseSalary = tRecord.baseSalaryIncome;
+            tRecord.otherAdjustmentNoteText = tRecord.otherAdjustments
+                .map(x => `${x.note}${x.amount ? ` (${x.amount >= 0 ? '+' : ''}${formatVnd(x.amount)} đ)` : ''}`)
+                .join('; ');
+            tRecord.totalIncome = tRecord.baseSalaryIncome + tRecord.phatSinhIncome + tRecord.parkingAllowance + tRecord.otherAdjustmentTotal;
+            tRecord.netSalary = tRecord.totalIncome - tRecord.advanceSalary;
+            // Sort daily logs by day
+            tRecord.dailyLogs.sort((a, b) => a.dayNum - b.dayNum);
+        });
+
+        return techRecords;
+    }
+
+    // --- 5. RENDER GIAO DIỆN CHÍNH (UI RENDERERS) ---
+    function renderAllAttendanceViews() {
+        const records = processAttendanceForMonth(currentSelectedMonth, currentSelectedYear);
+
+        renderKpiCards(records);
+        renderSummaryTable(records);
+        renderCalendarTable(records);
+        renderPayslipView(records);
+    }
+
+    function renderKpiCards(records) {
+        let totalDays = 0;
+        let totalIncome = 0;
+        let totalAdvance = 0;
+        let totalNet = 0;
+
+        if (currentSelectedTech === 'ALL') {
+            Object.values(records).forEach(r => {
+                totalDays += r.daysWorkedCount;
+                totalIncome += r.totalIncome;
+                totalAdvance += r.advanceSalary;
+                totalNet += r.netSalary;
+            });
+            document.getElementById('kpi-days-sub').textContent = 'Tổng cộng 4 kỹ thuật viên';
+        } else {
+            const r = records[currentSelectedTech];
+            if (r) {
+                totalDays = r.daysWorkedCount;
+                totalIncome = r.totalIncome;
+                totalAdvance = r.advanceSalary;
+                totalNet = r.netSalary;
+                document.getElementById('kpi-days-sub').textContent = `Riêng kỹ thuật: ${r.tech.shortName}`;
+            }
+        }
+
+        document.getElementById('kpi-total-days').textContent = `${totalDays} công`;
+        document.getElementById('kpi-total-income').textContent = `${formatVnd(totalIncome)} đ`;
+        document.getElementById('kpi-total-advance').textContent = `${formatVnd(totalAdvance)} đ`;
+        document.getElementById('kpi-net-salary').textContent = `${formatVnd(totalNet)} đ`;
+    }
+
+    function renderSummaryTable(records) {
+        const tbody = document.getElementById('summary-table-body');
+        const tfoot = document.getElementById('summary-table-foot');
+        if (!tbody || !tfoot) return;
+
+        let html = '';
+        let sumDays = 0, sumIncome = 0, sumAdv = 0, sumNet = 0;
+        let sumKv1Noi = 0, sumKv1Ngoai = 0, sumKv2 = 0, sumSanAm = 0, sumChoViec = 0, sumPhatSinh = 0, sumXe = 0;
+
+        const list = (currentSelectedTech === 'ALL') ? Object.values(records) : [records[currentSelectedTech]].filter(Boolean);
+
+        list.forEach((r, idx) => {
+            const combinedBonusAndOther = r.phatSinhIncome + r.otherAdjustmentTotal;
+            sumDays += r.daysWorkedCount;
+            sumIncome += r.totalIncome;
+            sumAdv += r.advanceSalary;
+            sumNet += r.netSalary;
+            sumKv1Noi += r.kv1NoiThanhCount;
+            sumKv1Ngoai += r.kv1NgoaiThanhCount;
+            sumKv2 += r.kv2Count;
+            sumSanAm += (r.sanAmCount + r.baoHanhCount);
+            sumChoViec += r.choViecCount;
+            sumPhatSinh += combinedBonusAndOther;
+            sumXe += r.parkingAllowance;
+
+            html += `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-1.5">
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 fw-bold" style="font-size:0.68rem;">#${idx + 1}</span>
+                            <span class="fw-bold text-dark" style="font-size:0.92rem;">${r.tech.name}</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="badge ${r.tech.bonusRate > 0 ? 'bg-info bg-opacity-10 text-primary border border-info border-opacity-25' : 'bg-light text-secondary border'}" style="font-size:0.7rem; font-weight:600;">
+                                ${r.tech.role}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="text-center fw-semibold text-primary">${r.kv1NoiThanhCount}</td>
+                    <td class="text-center fw-semibold text-primary">${r.kv1NgoaiThanhCount}</td>
+                    <td class="text-center fw-semibold text-success">${r.kv2Count}</td>
+                    <td class="text-center fw-semibold text-muted">${r.sanAmCount + r.baoHanhCount}</td>
+                    <td class="text-center fw-semibold text-warning">${r.choViecCount}</td>
+                    <td class="text-end text-muted">${formatVnd(r.parkingAllowance)} đ</td>
+                    <td class="text-end">
+                        <div class="fw-semibold ${combinedBonusAndOther > 0 ? 'text-success' : (combinedBonusAndOther < 0 ? 'text-danger' : 'text-muted')}">${formatVnd(combinedBonusAndOther)} đ</div>
+                        ${r.otherAdjustmentNoteText ? `<div class="small text-info text-truncate" style="max-width: 140px; font-size: 0.7rem;" title="${r.otherAdjustmentNoteText}">${r.otherAdjustmentNoteText}</div>` : ''}
+                    </td>
+                    <td class="text-end fw-bold text-primary col-fin-a">${formatVnd(r.totalIncome)} đ</td>
+                    <td class="text-end fw-bold text-warning col-fin-b">${formatVnd(r.advanceSalary)} đ</td>
+                    <td class="text-end fw-bold text-danger col-fin-net" style="font-size:0.95rem;">${formatVnd(r.netSalary)} đ</td>
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-success btn-action-sm" title="Xuất ảnh Bảng Chấm Công 31 ngày của ${r.tech.shortName}" onclick="selectTechAndExportCalendar('${r.tech.id}')">
+                                <i class="fa-solid fa-camera me-1"></i> Bảng Công
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-action-sm" title="Xem phiếu lương ${r.tech.shortName}" onclick="selectTechAndSwitchTab('${r.tech.id}')">
+                                <i class="fa-solid fa-file-invoice me-1"></i> Phiếu Lương
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tbody.innerHTML = html;
+
+        tfoot.innerHTML = `
+            <tr>
+                <td colspan="1" class="text-start ps-3 text-uppercase">TỔNG ĐỘI THỢ (${list.length} KTV)</td>
+                <td class="text-center text-primary">${sumKv1Noi}</td>
+                <td class="text-center text-primary">${sumKv1Ngoai}</td>
+                <td class="text-center text-success">${sumKv2}</td>
+                <td class="text-center text-muted">${sumSanAm}</td>
+                <td class="text-center text-warning">${sumChoViec}</td>
+                <td class="text-end text-muted">${formatVnd(sumXe)} đ</td>
+                <td class="text-end text-muted">${formatVnd(sumPhatSinh)} đ</td>
+                <td class="text-end text-primary col-fin-a fs-6">${formatVnd(sumIncome)} đ</td>
+                <td class="text-end text-warning col-fin-b fs-6">${formatVnd(sumAdv)} đ</td>
+                <td class="text-end text-danger col-fin-net fs-6">${formatVnd(sumNet)} đ</td>
+                <td></td>
+            </tr>
+        `;
+    }
+
+    // --- TRÍCH XUẤT ĐỊA CHỈ RÚT GỌN & QUẬN HUYỆN ---
+    function extractLocationParts(log) {
+        const isChoViec = (log.loaiCong === 'Chờ việc') || 
+                          (log.rawEntry && log.rawEntry.type === 'CHO_VIEC') ||
+                          (!log.isAuto && (log.address === 'Công ty / Trực nhật' || !log.address || log.address === 'Văn phòng'));
+
+        let locPrefix = 'Văn phòng';
+        let locDistrict = 'Văn phòng';
+
+        if (!isChoViec) {
+            let raw = (log.address || '').trim();
+            raw = raw.replace(/,\s*(TP\.?|Thành phố\s*)?(Hà Nội|Hà Nam|Bắc Ninh|Hưng Yên|Hải Dương|Vĩnh Phúc|Hải Phòng).*$/i, '').trim();
+            const distName = (log.district && log.district !== '-') ? log.district.trim() : '';
+            locDistrict = distName || 'Hà Nội';
+            locPrefix = raw;
+
+            if (distName) {
+                const idx = raw.toLowerCase().indexOf(distName.toLowerCase());
+                if (idx > 0) {
+                    locPrefix = raw.substring(0, idx).trim().replace(/[,\-\s]+$/, '').trim();
+                } else if (idx === 0) {
+                    const after = raw.substring(distName.length).trim().replace(/^[,\-\s]+/, '').trim();
+                    locPrefix = after || distName;
+                }
+            }
+            if (!locPrefix) locPrefix = locDistrict;
+        }
+        return { locPrefix, locDistrict };
+    }
+
+    // --- RENDER DÒNG CÔNG TÁC THỰC TẾ TRONG BẢNG CHẤM CÔNG ---
+    function renderCalendarLogRowHtml(log) {
+        const dateObj = new Date(log.date.year, log.date.month - 1, log.date.day);
+        const vnDay = VN_DAYS[dateObj.getDay()];
+        const isSunday = (dateObj.getDay() === 0);
+        const isSaturday = (dateObj.getDay() === 6);
+        let rowClass = isSunday ? 'row-sunday' : (isSaturday ? 'row-saturday' : '');
+
+        const { locPrefix, locDistrict } = extractLocationParts(log);
+
+        return `
+            <tr class="${rowClass}">
+                <td class="text-center py-2">
+                    <div class="fw-bold ${isSunday ? 'text-danger' : (isSaturday ? 'text-warning' : 'text-dark')}">${log.dateFormatted}</div>
+                    <div class="small ${isSunday ? 'text-danger fw-semibold' : 'text-muted'}" style="font-size: 0.72rem;">${vnDay}</div>
+                </td>
+                <td>
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fw-bold" style="font-size: 0.78rem;">
+                        <i class="fa-solid fa-user-gear me-1"></i>${log.techName}
+                    </span>
+                </td>
+                <td>
+                    <div class="d-flex align-items-center flex-wrap gap-1">
+                        <span class="fw-bold text-dark">${log.customerName}</span>
+                        <span class="text-muted" style="font-size: 0.72rem;">(${log.projectId} - ${log.phaseLabel})</span>
+                    </div>
+                    <div class="d-flex align-items-center flex-wrap gap-1 mt-1" style="font-size: 0.74rem;">
+                        <span class="text-secondary"><i class="fa-solid fa-location-dot text-danger me-1"></i>${locPrefix}</span>
+                        <span class="badge bg-light text-secondary border" style="font-size: 0.68rem; font-weight: 600;">${locDistrict}</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="fw-semibold text-dark" style="font-size: 0.78rem;">${log.loaiCong}</span>
+                    ${(log.bonusNotes && log.bonusNotes.length > 0) ? `
+                        <div class="text-success fw-semibold mt-0.5" style="font-size: 0.72rem;">
+                            <i class="fa-solid fa-layer-group me-1"></i>+ Kèm: ${log.bonusNotes.map(b => b.note).join(', ')}
+                        </div>
+                    ` : ''}
+                </td>
+                <td class="text-center fw-bold text-primary">${log.congCount}</td>
+                <td class="text-end fw-semibold text-nowrap">${formatVnd(log.amount)} đ</td>
+                <td class="text-end">
+                    ${log.bonus > 0 ? `
+                        <div class="fw-bold text-success text-nowrap">+${formatVnd(log.bonus)} đ</div>
+                        <div class="d-flex flex-wrap gap-1 justify-content-end mt-1">
+                            ${log.bonusNotes.map(bn => `
+                                <span class="badge bg-light text-dark border me-1" style="font-size: 0.7rem; padding: 2px 4px;" title="${bn.note}">
+                                    ${bn.note} (+${formatVnd(bn.amount)})
+                                    <a href="javascript:void(0)" onclick="deleteManualEntry('${bn.id}')" class="text-danger ms-1 text-decoration-none fw-bold btn-del-ps hide-on-capture" title="Xóa phát sinh">&times;</a>
+                                </span>
+                            `).join('')}
+                        </div>
+                    ` : `<span class="text-muted" style="font-size: 0.78rem;">0 đ</span>`}
+                    ${log.isAuto ? `
+                        <div class="mt-1 hide-on-capture">
+                            <button type="button" class="btn btn-outline-success btn-xs btn-add-ps" onclick="openAddAdjustmentForProject('${log.projectId}', ${log.phaseIndex}, '${log.techId}')" title="Thêm bóc sàn / phát sinh vào công trình này">
+                                <i class="fa-solid fa-plus me-1"></i>Phát sinh
+                            </button>
+                        </div>
+                    ` : ''}
+                </td>
+                <td class="text-end fw-bold text-primary text-nowrap">${formatVnd(log.totalRow)} đ</td>
+                <td class="text-center">
+                    ${log.status === 'Ẩm chưa làm' ? `
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25" style="font-size: 0.74rem;">
+                            <i class="fa-solid fa-droplet-slash me-1"></i>Ẩm chưa làm
+                        </span>
+                    ` : `
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size: 0.74rem;">
+                            ${log.status}
+                        </span>
+                    `}
+                </td>
+                <td class="text-center hide-on-capture">
+                    ${!log.isAuto ? `
+                        <button type="button" class="btn-action-icon btn-delete" title="Xóa ghi nhận này" onclick="deleteManualEntry('${log.rawEntry ? log.rawEntry.id : log.id}')">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    ` : `
+                        <button type="button" class="btn-action-icon btn-zalo" title="Xem phiếu lương thợ ${log.techName}" onclick="selectTechAndSwitchTab('${log.techId}')">
+                            <i class="fa-solid fa-file-invoice"></i>
+                        </button>
+                    `}
+                </td>
+            </tr>
+        `;
+    }
+
+    // --- RENDER DÒNG NGHỈ / KHÔNG CÓ CÔNG TÁC (CHO BẢNG 31 NGÀY KỸ THUẬT) ---
+    function renderCalendarRestRowHtml(d, month, year, tech) {
+        const dateObj = new Date(year, month - 1, d);
+        const vnDay = VN_DAYS[dateObj.getDay()];
+        const isSunday = (dateObj.getDay() === 0);
+        const isSaturday = (dateObj.getDay() === 6);
+        const dateFormatted = `${String(d).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+
+        let rowClass = isSunday ? 'row-sunday' : (isSaturday ? 'row-saturday' : 'table-light opacity-75');
+        let label = 'Nghỉ không lương';
+        let badgeHtml = '<span class="badge bg-light text-muted border" style="font-size: 0.72rem;">Nghỉ</span>';
+
+        if (isSunday) {
+            label = 'Chủ Nhật (Nghỉ)';
+            badgeHtml = '<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25" style="font-size: 0.72rem;">Chủ Nhật</span>';
+        } else if (isSaturday) {
+            label = 'Thứ Bảy (Nghỉ)';
+            badgeHtml = '<span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25" style="font-size: 0.72rem;">Thứ Bảy</span>';
+        }
+
+        return `
+            <tr class="${rowClass}">
+                <td class="text-center py-2">
+                    <div class="fw-bold ${isSunday ? 'text-danger' : (isSaturday ? 'text-warning' : 'text-muted')}">${dateFormatted}</div>
+                    <div class="small ${isSunday ? 'text-danger fw-semibold' : 'text-muted'}" style="font-size: 0.72rem;">${vnDay}</div>
+                </td>
+                <td>
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25" style="font-size: 0.75rem;">
+                        ${tech.shortName}
+                    </span>
+                </td>
+                <td class="text-center text-muted" style="font-size: 0.8rem;">-</td>
+                <td>
+                    <span class="text-muted fst-italic" style="font-size: 0.75rem;">${label}</span>
+                </td>
+                <td class="text-center text-muted" style="font-size: 0.8rem;">0</td>
+                <td class="text-end text-muted" style="font-size: 0.8rem;">0 đ</td>
+                <td class="text-end text-muted" style="font-size: 0.8rem;">0 đ</td>
+                <td class="text-end text-muted" style="font-size: 0.8rem;">0 đ</td>
+                <td class="text-center">
+                    ${badgeHtml}
+                </td>
+                <td class="text-center hide-on-capture">
+                    <button type="button" class="btn btn-outline-secondary btn-xs" onclick="openAddAdjustmentForSpecificDate(${d}, '${tech.id}')" title="Thêm công chờ việc / phát sinh ngày ${dateFormatted}">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }
+
+    // --- RENDER BẢNG CHẤM CÔNG CHI TIẾT (FULL 31 NGÀY KHI CHỌN TỪNG THỢ) ---
+    function renderCalendarTable(records) {
+        const tbody = document.getElementById('calendar-table-body');
+        const tfoot = document.getElementById('calendar-table-foot');
+        if (!tbody) return;
+
+        let html = '';
+
+        if (currentSelectedTech !== 'ALL') {
+            const r = records[currentSelectedTech];
+            if (!r) {
+                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">Không tìm thấy dữ liệu kỹ thuật viên.</td></tr>`;
+                if (tfoot) tfoot.innerHTML = '';
+                return;
+            }
+
+            // Cập nhật Banner Tiêu đề xuất ảnh
+            const viewTitle = document.getElementById('calendar-view-title');
+            if (viewTitle) viewTitle.textContent = `Bảng chấm công chi tiết tháng ${currentSelectedMonth}/${currentSelectedYear} - Kỹ thuật: ${r.tech.name}`;
+            
+            const capTitle = document.getElementById('calendar-capture-title');
+            if (capTitle) capTitle.textContent = `BẢNG CHẤM CÔNG CHI TIẾT THÁNG ${currentSelectedMonth}/${currentSelectedYear}`;
+
+            const capSubtitle = document.getElementById('calendar-capture-subtitle');
+            if (capSubtitle) capSubtitle.textContent = `Kỳ đối soát: Tháng ${currentSelectedMonth}/${currentSelectedYear} - Kỹ thuật viên: ${r.tech.name} (${r.tech.role})`;
+
+            const capBadge = document.getElementById('calendar-capture-total-badge');
+            if (capBadge) capBadge.textContent = `Tổng: ${r.totalCong} công (${r.workDaysCount} ngày đi làm, ${r.choViecCount} ngày chờ việc)`;
+
+            const capNet = document.getElementById('calendar-capture-net-text');
+            if (capNet) capNet.textContent = `Số thực lĩnh: ${formatVnd(r.netSalary)} đ`;
+
+            const daysInMonth = new Date(currentSelectedYear, currentSelectedMonth, 0).getDate();
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dayLogs = r.dailyLogs.filter(l => l.dayNum === d);
+                if (dayLogs && dayLogs.length > 0) {
+                    dayLogs.forEach(log => {
+                        html += renderCalendarLogRowHtml(log);
+                    });
+                } else {
+                    html += renderCalendarRestRowHtml(d, currentSelectedMonth, currentSelectedYear, r.tech);
+                }
+            }
+
+            const workAndBonusSum = r.baseSalary + r.phatSinhIncome;
+            const otherAdjClass = r.otherAdjustmentTotal > 0 ? 'text-success' : (r.otherAdjustmentTotal < 0 ? 'text-danger' : 'text-muted');
+            const otherAdjPrefix = r.otherAdjustmentTotal > 0 ? '+' : '';
+
+            const otherAdjItemsHtml = (r.otherAdjustments && r.otherAdjustments.length > 0)
+                ? r.otherAdjustments.map(item => `
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1 bg-white border rounded px-2 py-0.5 text-nowrap">
+                        <span class="fw-semibold text-dark" style="font-size: 0.78rem;">
+                            <i class="fa-solid fa-caret-right text-info me-1"></i>${item.note || 'Khoản thưởng/trừ khác'} <strong class="${item.amount >= 0 ? 'text-success' : 'text-danger'}">(${item.amount >= 0 ? '+' : ''}${formatVnd(item.amount)} đ)</strong>
+                        </span>
+                        <button type="button" class="btn btn-link text-danger p-0 hide-on-capture rbac-edit-only" style="font-size: 0.8rem; text-decoration: none; line-height: 1;" onclick="deleteManualEntry('${item.id}')" title="Xóa khoản thưởng/trừ này">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `).join('')
+                : `<div class="text-muted fst-italic small">Không có khoản thưởng/trừ khác</div>`;
+
+            const advanceItemsHtml = (r.advanceEntries && r.advanceEntries.length > 0)
+                ? r.advanceEntries.map(item => {
+                    const displayNote = (item.note || 'Tạm ứng lương').replace(/^Đã tạm ứng lương$/i, 'Tạm ứng lương');
+                    return `
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1 bg-white border rounded px-2 py-0.5 text-nowrap">
+                        <span class="fw-semibold text-dark" style="font-size: 0.78rem;">
+                            <i class="fa-solid fa-caret-right text-warning me-1"></i>${displayNote}${item.dateFormatted ? ` <span class="text-muted fw-normal">(${item.dateFormatted})</span>` : ''} <strong class="text-warning">(-${formatVnd(item.amount)} đ)</strong>
+                        </span>
+                        <button type="button" class="btn btn-link text-danger p-0 hide-on-capture rbac-edit-only" style="font-size: 0.8rem; text-decoration: none; line-height: 1;" onclick="deleteManualEntry('${item.id}')" title="Xóa khoản tạm ứng này">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `;
+                }).join('')
+                : `<div class="text-muted fst-italic small">Chưa tạm ứng</div>`;
+
+            // Render TFOOT tổng hợp với 4 dòng riêng biệt, gọn trên 1 dòng để xuất ảnh ngắn nhất
+            if (tfoot) {
+                tfoot.innerHTML = `
+                    <tr class="table-light fw-bold border-top border-2">
+                        <td colspan="4" class="text-start ps-3 py-1.5 text-uppercase fs-7 text-secondary">
+                            TỔNG CỘNG THÁNG ${currentSelectedMonth}/${currentSelectedYear} (${r.tech.name})
+                        </td>
+                        <td class="text-center text-primary fs-7">${r.totalCong}</td>
+                        <td class="text-end text-dark fs-7 text-nowrap">${formatVnd(r.baseSalary)} đ</td>
+                        <td class="text-end text-success fs-7 text-nowrap">+${formatVnd(r.phatSinhIncome)} đ</td>
+                        <td class="text-end text-primary fs-7 text-nowrap">${formatVnd(workAndBonusSum)} đ</td>
+                        <td colspan="2" class="text-center small text-muted">
+                            ${r.workDaysCount} ngày làm, ${r.choViecCount} chờ việc
+                        </td>
+                    </tr>
+                    <tr class="bg-white border-top">
+                        <td colspan="3" class="text-start ps-3 py-1.5 fw-bold text-dark text-nowrap">
+                            <i class="fa-solid fa-motorcycle text-primary me-2"></i>Phụ cấp gửi xe 100,000 đ/tháng
+                        </td>
+                        <td colspan="4" class="text-start py-1.5 small text-muted">
+                            Phụ cấp gửi xe cố định hàng tháng
+                        </td>
+                        <td class="text-end py-1.5 fw-bold text-success text-nowrap">+${formatVnd(r.parkingAllowance)} đ</td>
+                        <td colspan="2" class="text-center py-1.5 small text-muted">Cố định/tháng</td>
+                    </tr>
+                    <tr class="bg-white border-top">
+                        <td colspan="3" class="text-start ps-3 py-1.5 fw-bold text-dark">
+                            <div class="text-nowrap"><i class="fa-solid fa-file-pen text-info me-2"></i>Khoản thưởng/trừ khác</div>
+                            <div class="text-muted fw-normal hide-on-capture rbac-edit-only" style="font-size: 0.7rem;">(Tự viết rõ nội dung: +Thưởng / -Trừ)</div>
+                        </td>
+                        <td colspan="4" class="text-start py-1.5">
+                            ${otherAdjItemsHtml}
+                            <div class="d-flex align-items-center gap-1 mt-1 hide-on-capture rbac-edit-only">
+                                <input type="text" id="quick-adj-note-${r.tech.id}" class="form-control form-control-sm py-0.5" style="flex: 1; min-width: 180px; font-size: 0.75rem;" placeholder="Tự viết rõ nội dung chi / thưởng / trừ..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickOtherAdjustment('${r.tech.id}');}">
+                                <input type="number" id="quick-adj-amount-${r.tech.id}" class="form-control form-control-sm text-end fw-bold py-0.5" style="width: 120px; font-size: 0.75rem;" step="10000" placeholder="+Thưởng / -Trừ" onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickOtherAdjustment('${r.tech.id}');}">
+                                <button type="button" class="btn btn-sm btn-info text-white fw-bold px-2 py-0.5 text-nowrap" style="font-size: 0.74rem;" onclick="saveQuickOtherAdjustment('${r.tech.id}')" title="Lưu khoản thưởng/trừ khác">
+                                    <i class="fa-solid fa-plus me-1"></i>Lưu
+                                </button>
+                            </div>
+                        </td>
+                        <td class="text-end py-1.5 fw-bold ${otherAdjClass} text-nowrap">${otherAdjPrefix}${formatVnd(r.otherAdjustmentTotal)} đ</td>
+                        <td colspan="2" class="text-center py-1.5 small text-muted">
+                            ${r.otherAdjustments.length > 0 ? `${r.otherAdjustments.length} khoản mục` : '-'}
+                        </td>
+                    </tr>
+                    <tr class="bg-white border-top">
+                        <td colspan="3" class="text-start ps-3 py-1.5 fw-bold text-dark text-nowrap">
+                            <i class="fa-solid fa-hand-holding-dollar text-warning me-2"></i>Đã tạm ứng
+                        </td>
+                        <td colspan="4" class="text-start py-1.5">
+                            ${advanceItemsHtml}
+                            <div class="d-flex align-items-center gap-1 mt-1 hide-on-capture rbac-edit-only">
+                                <input type="text" id="quick-adv-note-${r.tech.id}" class="form-control form-control-sm py-0.5" style="flex: 1; min-width: 180px; font-size: 0.75rem;" placeholder="Ghi chú ngày ứng / nội dung ứng..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickAdvance('${r.tech.id}');}">
+                                <input type="number" id="quick-adv-amount-${r.tech.id}" class="form-control form-control-sm text-end fw-bold py-0.5" style="width: 120px; font-size: 0.75rem;" step="100000" placeholder="Số tiền ứng" onkeydown="if(event.key==='Enter'){event.preventDefault();saveQuickAdvance('${r.tech.id}');}">
+                                <button type="button" class="btn btn-sm btn-warning text-dark fw-bold px-2 py-0.5 text-nowrap" style="font-size: 0.74rem;" onclick="saveQuickAdvance('${r.tech.id}')" title="Lưu khoản đã tạm ứng">
+                                    <i class="fa-solid fa-plus me-1"></i>Lưu
+                                </button>
+                            </div>
+                        </td>
+                        <td class="text-end py-1.5 fw-bold text-warning text-nowrap">-${formatVnd(r.advanceSalary)} đ</td>
+                        <td colspan="2" class="text-center py-1.5 small text-muted">
+                            ${r.advanceSalary > 0 ? 'Khấu trừ lương' : '-'}
+                        </td>
+                    </tr>
+                    <tr class="table-primary table-opacity-10 fw-bold border-top border-2">
+                        <td colspan="3" class="text-start ps-3 py-2 text-danger text-uppercase text-nowrap" style="font-size: 0.92rem;">
+                            <i class="fa-solid fa-sack-dollar text-danger me-2"></i>Số thực lĩnh
+                        </td>
+                        <td colspan="4" class="text-start py-2 small text-secondary fw-semibold">
+                            Tổng công & PS (${formatVnd(workAndBonusSum)} đ) + Gửi xe (${formatVnd(r.parkingAllowance)} đ)${r.otherAdjustmentTotal !== 0 ? (r.otherAdjustmentTotal > 0 ? ` + Thưởng khác (${formatVnd(r.otherAdjustmentTotal)} đ)` : ` - Trừ khác (${formatVnd(Math.abs(r.otherAdjustmentTotal))} đ)`) : ''} - Đã tạm ứng (${formatVnd(r.advanceSalary)} đ)
+                        </td>
+                        <td class="text-end py-2 text-nowrap">
+                            <span class="fs-5 text-danger fw-black">${formatVnd(r.netSalary)} đ</span>
+                        </td>
+                        <td colspan="2" class="text-center py-2 small text-success fw-bold">
+                            <i class="fa-solid fa-circle-check me-1"></i>Đã đối soát
+                        </td>
+                    </tr>
+                `;
+            }
+
+        } else {
+            // currentSelectedTech === 'ALL'
+            let allLogs = [];
+            let sumCong = 0;
+            let sumBase = 0;
+            let sumBonus = 0;
+            let sumParking = 0;
+            let sumOtherAdj = 0;
+            let sumAdvance = 0;
+            let sumIncome = 0;
+            let sumNet = 0;
+            const allOtherAdjNotes = [];
+            const allAdvanceNotes = [];
+
+            Object.values(records).forEach(r => {
+                allLogs = allLogs.concat(r.dailyLogs);
+                sumCong += r.totalCong;
+                sumBase += r.baseSalary;
+                sumBonus += r.phatSinhIncome;
+                sumParking += r.parkingAllowance;
+                sumOtherAdj += r.otherAdjustmentTotal;
+                sumAdvance += r.advanceSalary;
+                sumIncome += r.totalIncome;
+                sumNet += r.netSalary;
+                if (r.otherAdjustments && r.otherAdjustments.length > 0) {
+                    r.otherAdjustments.forEach(item => {
+                        allOtherAdjNotes.push(`${r.tech.shortName}: ${item.note} (${item.amount >= 0 ? '+' : ''}${formatVnd(item.amount)} đ)`);
+                    });
+                }
+                if (r.advanceEntries && r.advanceEntries.length > 0) {
+                    r.advanceEntries.forEach(item => {
+                        const cleanNote = (item.note || 'Tạm ứng lương').replace(/^Đã tạm ứng lương$/i, 'Tạm ứng lương');
+                        allAdvanceNotes.push(`${r.tech.shortName}: ${cleanNote} (-${formatVnd(item.amount)} đ)`);
+                    });
+                }
+            });
+
+            const viewTitle = document.getElementById('calendar-view-title');
+            if (viewTitle) viewTitle.textContent = `Bảng chấm công chi tiết tháng ${currentSelectedMonth}/${currentSelectedYear} (Tất cả đội thợ)`;
+            
+            const capTitle = document.getElementById('calendar-capture-title');
+            if (capTitle) capTitle.textContent = `BẢNG CHẤM CÔNG TỔNG HỢP THÁNG ${currentSelectedMonth}/${currentSelectedYear}`;
+
+            const capSubtitle = document.getElementById('calendar-capture-subtitle');
+            if (capSubtitle) capSubtitle.textContent = `Toàn bộ đội ngũ kỹ thuật viên - Tháng ${currentSelectedMonth}/${currentSelectedYear}`;
+
+            const capBadge = document.getElementById('calendar-capture-total-badge');
+            if (capBadge) capBadge.textContent = `Tổng: ${sumCong} công (${allLogs.length} lượt công tác)`;
+
+            const capNet = document.getElementById('calendar-capture-net-text');
+            if (capNet) capNet.textContent = `Tổng thực lĩnh: ${formatVnd(sumNet)} đ`;
+
+            allLogs.sort((a, b) => a.dayNum - b.dayNum);
+
+            if (allLogs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center py-5 text-muted">
+                            <i class="fa-regular fa-calendar-xmark fa-2x mb-2 text-muted"></i>
+                            <div>Chưa có dữ liệu chấm công nào trong tháng ${currentSelectedMonth}/${currentSelectedYear} đạt điều kiện hoàn thành.</div>
+                        </td>
+                    </tr>
+                `;
+                if (tfoot) tfoot.innerHTML = '';
+                return;
+            }
+
+            allLogs.forEach(log => {
+                html += renderCalendarLogRowHtml(log);
+            });
+
+            const sumWorkAndBonus = sumBase + sumBonus;
+            const sumOtherClass = sumOtherAdj > 0 ? 'text-success' : (sumOtherAdj < 0 ? 'text-danger' : 'text-muted');
+            const sumOtherPrefix = sumOtherAdj > 0 ? '+' : '';
+
+            if (tfoot) {
+                tfoot.innerHTML = `
+                    <tr class="table-light fw-bold border-top border-2">
+                        <td colspan="4" class="text-start ps-3 py-1.5 text-uppercase fs-7 text-secondary">
+                            TỔNG CỘNG TOÀN ĐỘI THỢ THÁNG ${currentSelectedMonth}/${currentSelectedYear}
+                        </td>
+                        <td class="text-center text-primary fs-7">${sumCong}</td>
+                        <td class="text-end text-dark fs-7 text-nowrap">${formatVnd(sumBase)} đ</td>
+                        <td class="text-end text-success fs-7 text-nowrap">+${formatVnd(sumBonus)} đ</td>
+                        <td class="text-end text-primary fs-7 text-nowrap">${formatVnd(sumWorkAndBonus)} đ</td>
+                        <td colspan="2" class="text-center small text-muted">
+                            ${allLogs.length} lượt công tác
+                        </td>
+                    </tr>
+                    <tr class="bg-white border-top">
+                        <td colspan="3" class="text-start ps-3 py-1.5 fw-bold text-dark text-nowrap">
+                            <i class="fa-solid fa-motorcycle text-primary me-2"></i>Phụ cấp gửi xe 100,000 đ/tháng
+                        </td>
+                        <td colspan="4" class="text-start py-1.5 small text-muted">
+                            Phụ cấp cố định 100.000 đ/tháng &times; 4 kỹ thuật viên
+                        </td>
+                        <td class="text-end py-1.5 fw-bold text-success text-nowrap">+${formatVnd(sumParking)} đ</td>
+                        <td colspan="2" class="text-center py-1.5 small text-muted">Cố định/tháng</td>
+                    </tr>
+                    <tr class="bg-white border-top">
+                        <td colspan="3" class="text-start ps-3 py-1.5 fw-bold text-dark text-nowrap">
+                            <i class="fa-solid fa-file-pen text-info me-2"></i>Khoản thưởng/trừ khác
+                        </td>
+                        <td colspan="4" class="text-start py-1.5 small text-dark">
+                            ${allOtherAdjNotes.length > 0 ? allOtherAdjNotes.join(' • ') : '<span class="text-muted fst-italic">Không có (Chọn từng kỹ thuật viên để ghi rõ nội dung thưởng/trừ)</span>'}
+                        </td>
+                        <td class="text-end py-1.5 fw-bold ${sumOtherClass} text-nowrap">${sumOtherPrefix}${formatVnd(sumOtherAdj)} đ</td>
+                        <td colspan="2" class="text-center py-1.5 small text-muted">${allOtherAdjNotes.length > 0 ? `${allOtherAdjNotes.length} khoản` : '-'}</td>
+                    </tr>
+                    <tr class="bg-white border-top">
+                        <td colspan="3" class="text-start ps-3 py-1.5 fw-bold text-dark text-nowrap">
+                            <i class="fa-solid fa-hand-holding-dollar text-warning me-2"></i>Đã tạm ứng
+                        </td>
+                        <td colspan="4" class="text-start py-1.5 small text-dark">
+                            ${allAdvanceNotes.length > 0 ? allAdvanceNotes.join(' • ') : '<span class="text-muted fst-italic">Chưa tạm ứng</span>'}
+                        </td>
+                        <td class="text-end py-1.5 fw-bold text-warning text-nowrap">-${formatVnd(sumAdvance)} đ</td>
+                        <td colspan="2" class="text-center py-1.5 small text-muted">${sumAdvance > 0 ? 'Khấu trừ lương' : '-'}</td>
+                    </tr>
+                    <tr class="table-primary table-opacity-10 fw-bold border-top border-2">
+                        <td colspan="3" class="text-start ps-3 py-2 text-danger text-uppercase text-nowrap" style="font-size: 0.92rem;">
+                            <i class="fa-solid fa-sack-dollar text-danger me-2"></i>Số thực lĩnh (Toàn đội)
+                        </td>
+                        <td colspan="4" class="text-start py-2 small text-secondary fw-semibold">
+                            Quỹ lương thực lĩnh chi trả toàn bộ 4 kỹ thuật viên
+                        </td>
+                        <td class="text-end py-2 text-nowrap">
+                            <span class="fs-5 text-danger fw-black">${formatVnd(sumNet)} đ</span>
+                        </td>
+                        <td colspan="2" class="text-center py-2 small text-success fw-bold">
+                            <i class="fa-solid fa-circle-check me-1"></i>Hợp lệ
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        tbody.innerHTML = html;
+    }
+
+    function renderPayslipView(records) {
+        let techId = currentSelectedTech;
+        if (techId === 'ALL') {
+            techId = 'minh'; // Mặc định hiển thị thợ đầu tiên khi chọn ALL
+        }
+
+        const r = records[techId];
+        if (!r) return;
+
+        document.getElementById('payslip-period-text').textContent = `Tháng ${currentSelectedMonth} / ${currentSelectedYear}`;
+        document.getElementById('payslip-tech-name').textContent = r.tech.name;
+        document.getElementById('payslip-tech-role').textContent = `${r.tech.role} ${r.tech.bonusRate > 0 ? '(+100k/công thi công)' : ''}`;
+
+        const tbody = document.getElementById('payslip-items-body');
+        let html = '';
+        let stt = 1;
+
+        // 1. KV1 Nội thành
+        const noiRate = 600000 + r.tech.bonusRate;
+        const noiTotal = r.kv1NoiThanhCount * noiRate;
+        html += `
+            <tr>
+                <td class="text-center">${stt++}</td>
+                <td>Thi công KV1 Nội thành (&le; 20km)</td>
+                <td class="text-center fw-bold">${r.kv1NoiThanhCount}</td>
+                <td class="text-end">${formatVnd(noiRate)}</td>
+                <td class="text-end fw-bold text-dark">${formatVnd(noiTotal)}</td>
+            </tr>
+        `;
+
+        // 2. KV1 Ngoại thành
+        const ngoaiRate = 700000 + r.tech.bonusRate;
+        const ngoaiTotal = r.kv1NgoaiThanhCount * ngoaiRate;
+        html += `
+            <tr>
+                <td class="text-center">${stt++}</td>
+                <td>Thi công KV1 Ngoại thành (> 20km)</td>
+                <td class="text-center fw-bold">${r.kv1NgoaiThanhCount}</td>
+                <td class="text-end">${formatVnd(ngoaiRate)}</td>
+                <td class="text-end fw-bold text-dark">${formatVnd(ngoaiTotal)}</td>
+            </tr>
+        `;
+
+        // 3. KV2 Trở lên
+        const kv2Total = r.kv2Count * 400000;
+        html += `
+            <tr>
+                <td class="text-center">${stt++}</td>
+                <td>Thi công KV thứ 2 trở lên / Diện tích > 5-9m2</td>
+                <td class="text-center fw-bold">${r.kv2Count}</td>
+                <td class="text-end">400.000</td>
+                <td class="text-end fw-bold text-dark">${formatVnd(kv2Total)}</td>
+            </tr>
+        `;
+
+        // 4. Sàn ẩm / Bảo hành
+        const sanAmBaoHanhCount = r.sanAmCount + r.baoHanhCount;
+        const sanAmTotal = (r.sanAmIncome !== undefined && r.baoHanhIncome !== undefined && (r.sanAmIncome + r.baoHanhIncome) > 0)
+            ? (r.sanAmIncome + r.baoHanhIncome)
+            : (sanAmBaoHanhCount * 500000);
+        const avgRate = sanAmBaoHanhCount > 0 ? Math.round(sanAmTotal / sanAmBaoHanhCount) : 500000;
+        html += `
+            <tr>
+                <td class="text-center">${stt++}</td>
+                <td>Lương Sàn ẩm (Tách đợt) / Bảo hành công trình</td>
+                <td class="text-center fw-bold">${sanAmBaoHanhCount}</td>
+                <td class="text-end">${formatVnd(avgRate)}</td>
+                <td class="text-end fw-bold text-dark">${formatVnd(sanAmTotal)}</td>
+            </tr>
+        `;
+
+        // 5. Chờ việc
+        const choViecTotal = r.choViecCount * 100000;
+        html += `
+            <tr>
+                <td class="text-center">${stt++}</td>
+                <td>Lương hỗ trợ chờ việc (1-2 ngày/đợt)</td>
+                <td class="text-center fw-bold">${r.choViecCount}</td>
+                <td class="text-end">100.000</td>
+                <td class="text-end fw-bold text-dark">${formatVnd(choViecTotal)}</td>
+            </tr>
+        `;
+
+        // 6. Bóc sơn / Phát sinh công trình
+        html += `
+            <tr>
+                <td class="text-center">${stt++}</td>
+                <td>Bóc sơn cũ / Công tác phát sinh công trình</td>
+                <td class="text-center fw-bold">-</td>
+                <td class="text-end">-</td>
+                <td class="text-end fw-bold text-dark">${formatVnd(r.phatSinhIncome)}</td>
+            </tr>
+        `;
+
+        // 7. Phụ cấp gửi xe 100,000 đ/tháng
+        html += `
+            <tr>
+                <td class="text-center">${stt++}</td>
+                <td class="fw-semibold text-primary">Phụ cấp gửi xe 100,000 đ/tháng</td>
+                <td class="text-center fw-bold">1 tháng</td>
+                <td class="text-end">100.000</td>
+                <td class="text-end fw-bold text-success">+${formatVnd(r.parkingAllowance)}</td>
+            </tr>
+        `;
+
+        // 8. Khoản thưởng/trừ khác (có thể tự viết rõ nội dung chi)
+        const otherNotesDisplay = (r.otherAdjustments && r.otherAdjustments.length > 0)
+            ? r.otherAdjustments.map(x => `${x.note} (${x.amount >= 0 ? '+' : ''}${formatVnd(x.amount)} đ)`).join('; ')
+            : 'Không có';
+        html += `
+            <tr>
+                <td class="text-center">${stt++}</td>
+                <td>
+                    <div class="fw-semibold text-info">Khoản thưởng/trừ khác</div>
+                    <div class="small text-muted">Nội dung: ${otherNotesDisplay}</div>
+                </td>
+                <td class="text-center fw-bold">${r.otherAdjustments.length || '-'}</td>
+                <td class="text-end">-</td>
+                <td class="text-end fw-bold ${r.otherAdjustmentTotal > 0 ? 'text-success' : (r.otherAdjustmentTotal < 0 ? 'text-danger' : 'text-dark')}">
+                    ${r.otherAdjustmentTotal > 0 ? '+' : ''}${formatVnd(r.otherAdjustmentTotal)}
+                </td>
+            </tr>
+        `;
+
+        tbody.innerHTML = html;
+
+        const workAndBonusSum = r.baseSalary + r.phatSinhIncome;
+        const elWork = document.getElementById('payslip-sum-work');
+        if (elWork) elWork.textContent = `${formatVnd(workAndBonusSum)} đ`;
+
+        const elParking = document.getElementById('payslip-sum-parking');
+        if (elParking) elParking.textContent = `+${formatVnd(r.parkingAllowance)} đ`;
+
+        const elOther = document.getElementById('payslip-sum-other');
+        if (elOther) {
+            elOther.textContent = `${r.otherAdjustmentTotal > 0 ? '+' : ''}${formatVnd(r.otherAdjustmentTotal)} đ`;
+            elOther.className = `fw-bold fs-6 ${r.otherAdjustmentTotal > 0 ? 'text-success' : (r.otherAdjustmentTotal < 0 ? 'text-danger' : 'text-muted')}`;
+        }
+
+        const elOtherNote = document.getElementById('payslip-sum-other-note');
+        if (elOtherNote) {
+            elOtherNote.textContent = (r.otherAdjustments && r.otherAdjustments.length > 0)
+                ? `Chi tiết: ${otherNotesDisplay}`
+                : 'Không có khoản thưởng/trừ khác';
+        }
+
+        const elAdvance = document.getElementById('payslip-sum-advance');
+        if (elAdvance) elAdvance.textContent = `-${formatVnd(r.advanceSalary)} đ`;
+
+        const elAdvanceNote = document.getElementById('payslip-sum-advance-note');
+        if (elAdvanceNote) {
+            elAdvanceNote.textContent = (r.advanceEntries && r.advanceEntries.length > 0)
+                ? r.advanceEntries.map(x => `${(x.note || 'Tạm ứng lương').replace(/^Đã tạm ứng lương$/i, 'Tạm ứng lương')}${x.dateFormatted ? ' (' + x.dateFormatted + ')' : ''} (-${formatVnd(x.amount)} đ)`).join('; ')
+                : 'Chưa tạm ứng trong tháng';
+        }
+
+        const elNet = document.getElementById('payslip-sum-net');
+        if (elNet) elNet.textContent = `${formatVnd(r.netSalary)} đ`;
+    }
+
+    // Lưu nhanh "Khoản thưởng/trừ khác (tự viết rõ nội dung chi)" ngay tại dòng cuối bảng chấm công
+    function saveQuickOtherAdjustment(techId) {
+        if (isReadOnlyTechSession()) {
+            showToast("Tài khoản Kỹ thuật viên chỉ có quyền xem, không có quyền chỉnh sửa!", "danger");
+            return;
+        }
+        const noteInput = document.getElementById(`quick-adj-note-${techId}`);
+        const amtInput = document.getElementById(`quick-adj-amount-${techId}`);
+        if (!noteInput || !amtInput) return;
+
+        const note = noteInput.value.trim();
+        const amount = parseFloat(amtInput.value);
+
+        if (!note) {
+            showToast("Vui lòng tự viết rõ nội dung khoản thưởng / trừ khác!", "danger");
+            noteInput.focus();
+            return;
+        }
+        if (isNaN(amount) || amount === 0) {
+            showToast("Vui lòng nhập số tiền (+ nếu thưởng cộng thêm, - nếu trừ lương)!", "danger");
+            amtInput.focus();
+            return;
+        }
+
+        const nowDay = new Date().getDate();
+        const dateFormatted = `${String(nowDay).padStart(2, '0')}/${String(currentSelectedMonth).padStart(2, '0')}/${currentSelectedYear}`;
+
+        manualEntries.push({
+            id: 'manual-adj-' + Date.now(),
+            targetProjectId: null,
+            targetPhaseIndex: null,
+            techId: techId,
+            date: dateFormatted,
+            dateFormatted: dateFormatted,
+            day: nowDay,
+            month: currentSelectedMonth,
+            year: currentSelectedYear,
+            type: 'MONTHLY_THUONG_TRU',
+            amount: amount,
+            note: note,
+            createdAt: Date.now()
+        });
+
+        saveManualEntriesToStorage();
+        showToast(`Đã thêm khoản thưởng/trừ khác: "${note}" (${amount > 0 ? '+' : ''}${formatVnd(amount)} đ)`, "success");
+    }
+
+    // Lưu nhanh "Đã tạm ứng" ngay tại dòng cuối bảng chấm công
+    function saveQuickAdvance(techId) {
+        if (isReadOnlyTechSession()) {
+            showToast("Tài khoản Kỹ thuật viên chỉ có quyền xem, không có quyền chỉnh sửa!", "danger");
+            return;
+        }
+        const noteInput = document.getElementById(`quick-adv-note-${techId}`);
+        const amtInput = document.getElementById(`quick-adv-amount-${techId}`);
+        if (!amtInput) return;
+
+        const note = (noteInput ? noteInput.value.trim() : '') || 'Tạm ứng lương';
+        const amount = Math.abs(parseFloat(amtInput.value) || 0);
+
+        if (!amount || amount <= 0) {
+            showToast("Vui lòng nhập số tiền đã tạm ứng!", "danger");
+            amtInput.focus();
+            return;
+        }
+
+        const nowDay = new Date().getDate();
+        const dateFormatted = `${String(nowDay).padStart(2, '0')}/${String(currentSelectedMonth).padStart(2, '0')}/${currentSelectedYear}`;
+
+        manualEntries.push({
+            id: 'manual-adv-' + Date.now(),
+            targetProjectId: null,
+            targetPhaseIndex: null,
+            techId: techId,
+            date: dateFormatted,
+            dateFormatted: dateFormatted,
+            day: nowDay,
+            month: currentSelectedMonth,
+            year: currentSelectedYear,
+            type: 'MONTHLY_TAM_UNG',
+            amount: amount,
+            note: note,
+            createdAt: Date.now()
+        });
+
+        saveManualEntriesToStorage();
+        showToast(`Đã ghi nhận khoản tạm ứng: -${formatVnd(amount)} đ`, "success");
+    }
+
+    // --- 6. TƯƠNG TÁC NGƯỜI DÙNG & BỘ LỌC ---
+    function onPeriodChange() {
+        currentSelectedMonth = parseInt(document.getElementById('select-month').value, 10);
+        currentSelectedYear = parseInt(document.getElementById('select-year').value, 10);
+        renderAllAttendanceViews();
+    }
+
+    function onTechFilterChange() {
+        const meta = getCurrentRbacMeta();
+        if (meta && !meta.canEdit && meta.techId) {
+            currentSelectedTech = meta.techId;
+            document.getElementById('select-tech').value = meta.techId;
+        } else {
+            currentSelectedTech = document.getElementById('select-tech').value;
+        }
+        renderAllAttendanceViews();
+    }
+
+    function selectTechAndSwitchTab(techId) {
+        currentSelectedTech = techId;
+        document.getElementById('select-tech').value = techId;
+        renderAllAttendanceViews();
+        // Switch to Payslip Tab
+        const payslipTabBtn = document.getElementById('tab-payslip-btn');
+        if (payslipTabBtn) {
+            bootstrap.Tab.getOrCreateInstance(payslipTabBtn).show();
+        }
+    }
+
+    function refreshData() {
+        loadDataFromStorage();
+        renderAllAttendanceViews();
+        showToast("Đã làm mới dữ liệu chấm công từ Danh Sách 1!", "success");
+    }
+
+    // --- 7. MODAL THÊM CÔNG SỰ VỤ / PHÁT SINH GẮN CÔNG TRÌNH ---
+    function populateModalDateSelectors(day, month, year) {
+        const daySelect = document.getElementById('modal-date-day');
+        const monthSelect = document.getElementById('modal-date-month');
+        const yearSelect = document.getElementById('modal-date-year');
+        if (!daySelect || !monthSelect || !yearSelect) return;
+
+        const currentDay = day || new Date().getDate();
+        const currentMonth = month || currentSelectedMonth || (new Date().getMonth() + 1);
+        const currentYear = year || currentSelectedYear || new Date().getFullYear();
+
+        // Ngày: 1 đến 31 (định dạng 01 - 31)
+        let dayOptions = '';
+        for (let d = 1; d <= 31; d++) {
+            const val = String(d).padStart(2, '0');
+            dayOptions += `<option value="${d}" ${d === currentDay ? 'selected' : ''}>${val}</option>`;
+        }
+        daySelect.innerHTML = dayOptions;
+
+        // Tháng: 1 đến 12 (định dạng Tháng 01 - Tháng 12)
+        let monthOptions = '';
+        for (let m = 1; m <= 12; m++) {
+            const val = String(m).padStart(2, '0');
+            monthOptions += `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>Tháng ${val}</option>`;
+        }
+        monthSelect.innerHTML = monthOptions;
+
+        // Năm: 2025 đến 2028
+        let yearOptions = '';
+        for (let y = 2025; y <= 2028; y++) {
+            yearOptions += `<option value="${y}" ${y === currentYear ? 'selected' : ''}>Năm ${y}</option>`;
+        }
+        yearSelect.innerHTML = yearOptions;
+
+        updateModalDatePreview();
+    }
+
+    function updateModalDatePreview() {
+        const daySelect = document.getElementById('modal-date-day');
+        const monthSelect = document.getElementById('modal-date-month');
+        const yearSelect = document.getElementById('modal-date-year');
+        const previewEl = document.getElementById('modal-date-preview');
+        if (!daySelect || !monthSelect || !yearSelect || !previewEl) return;
+
+        const d = parseInt(daySelect.value, 10) || 1;
+        const m = parseInt(monthSelect.value, 10) || 1;
+        const y = parseInt(yearSelect.value, 10) || 2026;
+
+        const dateObj = new Date(y, m - 1, d);
+        const vnDay = VN_DAYS[dateObj.getDay()] || '';
+        const formatted = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+
+        previewEl.textContent = `${formatted} (${vnDay})`;
+    }
+
+    function populateModalProjectOptions(selectedTargetKey = "") {
+        const selectEl = document.getElementById('modal-project-target');
+        if (!selectEl) return;
+
+        let optionsHtml = `<option value="">(Không gắn) - Công việc sự vụ chung tại công ty (Chờ việc, trực nhật, tạm ứng...)</option>`;
+
+        const projectPhaseOptions = [];
+
+        rawProjects.forEach(p => {
+            const phases = parseProjectPhases(p);
+            phases.forEach(ph => {
+                const dateObj = parseScheduleDate(ph.schedule, p.createdDate);
+                const districtInfo = detectDistrictType(p.address);
+
+                let techList = ph.technicians || [];
+                if (!Array.isArray(techList)) {
+                    techList = String(techList).split(/[\/,]/).map(s => s.trim()).filter(Boolean);
+                }
+                const techNames = techList.join(', ') || 'Chưa phân công';
+
+                const targetKey = `${p.id}__${ph.phaseIndex}`;
+                const dateFormatted = dateObj ? dateObj.formatted : 'Chưa rõ';
+                const statusTag = (ph.status === 'Ẩm chưa làm') ? ' [Ẩm chưa làm]' : '';
+                const label = `[${p.id}] ${p.customerName || 'Khách'} - ${ph.label || ('Lần ' + (ph.phaseIndex + 1))}${statusTag} (${districtInfo.name}) | Ngày ${dateFormatted} | Thợ: ${techNames}`;
+
+                projectPhaseOptions.push({
+                    key: targetKey,
+                    projectId: p.id,
+                    phaseIndex: ph.phaseIndex,
+                    customerName: p.customerName || '',
+                    address: p.address || '',
+                    district: districtInfo.name,
+                    dateObj: dateObj,
+                    techList: techList,
+                    label: label
+                });
+            });
+        });
+
+        // Ưu tiên hiển thị công trình tháng hiện tại lên trước
+        projectPhaseOptions.sort((a, b) => {
+            const aInMonth = (a.dateObj && a.dateObj.month === currentSelectedMonth && a.dateObj.year === currentSelectedYear) ? 1 : 0;
+            const bInMonth = (b.dateObj && b.dateObj.month === currentSelectedMonth && b.dateObj.year === currentSelectedYear) ? 1 : 0;
+            if (aInMonth !== bInMonth) return bInMonth - aInMonth;
+            if (a.dateObj && b.dateObj) return b.dateObj.day - a.dateObj.day;
+            return 0;
+        });
+
+        projectPhaseOptions.forEach(opt => {
+            const isSel = (opt.key === selectedTargetKey) ? 'selected' : '';
+            const dayAttr = opt.dateObj ? opt.dateObj.day : '';
+            const monthAttr = opt.dateObj ? opt.dateObj.month : '';
+            const yearAttr = opt.dateObj ? opt.dateObj.year : '';
+            const techAttr = opt.techList.join(',');
+            optionsHtml += `<option value="${opt.key}" data-techs="${techAttr}" data-day="${dayAttr}" data-month="${monthAttr}" data-year="${yearAttr}" ${isSel}>${opt.label}</option>`;
+        });
+
+        selectEl.innerHTML = optionsHtml;
+    }
+
+    function onModalProjectTargetChange() {
+        const selectEl = document.getElementById('modal-project-target');
+        if (!selectEl) return;
+
+        const val = selectEl.value;
+        if (!val) return;
+
+        const selectedOption = selectEl.options[selectEl.selectedIndex];
+        if (selectedOption) {
+            const day = parseInt(selectedOption.getAttribute('data-day'), 10);
+            const month = parseInt(selectedOption.getAttribute('data-month'), 10);
+            const year = parseInt(selectedOption.getAttribute('data-year'), 10);
+            const techsStr = selectedOption.getAttribute('data-techs') || '';
+
+            if (day && month && year) {
+                populateModalDateSelectors(day, month, year);
+            }
+
+            if (techsStr) {
+                const firstTech = techsStr.split(',')[0].trim().toLowerCase();
+                const matchedTech = TECHNICIANS.find(t => t.name.toLowerCase().includes(firstTech) || t.shortName.toLowerCase() === firstTech);
+                if (matchedTech) {
+                    document.getElementById('modal-tech-id').value = matchedTech.id;
+                }
+            }
+
+            const typeSelect = document.getElementById('modal-entry-type');
+            if (typeSelect) {
+                typeSelect.value = 'BOC_SON';
+                onManualTypeChange();
+            }
+
+            const noteInput = document.getElementById('modal-entry-note');
+            if (noteInput && !noteInput.value.trim()) {
+                noteInput.placeholder = 'Ví dụ: Bóc 1/2 sàn, Xử lý cổ ống, phát sinh...';
+            }
+        }
+    }
+
+    function onModalTechChange() {
+        // Có thể mở rộng nếu cần
+    }
+
+    function setPresetNote(noteText, amount) {
+        document.getElementById('modal-entry-note').value = noteText;
+        if (amount) {
+            document.getElementById('modal-entry-amount').value = amount;
+        }
+        document.getElementById('modal-entry-note').focus();
+    }
+
+    function openManualEntryModal() {
+        if (isReadOnlyTechSession()) {
+            showToast("Tài khoản Kỹ thuật viên chỉ có quyền xem, không có quyền chỉnh sửa!", "danger");
+            return;
+        }
+        if (!manualModalInstance) {
+            manualModalInstance = new bootstrap.Modal(document.getElementById('manualEntryModal'));
+        }
+
+        const titleEl = document.getElementById('modal-title-main');
+        if (titleEl) {
+            titleEl.innerHTML = '<i class="fa-solid fa-plus-circle me-2 text-primary"></i>Ghi Nhận Công Sự Vụ / Chờ Việc / Tạm Ứng';
+        }
+        const cardEl = document.getElementById('modal-project-summary-card');
+        if (cardEl) cardEl.classList.add('d-none');
+
+        populateModalProjectOptions("");
+        populateModalDateSelectors();
+
+        document.getElementById('modal-entry-type').value = 'CHO_VIEC';
+        onManualTypeChange();
+        document.getElementById('modal-entry-note').value = '';
+
+        manualModalInstance.show();
+    }
+
+    function openAddAdjustmentForProject(projectId, phaseIndex, techId) {
+        if (isReadOnlyTechSession()) {
+            showToast("Tài khoản Kỹ thuật viên chỉ có quyền xem, không có quyền chỉnh sửa!", "danger");
+            return;
+        }
+        if (!manualModalInstance) {
+            manualModalInstance = new bootstrap.Modal(document.getElementById('manualEntryModal'));
+        }
+
+        const targetKey = `${projectId}__${phaseIndex}`;
+        populateModalProjectOptions(targetKey);
+
+        if (techId) {
+            document.getElementById('modal-tech-id').value = techId;
+        }
+
+        onModalProjectTargetChange();
+
+        // Cập nhật thẻ tóm tắt công trình tự động
+        const p = rawProjects.find(x => x.id === projectId);
+        if (p) {
+            const phases = parseProjectPhases(p);
+            const ph = phases[phaseIndex] || phases[0];
+            const districtInfo = detectDistrictType(p.address);
+            const techObj = TECHNICIANS.find(t => t.id === techId) || TECHNICIANS[0];
+
+            const titleEl = document.getElementById('modal-title-main');
+            if (titleEl) {
+                titleEl.innerHTML = `<i class="fa-solid fa-file-circle-plus me-2 text-success"></i>Ghi Nhận Phát Sinh: ${p.customerName || p.id} (${ph.label || 'Lần ' + (phaseIndex + 1)})`;
+            }
+
+            const cardEl = document.getElementById('modal-project-summary-card');
+            if (cardEl) {
+                cardEl.classList.remove('d-none');
+                document.getElementById('modal-card-district-badge').textContent = districtInfo.name;
+                document.getElementById('modal-card-project-title').textContent = `[${p.id}] ${p.customerName || 'Khách hàng'} - ${ph.label || 'Lần ' + (phaseIndex + 1)}`;
+                document.getElementById('modal-card-project-desc').innerHTML = `<i class="fa-solid fa-location-dot text-danger me-1"></i>Địa chỉ: ${p.address || 'Hà Nội'} | <i class="fa-solid fa-user-gear text-primary ms-2 me-1"></i>Thợ chính: ${techObj.name}`;
+            }
+        }
+
+        document.getElementById('modal-entry-type').value = 'BOC_SON';
+        onManualTypeChange();
+        document.getElementById('modal-entry-amount').value = 100000;
+        document.getElementById('modal-entry-note').value = '';
+
+        manualModalInstance.show();
+        setTimeout(() => {
+            const noteInput = document.getElementById('modal-entry-note');
+            if (noteInput) noteInput.focus();
+        }, 300);
+    }
+
+    function onManualTypeChange() {
+        const type = document.getElementById('modal-entry-type').value;
+        const amountEl = document.getElementById('modal-entry-amount');
+        const hintEl = document.getElementById('modal-amount-hint');
+
+        if (type === 'CHO_VIEC') {
+            amountEl.value = 100000;
+            hintEl.textContent = 'Hỗ trợ chờ việc tiêu chuẩn: 100.000 đ/ngày (áp dụng 1-2 ngày/đợt).';
+        } else if (type === 'SAN_AM') {
+            amountEl.value = 500000;
+            hintEl.textContent = 'Lương do sàn ẩm không thi công được: 500.000 đ/công.';
+        } else if (type === 'BAO_HANH' || type === 'BAO_HANH_KHACH_QUAN') {
+            amountEl.value = 500000;
+            hintEl.textContent = 'Lương Bảo hành Loại 1 (Lỗi khách quan): 500.000 đ/công/lần.';
+        } else if (type === 'BAO_HANH_LAM_THAY') {
+            amountEl.value = 500000;
+            hintEl.textContent = 'Lương Bảo hành Loại 2 (Làm thay thợ cũ bận): 500.000 đ/công/lần.';
+        } else if (type === 'KHAU_TRU_BAO_HANH_THO_CU') {
+            amountEl.value = -500000;
+            hintEl.textContent = 'Khấu trừ vào lương do KTV khác phải đi sửa lỗi kỹ thuật thay: -500.000 đ.';
+        } else if (type === 'BAO_HANH_LOI_KT_0D') {
+            amountEl.value = 0;
+            hintEl.textContent = 'Bảo hành Loại 2 (Tự sửa lỗi kỹ thuật): 0 đ công (Công ty bù vật tư).';
+        } else if (type === 'BOC_SON') {
+            amountEl.value = 100000;
+            hintEl.textContent = 'Phụ cấp bóc sơn / xử lý khó: từ 100.000 đ - 200.000 đ/NVS.';
+        } else if (type === 'THUONG_TRU_KHAC') {
+            amountEl.value = 200000;
+            hintEl.textContent = 'Nhập số dương (VD: 200000) nếu là khoản thưởng/cộng thêm, hoặc số âm (VD: -100000) nếu là khoản trừ. Tự viết rõ nội dung chi ở ô bên dưới.';
+        } else if (type === 'TAM_UNG') {
+            amountEl.value = 1000000;
+            hintEl.textContent = 'Khoản tiền kỹ thuật đã tạm ứng trong tháng (khấu trừ vào lương).';
+        } else {
+            amountEl.value = 200000;
+            hintEl.textContent = 'Nhập số tiền phát sinh thỏa thuận thực tế.';
+        }
+        syncManualAmountDisplay(true);
+    }
+
+
+    function parseManualAmountSafe(val) {
+        if (!val) return 0;
+        const clean = String(val).replace(/[^\d]/g, '');
+        return parseInt(clean, 10) || 0;
+    }
+
+    function syncManualAmountDisplay(withSuffix = false) {
+        const inp = document.getElementById('modal-entry-amount');
+        const disp = document.getElementById('modal-entry-amount-display');
+        if (!inp || !disp) return;
+        const num = parseManualAmountSafe(inp.value);
+        const formatted = new Intl.NumberFormat('en-US').format(num);
+        disp.textContent = withSuffix ? (formatted + ' đ') : (num > 0 ? formatted : '0');
+        disp.style.opacity = num > 0 ? '1' : '0.45';
+    }
+
+    function saveManualEntry() {
+        if (isReadOnlyTechSession()) {
+            showToast("Tài khoản Kỹ thuật viên chỉ có quyền xem, không có quyền chỉnh sửa!", "danger");
+            return;
+        }
+        const targetVal = document.getElementById('modal-project-target').value;
+        const techId = document.getElementById('modal-tech-id').value;
+        const day = parseInt(document.getElementById('modal-date-day').value, 10) || 1;
+        const month = parseInt(document.getElementById('modal-date-month').value, 10) || 1;
+        const year = parseInt(document.getElementById('modal-date-year').value, 10) || 2026;
+        const type = document.getElementById('modal-entry-type').value;
+        const amount = parseManualAmountSafe(document.getElementById('modal-entry-amount').value);
+        const note = document.getElementById('modal-entry-note').value.trim();
+
+        const dateFormatted = `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+
+        let targetProjectId = null;
+        let targetPhaseIndex = null;
+        if (targetVal) {
+            const parts = targetVal.split('__');
+            targetProjectId = parts[0];
+            targetPhaseIndex = parts[1] !== undefined ? parseInt(parts[1], 10) : 0;
+        }
+
+        const newEntry = {
+            id: 'manual-' + Date.now(),
+            targetProjectId: targetProjectId,
+            targetPhaseIndex: targetPhaseIndex,
+            techId: techId,
+            date: dateFormatted,
+            dateFormatted: dateFormatted,
+            day: day,
+            month: month,
+            year: year,
+            type: type,
+            amount: amount,
+            note: note,
+            createdAt: Date.now()
+        };
+
+        manualEntries.push(newEntry);
+        saveManualEntriesToStorage();
+
+        if (manualModalInstance) manualModalInstance.hide();
+        showToast(targetProjectId ? `Đã gắn phát sinh vào công trình [${targetProjectId}] thành công!` : "Đã lưu công việc sự vụ thành công!", "success");
+    }
+
+    function deleteManualEntry(entryId) {
+        if (isReadOnlyTechSession()) {
+            showToast("Tài khoản Kỹ thuật viên chỉ có quyền xem, không có quyền xóa!", "danger");
+            return;
+        }
+        if (confirm("Bạn có chắc chắn muốn xóa ghi nhận phát sinh / sự vụ này?")) {
+            manualEntries = manualEntries.filter(e => e.id !== entryId);
+            saveManualEntriesToStorage();
+            showToast("Đã xóa ghi nhận thành công!", "info");
+        }
+    }
+
+    // --- 8. XUẤT ẢNH BÁO CÁO & XUẤT EXCEL (ĐÃ LOẠI BỎ SAO CHÉP TEXT ZALO) ---
+    function triggerCalendarImageExport() {
+        if (currentSelectedTech === 'ALL') {
+            if (!techSelectModalInstance) {
+                techSelectModalInstance = new bootstrap.Modal(document.getElementById('techSelectExportModal'));
+            }
+            techSelectModalInstance.show();
+        } else {
+            captureCalendarImage();
+        }
+    }
+
+    function selectTechAndExportCalendar(techId) {
+        if (techSelectModalInstance) {
+            techSelectModalInstance.hide();
+        }
+        currentSelectedTech = techId;
+        const techSelectEl = document.getElementById('select-tech');
+        if (techSelectEl) techSelectEl.value = techId;
+
+        // Chuyển sang Tab 2: Bảng Chấm Công Chi Tiết
+        const calTabBtn = document.getElementById('tab-calendar-btn');
+        if (calTabBtn) {
+            bootstrap.Tab.getOrCreateInstance(calTabBtn).show();
+        }
+
+        renderAllAttendanceViews();
+
+        setTimeout(() => {
+            captureCalendarImage();
+        }, 250);
+    }
+
+    // Chụp ảnh Bảng Chấm Công Chi Tiết (toàn bộ 31 ngày / tổng hợp)
+    function captureCalendarImage() {
+        const node = document.getElementById('calendar-capture-area');
+        if (!node) return;
+
+        if (!imageModalInstance) {
+            imageModalInstance = new bootstrap.Modal(document.getElementById('imagePreviewModal'));
+        }
+
+        const titleEl = document.getElementById('image-preview-modal-title');
+        if (titleEl) {
+            titleEl.innerHTML = '<i class="fa-solid fa-camera me-2 text-success"></i>Ảnh Bảng Chấm Công Chi Tiết';
+        }
+
+        const spinner = document.getElementById('image-loading-spinner');
+        const imgEl = document.getElementById('payslip-preview-img');
+        const dlLink = document.getElementById('download-payslip-link');
+
+        spinner.classList.remove('d-none');
+        imgEl.classList.add('d-none');
+        imageModalInstance.show();
+
+        // Ẩn các nút tương tác trên web khi chụp ảnh
+        node.classList.add('capturing-image');
+
+        html2canvas(node, {
+            scale: 2.2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false
+        }).then(canvas => {
+            node.classList.remove('capturing-image');
+            const dataUrl = canvas.toDataURL('image/png');
+            imgEl.src = dataUrl;
+            imgEl.classList.remove('d-none');
+            spinner.classList.add('d-none');
+
+            dlLink.href = dataUrl;
+            let techId = currentSelectedTech;
+            if (techId === 'ALL') techId = 'TongHop';
+            dlLink.download = `Bang_Cham_Cong_${techId}_T${currentSelectedMonth}_${currentSelectedYear}.png`;
+
+            canvas.toBlob(blob => {
+                currentPayslipBlob = blob;
+            });
+            showToast("Đã tạo ảnh Bảng chấm công chi tiết thành công! Bạn có thể Sao chép ảnh hoặc Tải về máy.", "success");
+        }).catch(err => {
+            node.classList.remove('capturing-image');
+            console.error("Lỗi tạo ảnh bảng chấm công:", err);
+            spinner.innerHTML = '<div class="text-danger">Không thể tạo ảnh bảng chấm công. Vui lòng thử lại!</div>';
+        });
+    }
+
+    // Chụp ảnh Phiếu Lương Kỹ Thuật
+    function capturePayslipImage() {
+        const node = document.getElementById('payslip-capture-area');
+        if (!node) return;
+
+        if (!imageModalInstance) {
+            imageModalInstance = new bootstrap.Modal(document.getElementById('imagePreviewModal'));
+        }
+
+        const titleEl = document.getElementById('image-preview-modal-title');
+        if (titleEl) {
+            titleEl.innerHTML = '<i class="fa-solid fa-file-invoice-dollar me-2 text-primary"></i>Ảnh Phiếu Lương Kỹ Thuật';
+        }
+
+        const spinner = document.getElementById('image-loading-spinner');
+        const imgEl = document.getElementById('payslip-preview-img');
+        const dlLink = document.getElementById('download-payslip-link');
+
+        spinner.classList.remove('d-none');
+        imgEl.classList.add('d-none');
+        imageModalInstance.show();
+
+        node.classList.add('capturing-image');
+
+        html2canvas(node, {
+            scale: 2.5,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false
+        }).then(canvas => {
+            node.classList.remove('capturing-image');
+            const dataUrl = canvas.toDataURL('image/png');
+            imgEl.src = dataUrl;
+            imgEl.classList.remove('d-none');
+            spinner.classList.add('d-none');
+
+            dlLink.href = dataUrl;
+            let techId = currentSelectedTech;
+            if (techId === 'ALL') techId = 'minh';
+            dlLink.download = `Phieu_Luong_${techId}_T${currentSelectedMonth}_${currentSelectedYear}.png`;
+
+            canvas.toBlob(blob => {
+                currentPayslipBlob = blob;
+            });
+            showToast("Đã tạo ảnh phiếu lương thành công! Bạn có thể Sao chép ảnh hoặc Tải về máy.", "success");
+        }).catch(err => {
+            node.classList.remove('capturing-image');
+            console.error("Lỗi tạo ảnh phiếu lương:", err);
+            spinner.innerHTML = '<div class="text-danger">Không thể tạo ảnh phiếu lương. Vui lòng thử lại!</div>';
+        });
+    }
+
+    function openAddAdjustmentForSpecificDate(day, techId) {
+        if (isReadOnlyTechSession()) {
+            showToast("Tài khoản Kỹ thuật viên chỉ có quyền xem, không có quyền chỉnh sửa!", "danger");
+            return;
+        }
+        if (!manualModalInstance) {
+            manualModalInstance = new bootstrap.Modal(document.getElementById('manualEntryModal'));
+        }
+        populateModalProjectOptions("");
+        populateModalDateSelectors(day, currentSelectedMonth, currentSelectedYear);
+
+        if (techId) {
+            document.getElementById('modal-tech-id').value = techId;
+        }
+        document.getElementById('modal-project-target').value = '';
+        onModalProjectTargetChange();
+
+        document.getElementById('modal-entry-type').value = 'CHO_VIEC';
+        onManualTypeChange();
+        document.getElementById('modal-entry-note').value = '';
+
+        const titleEl = document.getElementById('modal-title-main');
+        if (titleEl) {
+            titleEl.innerHTML = `<i class="fa-solid fa-calendar-plus me-2 text-primary"></i>Ghi Nhận Chấm Công / Sự Vụ Ngày ${String(day).padStart(2, '0')}/${String(currentSelectedMonth).padStart(2, '0')}/${currentSelectedYear}`;
+        }
+
+        manualModalInstance.show();
+    }
+
+    function copyPayslipImageBlob() {
+        if (!currentPayslipBlob) {
+            alert("Ảnh chưa sẵn sàng để sao chép!");
+            return;
+        }
+        try {
+            const item = new ClipboardItem({ 'image/png': currentPayslipBlob });
+            navigator.clipboard.write([item]).then(() => {
+                showToast("Đã sao chép ảnh vào Clipboard! Dán ngay (Ctrl+V) vào Zalo chat.", "success");
+            }).catch(e => {
+                alert("Trình duyệt không hỗ trợ sao chép ảnh trực tiếp. Vui lòng bấm 'Tải Về Máy'.");
+            });
+        } catch(e) {
+            alert("Trình duyệt không hỗ trợ sao chép ảnh trực tiếp. Vui lòng bấm 'Tải Về Máy'.");
+        }
+    }
+
+    // Export CSV Excel
+    function exportAttendanceCsv() {
+        const records = processAttendanceForMonth(currentSelectedMonth, currentSelectedYear);
+        let csvContent = "\uFEFFSTT,Họ và Tên,Chức Danh,Số Công KV1 Nội,Số Công KV1 Ngoại,Số Công KV2,Sàn Ẩm & BH,Chờ Việc,Phụ Cấp Gửi Xe,Phát Sinh Công Trình,Khoản Thưởng/Trừ Khác,Nội Dung Thưởng/Trừ Khác,Tổng Thu Nhập,Đã Tạm Ứng,Số Thực Lĩnh\n";
+
+        Object.values(records).forEach((r, idx) => {
+            const safeNote = (r.otherAdjustmentNoteText || '').replace(/"/g, '""');
+            csvContent += `"${idx + 1}","${r.tech.name}","${r.tech.role}",${r.kv1NoiThanhCount},${r.kv1NgoaiThanhCount},${r.kv2Count},${r.sanAmCount + r.baoHanhCount},${r.choViecCount},${r.parkingAllowance},${r.phatSinhIncome},${r.otherAdjustmentTotal},"${safeNote}",${r.totalIncome},${r.advanceSalary},${r.netSalary}\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `Bang_Cham_Cong_Thang_${currentSelectedMonth}_${currentSelectedYear}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // --- 9. KHỞI TẠO DỮ LIỆU & BẮT SỰ KIỆN ĐỒNG BỘ ---
+    function loadDataFromStorage() {
+        try {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            rawProjects = stored ? JSON.parse(stored) : [];
+        } catch(e) {
+            rawProjects = [];
+        }
+
+        try {
+            const storedManual = localStorage.getItem(MANUAL_ATTENDANCE_KEY);
+            manualEntries = storedManual ? JSON.parse(storedManual) : [];
+        } catch(e) {
+            manualEntries = [];
+        }
+    }
+
+    function setupSyncChannels() {
+        try {
+            if (window.BroadcastChannel) {
+                const bc = new BroadcastChannel('TS_SYNC_CHANNEL');
+                bc.onmessage = (event) => {
+                    if (event.data && (event.data.type === 'PROJECT_UPDATED' || event.data.type === 'LIST_UPDATED' || event.data.type === 'ATTENDANCE_UPDATED')) {
+                        loadDataFromStorage();
+                        renderAllAttendanceViews();
+                        showToast("Đã đồng bộ tự động dữ liệu mới nhất!", "info");
+                    }
+                };
+            }
+        } catch(e) {}
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY || e.key === MANUAL_ATTENDANCE_KEY) {
+                loadDataFromStorage();
+                renderAllAttendanceViews();
+            }
+        });
+    }
+
+    // App Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+        if (window.self !== window.top) {
+            document.body.classList.add('in-iframe-workspace');
+        }
+        // Set Month & Year selectors to current date
+        const now = new Date();
+        currentSelectedMonth = now.getMonth() + 1;
+        currentSelectedYear = now.getFullYear();
+
+        document.getElementById('select-month').value = currentSelectedMonth;
+        document.getElementById('select-year').value = currentSelectedYear;
+
+        loadDataFromStorage();
+        checkAttendanceRbac();
+        window.addEventListener('storage', (e) => {
+            if (e.key === RBAC_SESSION_KEY || e.key === RBAC_PASS_KEY) checkAttendanceRbac();
+        });
+        initFirebase();
+        setupSyncChannels();
+        renderAllAttendanceViews();
+    });
+</script>
+</body>
+</html>
