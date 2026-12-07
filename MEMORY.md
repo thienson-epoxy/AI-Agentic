@@ -108,3 +108,9 @@ nguon:               <Link nguồn dữ liệu và tài liệu đối chiếu>
 con_thieu:           <Các vấn đề chưa giải quyết được hoặc cần xác minh>
 de_xuat_hanh_dong:   <Đề xuất bước tiếp theo (chờ TS-TGD phê duyệt)>
 ```
+
+---
+
+## 9. BẢN ĐỒ TÀI NGUYÊN ĐÃ ĐÓNG GÓI (ĐỌC TRƯỚC ĐỂ TIẾT KIỆM TOKEN)
+- **#01 (07/12/2026)** — **Bản đồ 1 trang Hệ thống 7 cổng Sơn Dân Dụng**: `du_lieu/01_son_dan_dung/01_context/BAN_DO_HE_THONG_DAN_DUNG.md` *(Mọi AI mảng Dân dụng đọc file này trước thay vì đọc `CONTEXT.md` 450 dòng).*
+
