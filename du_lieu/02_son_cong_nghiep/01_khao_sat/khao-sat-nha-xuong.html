@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phiếu Tiếp Nhận & Khảo Sát Nhà Xưởng — Thiên Sơn Epoxy</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a355c;
+      --accent: #0d9488;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.3px;
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .req { color: #dc2626; font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+    }
+    textarea { resize: vertical; min-height: 62px; }
+    .item-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .item-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .summary-line {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .status-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .extra-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px dashed #94a3b8;
+      background: #ffffff;
+    }
+    .extra-panel.case2 {
+      border-color: #ef4444;
+      background: #fff5f5;
+    }
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 8px 0 10px;
+    }
+    .check-row label, .radio-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 7px 12px; font-size: 13px; }
+    .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 12.5px; }
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .alert-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .alert-error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fca5a5; }
+    .alert-success { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #86efac; }
+    .output-box {
+      display: none;
+      margin-top: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .media-check {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>PHIẾU TIẾP NHẬN & KHẢO SÁT NHÀ XƯỞNG</h1>
+        <p>Thiên Sơn Epoxy — Mảng Sơn Công Nghiệp (TS-KTCN / TS-KDCN) • Offline 0đ</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-light" onclick="document.getElementById('importFile').click()">📂 Nạp phiếu .json</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)" />
+        <button type="button" class="btn btn-light" onclick="resetForm()">🔄 Làm phiếu mới</button>
+      </div>
+    </div>
+
+    <div id="alertBox" class="alert-box"></div>
+
+    <!-- KHỐI 1: THÔNG TIN CHUNG -->
+    <div class="card">
+      <h2 class="card-title">1. Thông tin chung</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Tên khách hàng / Nhà máy <span class="req">*</span></label>
+          <input type="text" id="customerName" placeholder="VD: Nhà máy Cơ khí ABC" />
+        </div>
+        <div class="field">
+          <label>SĐT / Zalo liên hệ</label>
+          <input type="text" id="customerPhone" placeholder="VD: 09xx.xxx.xxx" />
+        </div>
+        <div class="field">
+          <label>Địa điểm thi công <span class="req">* (Bắt buộc)</span></label>
+          <input type="text" id="location" placeholder="VD: KCN Quế Võ, Bắc Ninh" />
+        </div>
+        <div class="field">
+          <label>Người khảo sát (Agent / Nhân sự)</label>
+          <input type="text" id="surveyor" placeholder="VD: TS-KTCN - Anh Nam" />
+        </div>
+        <div class="field">
+          <label>Ngày khảo sát</label>
+          <input type="date" id="surveyDate" />
+        </div>
+      </div>
+    </div>
+
+    <!-- KHỐI 2: DANH SÁCH HẠNG MỤC & ĐÁNH GIÁ NỀN -->
+    <div class="card">
+      <h2 class="card-title">
+        <span>2. Khối lượng & Đánh giá tình trạng từng hạng mục <span class="req">* (Thiếu = Dừng)</span></span>
+        <button type="button" class="btn btn-primary" onclick="addItem()">+ Thêm hạng mục</button>
+      </h2>
+      <div id="itemsContainer"></div>
+
+      <div class="media-check">
+        <input type="checkbox" id="hasMedia" />
+        <label for="hasMedia" style="cursor:pointer;">
+          Xác nhận đã chụp ảnh / quay video thực tế (nền, tường, vách) gửi kèm nhóm <span class="req">* (Bắt buộc)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- KHỐI 3: CHỦNG LOẠI SƠN & TIẾN ĐỘ -->
+    <div class="card">
+      <h2 class="card-title">3. Chủng loại sơn, Tiến độ & Ghi chú</h2>
+
+      <div class="radio-row">
+        <label><input type="radio" name="paintMode" value="specified" onchange="togglePaintMode()" /> Khách chỉ định (Tên + Hãng)</label>
+        <label><input type="radio" name="paintMode" value="proposed" onchange="togglePaintMode()" checked /> Thiên Sơn đề xuất</label>
+        <label><input type="radio" name="paintMode" value="kd_consult" onchange="togglePaintMode()" /> Kỹ thuật chưa đề xuất ➔ Chuyển Kinh doanh tư vấn</label>
+      </div>
+
+      <div id="paintSpecified" class="grid" style="display:none; margin-bottom:12px;">
+        <div class="field">
+          <label>Tên sản phẩm chỉ định <span class="req">*</span></label>
+          <input type="text" id="specProduct" placeholder="VD: Epoxy ET5660 / PU-MF" />
+        </div>
+        <div class="field">
+          <label>Hãng sản xuất chỉ định <span class="req">*</span></label>
+          <input type="text" id="specBrand" placeholder="VD: KCC / Jotun / Chokwang..." />
+        </div>
+      </div>
+
+      <div id="paintProposed" class="grid" style="margin-bottom:12px;">
+        <div class="field">
+          <label>Chủng loại hệ sơn đề xuất</label>
+          <select id="propType">
+            <option value="Dạng lăn">Dạng lăn</option>
+            <option value="Dạng tự san phẳng">Dạng tự san phẳng</option>
+            <option value="Sơn PU / Chống hóa chất">Sơn PU / Chống hóa chất</option>
+            <option value="Khác">Khác (ghi rõ ở ghi chú)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Hãng sản xuất đề xuất (nếu có)</label>
+          <input type="text" id="propBrand" placeholder="VD: KCC / APT / Để Kinh doanh tư vấn thêm" />
+        </div>
+      </div>
+
+      <div id="paintKdNote" class="hint" style="display:none; padding:10px; background:#fef3c7; border-radius:8px; color:#92400e; font-weight:600; margin-bottom:12px;">
+        ➔ Phần chính xác tên sản phẩm & hãng sản xuất sẽ tự động bàn giao cho Kinh doanh (TS-KDCN) tư vấn khách trước khi chốt báo giá.
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Thời điểm dự kiến thi công</label>
+          <input type="text" id="startTime" placeholder="VD: Tuần sau / 20/12/2026" />
+        </div>
+        <div class="field">
+          <label>Thời gian thi công khách mong muốn</label>
+          <input type="text" id="duration" placeholder="VD: 5 ngày (làm cuối tuần/ca đêm)" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>Ghi chú chung khác (tải trọng xe nâng, màu sắc, nguồn điện, yêu cầu đặc biệt...)</label>
+        <textarea id="generalNote" placeholder="Ghi chú thêm nếu có..."></textarea>
+      </div>
+    </div>
+
+    <!-- KHỐI 4: CHỐT CHẶN & CHUYỂN GIAO -->
+    <div class="card">
+      <div class="actions-bar">
+        <button type="button" class="btn btn-outline" onclick="handleCopyZalo()">📋 Copy phiếu gửi Zalo</button>
+        <button type="button" class="btn btn-accent" onclick="handleTransferKD()">🚀 Chuyển sang Kinh doanh (TS-KDCN) — Xuất .json & Thẻ bàn giao</button>
+      </div>
+      <div class="hint" style="margin-top:8px;">
+        * Nút <b>Chuyển sang Kinh doanh</b> sẽ tự kiểm tra chốt chặn bắt buộc, tải về file hồ sơ <code>.json</code> làm căn cứ cho Bước B (xây dựng giá & báo giá) và tạo sẵn Thẻ bàn giao sạch để dán Zalo.
+      </div>
+      <div id="outputBox" class="output-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const ITEM_TYPES = ["Sàn", "Tường", "Vách", "Ram dốc", "Bể", "Lối đi / Kẻ vạch", "Khác"];
+    const SURFACE_TYPES = ["Bê tông", "Sàn đã sơn", "Gạch / Đá", "Khác"];
+    const AGE_TYPES = ["Mới", "Cũ"];
+    const UNITS = ["m²", "md", "bộ", "m³"];
+
+    let itemSeq = 0;
+
+    function init() {
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("surveyDate").value = today;
+      addItem();
+      togglePaintMode();
+    }
+
+    function addItem(prefill = null) {
+      itemSeq++;
+      const id = "item_" + itemSeq;
+      const div = document.createElement("div");
+      div.className = "item-box";
+      div.id = id;
+      div.innerHTML = `
+        <div class="item-head">
+          <span class="item-badge">Hạng mục #<span class="item-idx"></span></span>
+          <button type="button" class="btn btn-danger" onclick="removeItem('${id}')">✕ Xóa</button>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label>Hạng mục <span class="req">*</span></label>
+            <select class="f-cat" onchange="updateItemState('${id}')">
+              ${ITEM_TYPES.map(t => `<option value="${t}">${t}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>Loại bề mặt</label>
+            <select class="f-surface" onchange="updateItemState('${id}')">
+              ${SURFACE_TYPES.map(t => `<option value="${t}">${t}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>Hiện trạng</label>
+            <select class="f-age" onchange="updateItemState('${id}')">
+              ${AGE_TYPES.map(t => `<option value="${t}">${t}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>Khối lượng <span class="req">*</span></label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" class="f-qty" min="0" step="any" placeholder="VD: 1200" oninput="updateItemState('${id}')" />
+              <select class="f-unit" style="width:90px;" onchange="updateItemState('${id}')">
+                ${UNITS.map(u => `<option value="${u}">${u}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>% Đạt tiêu chuẩn (0–100%) <span class="req">*</span></label>
+            <input type="number" class="f-score" min="0" max="100" value="100" oninput="onScoreChange('${id}')" />
+          </div>
+        </div>
+
+        <div class="summary-line f-summary status-ok"></div>
+
+        <div class="extra-panel f-extra" style="display:none;">
+          <div class="f-case2-block" style="display:none;">
+            <strong style="color:#991b1b; font-size:13.5px;">⚠️ Nền xấu &gt; 30% — Chọn bước xử lý riêng (Bắt buộc):</strong>
+            <div class="check-row">
+              <label><input type="checkbox" class="f-grind-all" onchange="updateItemState('${id}')" /> Mài toàn bộ</label>
+              <label><input type="checkbox" class="f-grind-spot" onchange="updateItemState('${id}')" /> Mài điểm</label>
+              <label><input type="checkbox" class="f-add-coat" onchange="updateItemState('${id}')" /> Thêm số lớp sơn</label>
+              <label><input type="checkbox" class="f-add-mat" onchange="updateItemState('${id}')" /> Thêm vật liệu khác (vữa ngăn ẩm, vữa xử lý...)</label>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="field">
+              <label>+ % Phát sinh Vật tư (mặc định = % xấu, sửa được)</label>
+              <input type="number" class="f-ps-mat" min="0" step="any" value="0" oninput="this.dataset.edited='1'; updateItemState('${id}')" />
+            </div>
+            <div class="field">
+              <label>+ % Phát sinh Nhân công (mặc định = % xấu, sửa được)</label>
+              <input type="number" class="f-ps-labor" min="0" step="any" value="0" oninput="this.dataset.edited='1'; updateItemState('${id}')" />
+            </div>
+            <div class="field">
+              <label>Chi phí khác (nếu có)</label>
+              <input type="text" class="f-ps-other" placeholder="VD: Vệ sinh dầu mỡ, thuê máy..." oninput="updateItemState('${id}')" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>Ghi chú chi tiết & Đề xuất kỹ thuật <span class="f-note-req req" style="display:none;">* (Bắt buộc khi xấu &gt; 30%)</span></label>
+            <textarea class="f-note" placeholder="VD: Bề mặt rỗ cục bộ, đề xuất thêm 1 lớp vữa ngăn ẩm khu vực góc xưởng..." oninput="updateItemState('${id}')"></textarea>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("itemsContainer").appendChild(div);
+
+      if (prefill) {
+        div.querySelector(".f-cat").value = prefill.category || "Sàn";
+        div.querySelector(".f-surface").value = prefill.surface || "Bê tông";
+        div.querySelector(".f-age").value = prefill.age || "Mới";
+        div.querySelector(".f-qty").value = prefill.quantity ?? "";
+        div.querySelector(".f-unit").value = prefill.unit || "m²";
+        div.querySelector(".f-score").value = prefill.qualityPercent ?? 100;
+        const psMatEl = div.querySelector(".f-ps-mat");
+        const psLabEl = div.querySelector(".f-ps-labor");
+        if (prefill.extraMaterialPercent !== undefined) {
+          psMatEl.value = prefill.extraMaterialPercent;
+          psMatEl.dataset.edited = "1";
+        }
+        if (prefill.extraLaborPercent !== undefined) {
+          psLabEl.value = prefill.extraLaborPercent;
+          psLabEl.dataset.edited = "1";
+        }
+        div.querySelector(".f-ps-other").value = prefill.otherCost || "";
+        div.querySelector(".f-note").value = prefill.techNote || "";
+        const proc = prefill.specialTreatments || [];
+        div.querySelector(".f-grind-all").checked = proc.includes("Mài toàn bộ");
+        div.querySelector(".f-grind-spot").checked = proc.includes("Mài điểm");
+        div.querySelector(".f-add-coat").checked = proc.includes("Thêm số lớp sơn");
+        div.querySelector(".f-add-mat").checked = proc.includes("Thêm vật liệu khác");
+      }
+
+      reindexItems();
+      updateItemState(id);
+    }
+
+    function removeItem(id) {
+      const boxes = document.querySelectorAll(".item-box");
+      if (boxes.length <= 1) {
+        showAlert("Cần ít nhất 1 hạng mục khảo sát.", "error");
+        return;
+      }
+      document.getElementById(id).remove();
+      reindexItems();
+    }
+
+    function reindexItems() {
+      document.querySelectorAll(".item-box").forEach((box, idx) => {
+        box.querySelector(".item-idx").textContent = idx + 1;
+      });
+    }
+
+    function onScoreChange(id) {
+      const box = document.getElementById(id);
+      let score = parseFloat(box.querySelector(".f-score").value);
+      if (isNaN(score)) score = 100;
+      if (score < 0) score = 0;
+      if (score > 100) score = 100;
+      const bad = Math.round((100 - score) * 10) / 10;
+
+      const psMatEl = box.querySelector(".f-ps-mat");
+      const psLabEl = box.querySelector(".f-ps-labor");
+      if (!psMatEl.dataset.edited) psMatEl.value = bad;
+      if (!psLabEl.dataset.edited) psLabEl.value = bad;
+
+      updateItemState(id);
+    }
+
+    function updateItemState(id) {
+      const box = document.getElementById(id);
+      const cat = box.querySelector(".f-cat").value;
+      const surface = box.querySelector(".f-surface").value;
+      const age = box.querySelector(".f-age").value;
+      const qty = box.querySelector(".f-qty").value;
+      const unit = box.querySelector(".f-unit").value;
+      let score = parseFloat(box.querySelector(".f-score").value);
+      if (isNaN(score)) score = 100;
+      score = Math.max(0, Math.min(100, score));
+      const bad = Math.round((100 - score) * 10) / 10;
+
+      const summaryEl = box.querySelector(".f-summary");
+      const extraEl = box.querySelector(".f-extra");
+      const case2El = box.querySelector(".f-case2-block");
+      const noteReqEl = box.querySelector(".f-note-req");
+
+      let labelText = "";
+      summaryEl.className = "summary-line f-summary";
+      extraEl.classList.remove("case2");
+
+      if (bad === 0) {
+        labelText = "Tiêu chuẩn (100%) — Không phát sinh";
+        summaryEl.classList.add("status-ok");
+        extraEl.style.display = "none";
+      } else if (bad <= 30) {
+        labelText = `Đạt ${score}% (Xấu ${bad}% — TH1: Phát sinh % VT/NC)`;
+        summaryEl.classList.add("status-warn");
+        extraEl.style.display = "block";
+        case2El.style.display = "none";
+        noteReqEl.style.display = "none";
+      } else {
+        labelText = `Đạt ${score}% (Xấu ${bad}% — TH2: CẦN BƯỚC XỬ LÝ RIÊNG)`;
+        summaryEl.classList.add("status-danger");
+        extraEl.style.display = "block";
+        extraEl.classList.add("case2");
+        case2El.style.display = "block";
+        noteReqEl.style.display = "inline";
+      }
+
+      const qtyText = qty ? `${Number(qty).toLocaleString("vi-VN")} ${unit}` : "... " + unit;
+      summaryEl.textContent = `Soi chiếu: ${cat} - ${surface} - ${age} - ${labelText} | KL: ${qtyText}`;
+    }
+
+    function togglePaintMode() {
+      const mode = document.querySelector('input[name="paintMode"]:checked').value;
+      document.getElementById("paintSpecified").style.display = mode === "specified" ? "grid" : "none";
+      document.getElementById("paintProposed").style.display = mode === "proposed" ? "grid" : "none";
+      document.getElementById("paintKdNote").style.display = mode === "kd_consult" ? "block" : "none";
+    }
+
+    function collectData() {
+      const items = [];
+      document.querySelectorAll(".item-box").forEach((box, idx) => {
+        const score = Math.max(0, Math.min(100, parseFloat(box.querySelector(".f-score").value) || 0));
+        const bad = Math.round((100 - score) * 10) / 10;
+        const treatments = [];
+        if (box.querySelector(".f-grind-all").checked) treatments.push("Mài toàn bộ");
+        if (box.querySelector(".f-grind-spot").checked) treatments.push("Mài điểm");
+        if (box.querySelector(".f-add-coat").checked) treatments.push("Thêm số lớp sơn");
+        if (box.querySelector(".f-add-mat").checked) treatments.push("Thêm vật liệu khác");
+
+        items.push({
+          stt: idx + 1,
+          category: box.querySelector(".f-cat").value,
+          surface: box.querySelector(".f-surface").value,
+          age: box.querySelector(".f-age").value,
+          quantity: parseFloat(box.querySelector(".f-qty").value) || 0,
+          unit: box.querySelector(".f-unit").value,
+          qualityPercent: score,
+          defectPercent: bad,
+          severityLevel: bad === 0 ? "TIEU_CHUAN" : (bad <= 30 ? "TH1_PHAT_SINH_PHAN_TRAM" : "TH2_XU_LY_RIENG"),
+          specialTreatments: bad > 30 ? treatments : [],
+          extraMaterialPercent: bad === 0 ? 0 : (parseFloat(box.querySelector(".f-ps-mat").value) || 0),
+          extraLaborPercent: bad === 0 ? 0 : (parseFloat(box.querySelector(".f-ps-labor").value) || 0),
+          otherCost: bad === 0 ? "" : box.querySelector(".f-ps-other").value.trim(),
+          techNote: bad === 0 ? "" : box.querySelector(".f-note").value.trim()
+        });
+      });
+
+      const paintMode = document.querySelector('input[name="paintMode"]:checked').value;
+      return {
+        schema: "THIEN_SON_CN_KHAO_SAT_V1",
+        status: "DA_KHAO_SAT_CHUYEN_TS_KDCN",
+        createdAt: new Date().toISOString(),
+        general: {
+          customerName: document.getElementById("customerName").value.trim(),
+          customerPhone: document.getElementById("customerPhone").value.trim(),
+          location: document.getElementById("location").value.trim(),
+          surveyor: document.getElementById("surveyor").value.trim(),
+          surveyDate: document.getElementById("surveyDate").value
+        },
+        items,
+        hasMedia: document.getElementById("hasMedia").checked,
+        paintSpec: {
+          mode: paintMode,
+          specifiedProduct: document.getElementById("specProduct").value.trim(),
+          specifiedBrand: document.getElementById("specBrand").value.trim(),
+          proposedType: document.getElementById("propType").value,
+          proposedBrand: document.getElementById("propBrand").value.trim()
+        },
+        schedule: {
+          startTime: document.getElementById("startTime").value.trim(),
+          duration: document.getElementById("duration").value.trim(),
+          generalNote: document.getElementById("generalNote").value.trim()
+        }
+      };
+    }
+
+    function validateData(data) {
+      const errors = [];
+      if (!data.general.customerName) errors.push("Thiếu Tên khách hàng / Nhà máy.");
+      if (!data.general.location) errors.push("Thiếu Địa điểm thi công (bắt buộc).");
+      if (!data.items.length) errors.push("Cần ít nhất 1 hạng mục khảo sát.");
+
+      data.items.forEach(it => {
+        if (!it.quantity || it.quantity <= 0) {
+          errors.push(`Hạng mục #${it.stt} (${it.category}): Chưa nhập Khối lượng > 0.`);
+        }
+        if (it.defectPercent > 30) {
+          if (it.specialTreatments.length === 0 && !it.techNote) {
+            errors.push(`Hạng mục #${it.stt} (${it.category} - Xấu ${it.defectPercent}%): Bắt buộc chọn bước xử lý riêng hoặc ghi chú đề xuất kỹ thuật.`);
+          }
+        }
+      });
+
+      if (!data.hasMedia) errors.push("Chưa xác nhận đính kèm Ảnh / Video thực tế (nền, tường, vách).");
+      if (data.paintSpec.mode === "specified" && (!data.paintSpec.specifiedProduct || !data.paintSpec.specifiedBrand)) {
+        errors.push("Chế độ Khách chỉ định: Bắt buộc ghi rõ Tên sản phẩm và Hãng sản xuất.");
+      }
+      return errors;
+    }
+
+    function buildTextOutput(data, isTransferKD = false) {
+      const header = isTransferKD
+        ? "[THẺ BÀN GIAO KHẢO SÁT ➔ KINH DOANH (TS-KDCN) — XÂY DỰNG GIÁ & BÁO GIÁ]"
+        : "[PHIẾU TIẾP NHẬN & KHẢO SÁT NHÀ XƯỞNG — THIÊN SƠN EPOXY]";
+
+      const lines = [
+        header,
+        `- Khách hàng / Nhà máy: ${data.general.customerName}`,
+        data.general.customerPhone ? `- Liên hệ: ${data.general.customerPhone}` : null,
+        `- Địa điểm thi công: ${data.general.location}`,
+        `- Người khảo sát: ${data.general.surveyor || "Chưa ghi"} | Ngày: ${data.general.surveyDate}`,
+        "",
+        "I. KHỐI LƯỢNG & HIỆN TRẠNG TỪNG HẠNG MỤC:"
+      ].filter(x => x !== null);
+
+      data.items.forEach(it => {
+        const cond = it.defectPercent === 0
+          ? "Tiêu chuẩn (100%)"
+          : (it.defectPercent <= 30
+            ? `Đạt ${it.qualityPercent}% (Xấu ${it.defectPercent}% - TH1)`
+            : `Đạt ${it.qualityPercent}% (Xấu ${it.defectPercent}% - TH2 CẦN XỬ LÝ RIÊNG)`);
+        let row = `${it.stt}. ${it.category} - ${it.surface} - ${it.age} - ${cond} | KL: ${it.quantity.toLocaleString("vi-VN")} ${it.unit}`;
+        lines.push(row);
+        if (it.defectPercent > 0) {
+          const extras = [];
+          if (it.specialTreatments.length) extras.push(`Xử lý: ${it.specialTreatments.join(", ")}`);
+          extras.push(`PS VT: +${it.extraMaterialPercent}% | PS NC: +${it.extraLaborPercent}%`);
+          if (it.otherCost) extras.push(`CP khác: ${it.otherCost}`);
+          lines.push(`   ↳ ${extras.join(" | ")}`);
+          if (it.techNote) lines.push(`   ↳ Ghi chú KT: ${it.techNote}`);
+        }
+      });
+
+      lines.push(`- Ảnh / Video thực tế (nền, tường, vách): ${data.hasMedia ? "ĐÃ GỬI ĐỦ" : "CHƯA CÓ"}`);
+      lines.push("");
+      lines.push("II. CHỦNG LOẠI SƠN & TIẾN ĐỘ:");
+
+      let kdTodo = [];
+      if (data.paintSpec.mode === "specified") {
+        lines.push(`- Chủng loại: Khách chỉ định — ${data.paintSpec.specifiedProduct} (${data.paintSpec.specifiedBrand})`);
+      } else if (data.paintSpec.mode === "proposed") {
+        const brandTxt = data.paintSpec.proposedBrand || "Để Kinh doanh tư vấn thêm hãng";
+        lines.push(`- Chủng loại: Thiên Sơn đề xuất — ${data.paintSpec.proposedType} | Hãng: ${brandTxt}`);
+        if (!data.paintSpec.proposedBrand) kdTodo.push("Chốt chính xác tên sản phẩm & hãng sơn");
+      } else {
+        lines.push("- Chủng loại: Kỹ thuật chưa đề xuất ➔ CHUYỂN KINH DOANH (TS-KDCN) TƯ VẤN TÊN SẢN PHẨM & HÃNG");
+        kdTodo.push("Tư vấn & chốt chính xác tên sản phẩm + hãng sản xuất");
+      }
+
+      if (data.schedule.startTime) lines.push(`- Thời điểm thi công: ${data.schedule.startTime}`);
+      if (data.schedule.duration) lines.push(`- Thời gian mong muốn: ${data.schedule.duration}`);
+      if (data.schedule.generalNote) lines.push(`- Ghi chú chung: ${data.schedule.generalNote}`);
+
+      if (isTransferKD) {
+        kdTodo.push("Bổ sung chi tiết đơn giá vật tư/nhân công & phát sinh ➔ Lập dự thảo báo giá trình Boss duyệt");
+        lines.push("");
+        lines.push("III. VIỆC TIẾP THEO CỦA KINH DOANH (TS-KDCN):");
+        kdTodo.forEach((t, i) => lines.push(`   ${i + 1}) ${t}`));
+        lines.push("=> LƯU Ý: Không tự gửi báo giá cho khách khi chưa có phê duyệt của Boss.");
+      }
+
+      return lines.join("\n");
+    }
+
+    function showAlert(msg, type) {
+      const box = document.getElementById("alertBox");
+      box.className = "alert-box " + (type === "error" ? "alert-error" : "alert-success");
+      box.innerHTML = msg;
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const out = document.getElementById("outputBox");
+      out.textContent = text;
+      out.style.display = "block";
+    }
+
+    function handleCopyZalo() {
+      const data = collectData();
+      const errors = validateData(data);
+      if (errors.length) {
+        showAlert("⛔ THIẾU DỮ LIỆU BẮT BUỘC — CHƯA ĐỦ ĐIỀU KIỆN:<br>• " + errors.join("<br>• "), "error");
+        return;
+      }
+      const text = buildTextOutput(data, false);
+      copyText(text);
+      showAlert("✅ Đã copy Phiếu khảo sát sạch! Anh/chị dán (Ctrl+V) trực tiếp vào Zalo.", "success");
+    }
+
+    function handleTransferKD() {
+      const data = collectData();
+      const errors = validateData(data);
+      if (errors.length) {
+        showAlert("⛔ CHẶN CHUYỂN KINH DOANH — THIẾU THÔNG SỐ BẮT BUỘC:<br>• " + errors.join("<br>• "), "error");
+        return;
+      }
+
+      // 1. Lưu localStorage để bước B (Cổng báo giá) có thể nạp nhanh cùng trình duyệt
+      try {
+        localStorage.setItem("ts_cn_last_survey", JSON.stringify(data));
+      } catch (e) {}
+
+      // 2. Xuất file .json sạch chuyển giao sang TS-KDCN
+      const safeName = (data.general.customerName || "KhachHang")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "");
+      const fileName = `KHAO_SAT_${safeName}_${data.general.surveyDate || "today"}.json`;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      // 3. Sinh Thẻ bàn giao sạch cho Zalo nhóm Kinh doanh
+      const text = buildTextOutput(data, true);
+      copyText(text);
+      showAlert(`🚀 Đã chuyển sang Kinh doanh (TS-KDCN)!<br>• Đã tải file hồ sơ: <b>${fileName}</b> (dùng nạp vào bước xây dựng giá).<br>• Đã copy sẵn <b>Thẻ bàn giao sạch</b> để dán vào Zalo nhóm Kinh doanh.`, "success");
+    }
+
+    function importJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.schema !== "THIEN_SON_CN_KHAO_SAT_V1") {
+            showAlert("File .json không đúng định dạng phiếu khảo sát Thiên Sơn Epoxy.", "error");
+            return;
+          }
+          document.getElementById("customerName").value = data.general?.customerName || "";
+          document.getElementById("customerPhone").value = data.general?.customerPhone || "";
+          document.getElementById("location").value = data.general?.location || "";
+          document.getElementById("surveyor").value = data.general?.surveyor || "";
+          document.getElementById("surveyDate").value = data.general?.surveyDate || "";
+          document.getElementById("hasMedia").checked = !!data.hasMedia;
+
+          document.getElementById("itemsContainer").innerHTML = "";
+          (data.items || []).forEach(it => addItem(it));
+          if (!data.items || !data.items.length) addItem();
+
+          const mode = data.paintSpec?.mode || "proposed";
+          const radio = document.querySelector(`input[name="paintMode"][value="${mode}"]`);
+          if (radio) radio.checked = true;
+          document.getElementById("specProduct").value = data.paintSpec?.specifiedProduct || "";
+          document.getElementById("specBrand").value = data.paintSpec?.specifiedBrand || "";
+          document.getElementById("propType").value = data.paintSpec?.proposedType || "Dạng lăn";
+          document.getElementById("propBrand").value = data.paintSpec?.proposedBrand || "";
+          togglePaintMode();
+
+          document.getElementById("startTime").value = data.schedule?.startTime || "";
+          document.getElementById("duration").value = data.schedule?.duration || "";
+          document.getElementById("generalNote").value = data.schedule?.generalNote || "";
+
+          showAlert("✅ Đã nạp lại phiếu khảo sát từ file .json thành công!", "success");
+        } catch (err) {
+          showAlert("Không đọc được file .json: " + err.message, "error");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetForm() {
+      if (!confirm("Tạo phiếu khảo sát mới? Dữ liệu đang nhập trên màn hình sẽ được làm trống.")) return;
+      document.getElementById("customerName").value = "";
+      document.getElementById("customerPhone").value = "";
+      document.getElementById("location").value = "";
+      document.getElementById("hasMedia").checked = false;
+      document.getElementById("specProduct").value = "";
+      document.getElementById("specBrand").value = "";
+      document.getElementById("propBrand").value = "";
+      document.getElementById("startTime").value = "";
+      document.getElementById("duration").value = "";
+      document.getElementById("generalNote").value = "";
+      document.getElementById("itemsContainer").innerHTML = "";
+      document.getElementById("outputBox").style.display = "none";
+      document.getElementById("alertBox").style.display = "none";
+      addItem();
+    }
+
+    init();
+  </script>
+</body>
+</html>

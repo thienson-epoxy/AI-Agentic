@@ -113,4 +113,6 @@ de_xuat_hanh_dong:   <Đề xuất bước tiếp theo (chờ TS-TGD phê duyệ
 
 ## 9. BẢN ĐỒ TÀI NGUYÊN ĐÃ ĐÓNG GÓI (ĐỌC TRƯỚC ĐỂ TIẾT KIỆM TOKEN)
 - **#01 (07/12/2026)** — **Bản đồ 1 trang Hệ thống 7 cổng Sơn Dân Dụng**: `du_lieu/01_son_dan_dung/01_context/BAN_DO_HE_THONG_DAN_DUNG.md` *(Mọi AI mảng Dân dụng đọc file này trước thay vì đọc `CONTEXT.md` 450 dòng).*
+- **#02 (09/12/2026)** — **Phiếu & Form Khảo sát nhà xưởng chuẩn (Sơn Công Nghiệp)**: `du_lieu/02_son_cong_nghiep/01_khao_sat/PHIEU_KHAO_SAT_NHA_XUONG.md` & `du_lieu/02_son_cong_nghiep/01_khao_sat/khao-sat-nha-xuong.html` *(Đầu vào sạch 0đ/0 Token cho `TS-KTCN` ➔ `TS-KDCN`: nút thêm/bớt hạng mục, 2 ngưỡng `%` xử lý nền, 3 chế độ chủng loại sơn, nút chuyển sang Kinh doanh xuất `.json` & Thẻ bàn giao Zalo).*
+
 
