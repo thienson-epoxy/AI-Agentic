@@ -3,7 +3,7 @@
 *(Copy 4 dòng dưới đây, điền vào chỗ `[...]` rồi gửi 1 lượt là xong!)*
 
 ```text
-1. AI nào:   [TS-KDDD / TS-KTDD / TS-KKTDD / TS-KDCN / TS-KTCN / TS-KKTCN / TS-MKT / TS-TGD]
+1. AI nào:   [TS-TROLY / TS-KDDD / TS-KTDD / TS-KKTDD / TS-KDCN / TS-KTCN / TS-KKTCN / TS-MKT / TS-TGD]
 2. Nguồn:    [Tên file cần đọc hoặc thông số khách đưa]
 3. Việc gì:  [1 yêu cầu cụ thể]
 4. Đầu ra:   [Bảng gọn / File nháp + "Lưu luôn" hoặc "Chờ anh duyệt"]
@@ -12,6 +12,14 @@
 ---
 
 ## Ví dụ mẫu (Để Boss liếc nhanh khi cần)
+
+**Trợ lý nội bộ & Hành chính:**
+```text
+1. AI nào:   TS-TROLY
+2. Nguồn:    du_lieu/04_tro_ly_noi_bo/ + nội dung họp giao ban sáng nay
+3. Việc gì:  Soạn Thông báo nội bộ về lịch nghỉ lễ và cập nhật lịch họp tuần tới
+4. Đầu ra:   File nháp chuẩn thể thức, chờ anh duyệt
+```
 
 **Mảng Sơn Dân Dụng:**
 ```text

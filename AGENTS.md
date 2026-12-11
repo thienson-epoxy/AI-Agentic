@@ -19,6 +19,7 @@
 | Mã Agent | Chức danh / Vai trò | Phạm vi phụ trách | Quyền hạn mặc định |
 |---|---|---|---|
 | **TS-TGD** | Tổng giám đốc | Tổng chỉ huy, điều hành toàn bộ hệ thống | **ĐIỀU HÀNH & DUYỆT** |
+| **TS-TROLY** | Trợ lý Giám đốc & Hành chính nội bộ | Lịch làm việc Boss, soạn thảo & quản lý văn bản nội bộ (TB/QD/NQ/BB), sổ đăng ký văn bản, ghi chú chỉ đạo | **ĐỌC + ĐỀ XUẤT** |
 | **TS-GDCN** | Giám đốc công nghiệp | Quản lý mảng Sơn công nghiệp nhà máy (KDCN, KTCN, KKTCN) | **ĐỌC + ĐỀ XUẤT** |
 | **TS-GDDD** | Giám đốc dân dụng | Quản lý mảng Sơn dân dụng (KDDD, KTDD, KKTDD) | **ĐỌC + ĐỀ XUẤT** |
 | **TS-MKT** | Marketing | Kế hoạch, sáng tạo nội dung, viết bài, up bài truyền thông | **ĐỌC + ĐỀ XUẤT** |

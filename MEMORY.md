@@ -21,6 +21,7 @@
    - Kỹ thuật dân dụng (**TS-KTDD**)
    - Kho, kế toán dân dụng (**TS-KKTDD**)
 3. **Agent Marketing (TS-MKT)**: Phụ trách lập Kế hoạch, Tạo content, Viết bài, Đăng bài truyền thông.
+4. **Agent Trợ lý Giám đốc & Hành chính nội bộ (TS-TROLY)**: Trực thuộc Boss / TS-TGD; phụ trách lịch làm việc, soạn thảo & quản lý văn bản nội bộ (Thông báo, Quyết định, Nội quy, Biên bản), sổ đăng ký văn bản và ghi chú chỉ đạo.
 
 ---
 
@@ -54,6 +55,7 @@
 | Mã Agent | Vai trò | Phạm vi công việc | Quyền mặc định | Skill / Hướng dẫn |
 |---|---|---|---|---|
 | **TS-TGD** | Tổng giám đốc | Tổng chỉ huy toàn bộ hệ thống Thiên Sơn Epoxy | ĐIỀU HÀNH + DUYỆT | `skills/TS-TGD/SKILL.md` |
+| **TS-TROLY** | Trợ lý Giám đốc & Hành chính nội bộ | Lịch làm việc Boss, soạn thảo & quản lý văn bản nội bộ (TB/QD/NQ/BB), sổ đăng ký văn bản, ghi chú chỉ đạo | ĐỌC + ĐỀ XUẤT | `skills/TS-TROLY/SKILL.md` |
 | **TS-GDCN** | Giám đốc công nghiệp | Quản lý, điều hành TS-KDCN, TS-KTCN, TS-KKTCN | ĐỌC + ĐỀ XUẤT | `skills/TS-GDCN/SKILL.md` |
 | **TS-GDDD** | Giám đốc dân dụng | Quản lý, điều hành TS-KDDD, TS-KTDD, TS-KKTDD | ĐỌC + ĐỀ XUẤT | `skills/TS-GDDD/SKILL.md` |
 | **TS-MKT** | Marketing | Lập kế hoạch, tạo content, viết bài, đăng bài | ĐỌC + ĐỀ XUẤT | `skills/TS-MKT/SKILL.md` |
@@ -115,5 +117,6 @@ de_xuat_hanh_dong:   <Đề xuất bước tiếp theo (chờ TS-TGD phê duyệ
 - **#01 (07/12/2026)** — **Bản đồ 1 trang Hệ thống 7 cổng Sơn Dân Dụng**: `du_lieu/01_son_dan_dung/01_context/BAN_DO_HE_THONG_DAN_DUNG.md` *(Mọi AI mảng Dân dụng đọc file này trước thay vì đọc `CONTEXT.md` 450 dòng).*
 - **#02 (09/12/2026)** — **Phiếu & Form Khảo sát nhà xưởng chuẩn (Sơn Công Nghiệp)**: `du_lieu/02_son_cong_nghiep/01_khao_sat/PHIEU_KHAO_SAT_NHA_XUONG.md` & `du_lieu/02_son_cong_nghiep/01_khao_sat/khao-sat-nha-xuong.html` *(Đầu vào sạch 0đ/0 Token cho `TS-KTCN` ➔ `TS-KDCN`: nút thêm/bớt hạng mục, 2 ngưỡng `%` xử lý nền, 3 chế độ chủng loại sơn, nút chuyển sang Kinh doanh xuất `.json` & Thẻ bàn giao Zalo).*
 - **#03 (11/12/2026)** — **Lộ trình Tự động hóa 6 tháng Thiên Sơn Epoxy**: `du_lieu/00_dung_chung/LO_TRINH_TU_DONG_HOA_6_THANG.md` *(Bản đồ 3 chặng: Tháng 1–2 chuẩn hóa & sinh tiền 0đ ➔ Tháng 3–4 nhịp chốt sale 2–4–7 ngày, báo cáo Thứ 2 & hậu mãi ➔ Tháng 5–6 nâng cấp Cấp 3 MCP + n8n/Zalo OA khi quy trình đã mượt).*
+- **#04 (11/12/2026)** — **Agent Trợ lý Giám đốc & Hành chính nội bộ (`TS-TROLY`)**: `skills/TS-TROLY/SKILL.md` kết nối trực tiếp kho `du_lieu/04_tro_ly_noi_bo/` *(Quản lý lịch làm việc Boss, sổ đăng ký văn bản, mẫu Thông báo/Quyết định/Nội quy/Biên bản, ghi chú chỉ đạo; mọi văn bản mới đều ở trạng thái Nháp chờ Boss duyệt).*
 
 
