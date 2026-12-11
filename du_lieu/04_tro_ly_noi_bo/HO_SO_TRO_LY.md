@@ -29,11 +29,11 @@
 ## 3. THÔNG TIN PHÁP NHÂN DÙNG TRÊN QUỐC HIỆU & TIÊU NGỮ VĂN BẢN
 - **Tên đơn vị ban hành**: `CÔNG TY TNHH ĐẦU TƯ XÂY DỰNG THIÊN SƠN`
 - **Người đại diện / Ký duyệt**: Giám đốc **Trần Văn Chương**
+- **Địa chỉ trụ sở**: `Số 558 đường Bạch Đằng, Phường Hồng Hà, Thành Phố Hà Nội, Việt Nam`
+- **Mã số thuế**: `0107039144`
+- **Email nhận hóa đơn**: `hoadonthienson2@gmail.com`
 - **Hotline**: `0972.478.171` — `0936.344.398`
 - **Website**: `sonepoxythienson.com`
-- **Địa chỉ trụ sở**: `[Cần Sếp bổ sung]`
-- **Mã số thuế**: `[Cần Sếp bổ sung]`
-- **Email hành chính**: `[Cần Sếp bổ sung]`
 
 ---
 

@@ -21,7 +21,7 @@
 ---
 
 ## 3. VIỆC CẦN SẾP DUYỆT / NHẮC VIỆC ƯU TIÊN
-- [ ] Bổ sung thông tin pháp nhân còn thiếu vào `HO_SO_TRO_LY.md` (Địa chỉ trụ sở, MST, Email hành chính) để tự động điền vào mẫu văn bản.
+- [x] Bổ sung thông tin pháp nhân vào `HO_SO_TRO_LY.md` (Địa chỉ trụ sở, MST `0107039144`, Email hóa đơn `hoadonthienson2@gmail.com`) — *Hoàn tất 11/12/2026*.
 - [ ] *(Thêm các đầu việc mới khi Sếp giao)*
 
 ---
