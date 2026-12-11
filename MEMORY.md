@@ -114,5 +114,6 @@ de_xuat_hanh_dong:   <Đề xuất bước tiếp theo (chờ TS-TGD phê duyệ
 ## 9. BẢN ĐỒ TÀI NGUYÊN ĐÃ ĐÓNG GÓI (ĐỌC TRƯỚC ĐỂ TIẾT KIỆM TOKEN)
 - **#01 (07/12/2026)** — **Bản đồ 1 trang Hệ thống 7 cổng Sơn Dân Dụng**: `du_lieu/01_son_dan_dung/01_context/BAN_DO_HE_THONG_DAN_DUNG.md` *(Mọi AI mảng Dân dụng đọc file này trước thay vì đọc `CONTEXT.md` 450 dòng).*
 - **#02 (09/12/2026)** — **Phiếu & Form Khảo sát nhà xưởng chuẩn (Sơn Công Nghiệp)**: `du_lieu/02_son_cong_nghiep/01_khao_sat/PHIEU_KHAO_SAT_NHA_XUONG.md` & `du_lieu/02_son_cong_nghiep/01_khao_sat/khao-sat-nha-xuong.html` *(Đầu vào sạch 0đ/0 Token cho `TS-KTCN` ➔ `TS-KDCN`: nút thêm/bớt hạng mục, 2 ngưỡng `%` xử lý nền, 3 chế độ chủng loại sơn, nút chuyển sang Kinh doanh xuất `.json` & Thẻ bàn giao Zalo).*
+- **#03 (11/12/2026)** — **Lộ trình Tự động hóa 6 tháng Thiên Sơn Epoxy**: `du_lieu/00_dung_chung/LO_TRINH_TU_DONG_HOA_6_THANG.md` *(Bản đồ 3 chặng: Tháng 1–2 chuẩn hóa & sinh tiền 0đ ➔ Tháng 3–4 nhịp chốt sale 2–4–7 ngày, báo cáo Thứ 2 & hậu mãi ➔ Tháng 5–6 nâng cấp Cấp 3 MCP + n8n/Zalo OA khi quy trình đã mượt).*
 
 
