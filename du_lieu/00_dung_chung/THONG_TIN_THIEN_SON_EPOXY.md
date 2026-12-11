@@ -7,14 +7,17 @@
 
 ## 1. THÔNG TIN PHÁP NHÂN & LIÊN HỆ
 - **Tên công ty**: Công ty TNHH Đầu tư Xây dựng Thiên Sơn *(Thương hiệu: Thiên Sơn Epoxy)*
-- **Người sáng lập & Điều hành**: Trần Văn Chương *(15 năm kinh nghiệm Sơn sàn Epoxy, Chống thấm & Bê tông mài)*
+- **Giám đốc / Người sáng lập & Điều hành**: Trần Văn Chương *(15 năm kinh nghiệm Sơn sàn Epoxy, Chống thấm & Bê tông mài)*
+- **Mã số thuế**: `0107039144`
+- **Địa chỉ trụ sở**: Số 558 đường Bạch Đằng, Phường Hồng Hà, Thành Phố Hà Nội, Việt Nam
+- **Email nhận hóa đơn**: `hoadonthienson2@gmail.com`
 - **Thời điểm thành lập**: Tháng 10/2015 *(hơn 10 năm khẳng định uy tín tại thị trường xây dựng miền Bắc)*
 - **Hotline / Zalo**: `0972.478.171` — `0936.344.398`
 - **Website**: `sonepoxythienson.com`
 - **Slogan dân dụng**: *"Sàn không mạch – Sạch muôn nhà"*
 - **Triết lý cốt lõi**: *"Kỹ thuật chuẩn mực – Trách nhiệm trọn vẹn – Nói thật, làm thật"*
 - **Cộng đồng doanh nhân**: BNI Olympic Chapter (Hà Nội)
-- **Mã số thuế / Địa chỉ trụ sở / Địa chỉ kho / Email / Số tài khoản**: *(Cần Boss bổ sung hoặc trích từ Hồ sơ năng lực khi cần lập hợp đồng/báo giá)*
+- **Địa chỉ kho / Số tài khoản**: *(Cần Boss bổ sung khi cần lập hợp đồng/báo giá)*
 
 ---
 
