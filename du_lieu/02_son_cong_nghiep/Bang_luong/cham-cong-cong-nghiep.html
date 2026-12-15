@@ -527,30 +527,61 @@
         .kpi-num { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); }
         .kpi-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
-        /* Desktop-First Wide Tables */
-        .table-wrap {
+        /* Desktop-First Wide Tables & Always-Visible Horizontal Scrollbar */
+        .top-scroll-wrap {
             overflow-x: auto;
+            overflow-y: hidden;
+            height: 16px;
+            margin-bottom: 4px;
+        }
+        .top-scroll-inner {
+            height: 1px;
+        }
+        .table-wrap {
+            overflow: auto;
+            max-height: calc(100vh - 270px);
             -webkit-overflow-scrolling: touch;
             border-radius: 12px;
             border: 1px solid var(--border);
+            scrollbar-width: auto;
+            scrollbar-color: #64748b #e2e8f0;
+        }
+        .table-wrap::-webkit-scrollbar, .top-scroll-wrap::-webkit-scrollbar {
+            height: 12px;
+            width: 10px;
+        }
+        .table-wrap::-webkit-scrollbar-track, .top-scroll-wrap::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 8px;
+        }
+        .table-wrap::-webkit-scrollbar-thumb, .top-scroll-wrap::-webkit-scrollbar-thumb {
+            background: #64748b;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+        .table-wrap::-webkit-scrollbar-thumb:hover, .top-scroll-wrap::-webkit-scrollbar-thumb:hover {
+            background: #1d4ed8;
         }
         table.payroll-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.83rem;
+            font-size: 0.84rem;
             background: #fff;
         }
         table.payroll-table th, table.payroll-table td {
-            padding: 10px 8px;
+            padding: 10px 9px;
             border-bottom: 1px solid var(--border);
             text-align: left;
             white-space: nowrap;
         }
-        table.payroll-table th {
+        table.payroll-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 3;
             background: #f8fafc;
             font-weight: 700;
             color: #334155;
-            font-size: 0.78rem;
+            font-size: 0.79rem;
             border-bottom: 2px solid #cbd5e1;
         }
         table.payroll-table tr.dept-row td {
@@ -578,18 +609,29 @@
             background: inherit;
             z-index: 2;
         }
+        table.payroll-table thead th.sticky-col, table.matrix-table thead th.sticky-col {
+            z-index: 5;
+        }
         .num { text-align: right !important; font-variant-numeric: tabular-nums; }
-        .bonus-input {
-            width: 92px;
-            padding: 4px 6px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            text-align: right;
+
+        /* Legend / Abbreviation Explanation Box */
+        .legend-box {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             font-size: 0.82rem;
-            font-weight: 600;
+            color: #334155;
+            line-height: 1.65;
+        }
+        .legend-box-title {
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
         }
 
-        /* Office Attendance Matrix (Desktop-First) */
+        /* Office Attendance Matrix (Desktop-First with Dropdown Select) */
         table.matrix-table {
             width: 100%;
             border-collapse: collapse;
@@ -599,20 +641,34 @@
         table.matrix-table th, table.matrix-table td {
             border: 1px solid var(--border);
             text-align: center;
-            padding: 5px 2px;
+            padding: 4px 2px;
         }
-        table.matrix-table th { background: #f8fafc; font-weight: 700; }
+        table.matrix-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background: #f8fafc;
+            font-weight: 700;
+        }
         table.matrix-table th.sun, table.matrix-table td.sun { background: #fef2f2; }
-        table.matrix-table th.sat { background: #eff6ff; color: #1d4ed8; }
-        .m-cell {
-            cursor: pointer;
-            font-weight: 800;
-            min-width: 30px;
+        table.matrix-table th.sat-work { background: #dbeafe; color: #1d4ed8; }
+        table.matrix-table th.sat-off { background: #f1f5f9; color: #64748b; }
+        .m-select {
+            width: 44px;
             height: 32px;
-            user-select: none;
-            transition: background 0.1s;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-align: center;
+            text-align-last: center;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            padding: 0 2px;
         }
-        .m-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px; }
+        .m-select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(29,78,216,0.2); }
         .m-val-1 { background: #dcfce7; color: #166534; }
         .m-val-05 { background: #fef3c7; color: #92400e; }
         .m-val-P { background: #ede9fe; color: #5b21b6; }
@@ -1054,17 +1110,37 @@
                 <div class="card-title">
                     <div>
                         <span>🏢 Bảng chấm công Bộ phận Văn phòng — Tháng <span id="lblOfficeMonth"></span></span>
-                        <div class="text-muted" style="font-weight:500;margin-top:2px;">Quy định: Vào trước <b>08:30</b> · Ra sau <b>17:00</b> · <b>Thứ 7 làm 2 tuần/tháng</b> · Bấm ô để đổi: <b>1</b> ➔ <b>0,5</b> ➔ <b>P</b> ➔ <b>L</b> ➔ <b>0</b> (rê chuột xem giờ vào/ra)</div>
+                        <div class="text-muted" style="font-weight:500;margin-top:2px;">Quy định: Làm từ Thứ 2 – Thứ 6 và <b>2 ngày Thứ 7 đầu tiên trong tháng (T7*)</b> · Chọn trực tiếp giá trị trong từng ô để tránh bấm nhầm.</div>
                     </div>
                     <div class="flex-gap">
                         <label style="font-size:0.84rem;font-weight:700;">Công chuẩn tháng:</label>
                         <input type="number" min="20" max="31" id="officeStdDaysInput" class="input" style="width:74px;padding:6px 8px;text-align:center;font-weight:800;" onchange="saveOfficeStdDays()">
-                        <button class="btn btn-primary btn-sm" onclick="autoFillOfficeMonth()">⚡ Chấm nhanh T2–T6 + 2 Thứ 7</button>
+                        <button class="btn btn-primary btn-sm" onclick="autoFillOfficeMonth()">⚡ Chấm nhanh T2–T6 + 2 Thứ 7 đầu tháng</button>
                     </div>
                 </div>
 
-                <div class="table-wrap">
+                <div class="top-scroll-wrap" id="officeTopScroll"><div class="top-scroll-inner" id="officeTopScrollInner"></div></div>
+                <div class="table-wrap" id="officeTableWrap">
                     <table class="matrix-table" id="officeMatrixTable"></table>
+                </div>
+
+                <div class="legend-box">
+                    <div class="legend-box-title">📌 Chú thích ký hiệu chấm công &amp; chữ viết tắt:</div>
+                    <div>
+                        <b>1</b>: Đủ công (1 ngày làm việc) &nbsp;|&nbsp;
+                        <b>0,5</b>: Nửa công (0,5 ngày) &nbsp;|&nbsp;
+                        <b>P</b>: Nghỉ phép hưởng lương &nbsp;|&nbsp;
+                        <b>L</b>: Nghỉ lễ hưởng lương &nbsp;|&nbsp;
+                        <b>—</b> (Trống): Nghỉ không lương
+                    </div>
+                    <div>
+                        <b>T2–T6</b>: Thứ 2 đến Thứ 6 &nbsp;|&nbsp;
+                        <b>T7*</b>: 2 ngày Thứ 7 đầu tiên trong tháng (ngày làm việc theo quy định) &nbsp;|&nbsp;
+                        <b>T7</b>: Các ngày Thứ 7 nghỉ &nbsp;|&nbsp;
+                        <b>CN</b>: Chủ nhật &nbsp;|&nbsp;
+                        <b>KTVP</b>: Kỹ thuật Văn phòng &nbsp;|&nbsp;
+                        <b>NVKD</b>: Nhân viên Kinh doanh
+                    </div>
                 </div>
             </div>
         </section>
@@ -1115,12 +1191,13 @@
                 <div class="flex-between mb-2">
                     <div>
                         <div style="font-weight:800;font-size:1.08rem;">📊 Bảng lương Tổng hợp Sơn Công Nghiệp — Tháng <span id="lblPayrollMonth"></span></div>
-                        <div class="text-muted">Bao gồm <b>I. Bộ phận Văn phòng</b> (kể cả Trần Đại Vương) & <b>II. Bộ phận Kỹ thuật công trình</b> · Chỉ tính các khoản đã <b>DUYỆT</b></div>
+                        <div class="text-muted">Bao gồm <b>I. Bộ phận Văn phòng</b> (kể cả Trần Đại Vương) &amp; <b>II. Bộ phận Kỹ thuật công trình</b> · Chỉ tính các khoản đã <b>DUYỆT</b></div>
                     </div>
                     <button class="btn btn-success" onclick="exportExcelWorkbook()">📥 Xuất Excel chuẩn (4 bảng)</button>
                 </div>
 
-                <div class="table-wrap mt-2">
+                <div class="top-scroll-wrap" id="payrollTopScroll"><div class="top-scroll-inner" id="payrollTopScrollInner"></div></div>
+                <div class="table-wrap" id="payrollTableWrap">
                     <table class="payroll-table" id="payrollTable">
                         <thead>
                             <tr>
@@ -1136,7 +1213,6 @@
                                 <th class="num">Chờ việc (120.000đ)</th>
                                 <th class="num">Ăn trưa</th>
                                 <th class="num">Chi phí duyệt</th>
-                                <th class="num">Thưởng DT</th>
                                 <th class="num">BHXH</th>
                                 <th class="num">Tạm ứng</th>
                                 <th class="num">Thực lĩnh</th>
@@ -1144,6 +1220,22 @@
                         </thead>
                         <tbody id="payrollBody"></tbody>
                     </table>
+                </div>
+
+                <div class="legend-box">
+                    <div class="legend-box-title">📌 Chú thích các chữ viết tắt trong Bảng lương:</div>
+                    <div>
+                        <b>KTVP</b>: Kỹ thuật Văn phòng &nbsp;|&nbsp;
+                        <b>KTV</b>: Kỹ thuật viên thi công công trình &nbsp;|&nbsp;
+                        <b>NVKD</b>: Nhân viên Kinh doanh
+                    </div>
+                    <div>
+                        <b>Lương CB</b>: Lương cơ bản (<i>/th</i>: theo tháng · <i>/ng</i>: theo ngày) &nbsp;|&nbsp;
+                        <b>Lương TG</b>: Lương thời gian &nbsp;|&nbsp;
+                        <b>TC</b>: Tăng ca (ngày thường ×1,5 · ngày lễ ×3) &nbsp;|&nbsp;
+                        <b>Chờ việc</b>: Nghỉ chờ thi công được hỗ trợ 120.000đ/ngày &nbsp;|&nbsp;
+                        <b>BHXH</b>: Bảo hiểm xã hội (10,5%)
+                    </div>
                 </div>
             </div>
         </section>
@@ -1457,7 +1549,7 @@ const DEFAULT_STAFF = {
     bui_thi_ha:          { id: 'bui_thi_ha',          name: 'Bùi Thị Hà',          role: 'Kế toán',      dept: 'office', payType: 'monthly', dailyRate: 11000000, standardDays: 25, bhxh: 682500, lunchPerDay: 30000, lunchFixed: 0,      pin: '5555', active: true, order: 1 },
     trieu_thi_dieu_thuy: { id: 'trieu_thi_dieu_thuy', name: 'Triệu Thị Diệu Thúy', role: 'NVKD',         dept: 'office', payType: 'monthly', dailyRate: 12000000, standardDays: 25, bhxh: 840000, lunchPerDay: 0,     lunchFixed: 840000, pin: '6666', active: true, order: 2 },
     hoang_phi_khanh:     { id: 'hoang_phi_khanh',     name: 'Hoàng Phi Khanh',     role: 'NVKD',         dept: 'office', payType: 'monthly', dailyRate: 11000000, standardDays: 25, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '7777', active: true, order: 3 },
-    tran_dai_vuong:      { id: 'tran_dai_vuong',      name: 'Trần Đại Vương',      role: 'Kỹ thuật VP',  dept: 'office', payType: 'monthly', dailyRate: 15000000, standardDays: 25, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '8888', active: true, order: 4 },
+    tran_dai_vuong:      { id: 'tran_dai_vuong',      name: 'Trần Đại Vương',      role: 'KTVP',         dept: 'office', payType: 'monthly', dailyRate: 15000000, standardDays: 25, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '8888', active: true, order: 4 },
     // II. BỘ PHẬN KỸ THUẬT CÔNG TRÌNH
     mach_van_khanh:      { id: 'mach_van_khanh',      name: 'Mạch Văn Khanh',      role: 'KTV',          dept: 'field',  payType: 'daily',   dailyRate: 650000,   standardDays: 30, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '1111', active: true, order: 11 },
     le_ngoc_huong:       { id: 'le_ngoc_huong',       name: 'Lê Ngọc Hường',       role: 'KTV',          dept: 'field',  payType: 'daily',   dailyRate: 600000,   standardDays: 30, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '2222', active: true, order: 12 },
@@ -1468,7 +1560,7 @@ const DEFAULT_STAFF = {
 const DEFAULT_SETTINGS = {
     adminPin: '9999',
     requireExpensePhoto: false,
-    officeStdDaysByMonth: {} // e.g. { '2026-12': 26 }
+    officeStdDaysByMonth: {} // e.g. { '2026-12': 24 }
 };
 
 let db = null;
@@ -1481,7 +1573,7 @@ let state = {
     attendance: {},
     expenses: {},
     advances: {},
-    bonuses: {} // key: `${monthStr}_${staffId}` -> number
+    bonuses: {}
 };
 
 let currentUser = null;
@@ -1503,10 +1595,12 @@ let activeAdminTab = 'approve';
 /* ==================== HELPERS ==================== */
 function normalizeStaffRecord(id, rec) {
     const def = DEFAULT_STAFF[id] || {};
+    let role = rec.role || def.role || (rec.dept === 'office' ? 'Văn phòng' : 'KTV');
+    if (role === 'Kỹ thuật VP') role = 'KTVP';
     return {
         id,
         name: rec.name || def.name || id,
-        role: rec.role || def.role || (rec.dept === 'office' ? 'Văn phòng' : 'KTV'),
+        role,
         dept: rec.dept || def.dept || 'field',
         payType: rec.payType || def.payType || ((rec.dept || def.dept) === 'office' ? 'monthly' : 'daily'),
         dailyRate: Number(rec.dailyRate !== undefined ? rec.dailyRate : (def.dailyRate || 0)),
@@ -2065,10 +2159,10 @@ function renderTechDaily() {
 
     // Tùy biến nhãn nút thứ 3 cho Văn phòng vs Kỹ thuật công trình
     document.getElementById('lblStandbyTitle').textContent = isOffice ? 'Nghỉ phép (P)' : 'Nghỉ chờ việc';
-    document.getElementById('lblStandbySub').textContent = isOffice ? '(Hưởng lương)' : '(Hỗ trợ 120k/người)';
+    document.getElementById('lblStandbySub').textContent = isOffice ? '(Hưởng lương)' : '(Hỗ trợ 120.000đ/người)';
     document.getElementById('lblSiteName').textContent = isOffice ? 'Nơi làm việc / Công trình (nếu đi CT):' : 'Tên công trình đang làm:';
     document.getElementById('lblNoCheckinRule').innerHTML = isOffice
-        ? 'ℹ️ Nhân sự Văn phòng có thể tự chấm hoặc Kế toán chấm tổng hợp theo tháng.'
+        ? 'ℹ️ Quy định Văn phòng: làm từ Thứ 2 – Thứ 6 và <b>2 ngày Thứ 7 đầu tiên trong tháng</b>.'
         : '⚠️ Lưu ý: <b>Không chấm công</b> = Nghỉ không lương, không hỗ trợ phí sinh hoạt.';
 
     const todayStr = getVNDateStr(0);
@@ -2117,38 +2211,13 @@ function renderTechDaily() {
         adminNoteEl.classList.add('hidden');
     }
 
-    // Hiển thị khung chấm giờ Bắt đầu / Kết thúc cho Bộ phận Văn phòng
-    const clockPanel = document.getElementById('officeClockPanel');
-    clockPanel.classList.toggle('hidden', !isOffice);
-    if (isOffice) {
-        document.getElementById('officeLiveClock').textContent = getVNCurrentHHMM();
-        const curMonth = activeDate.slice(0, 7);
-        const satDone = countOfficeSaturdays(currentUser.id, curMonth, false);
-        const satBadge = document.getElementById('officeSatBadge');
-        satBadge.textContent = `Thứ 7 tháng này: ${satDone} / ${OFFICE_SAT_QUOTA}`;
-        satBadge.className = 'badge ' + (satDone >= OFFICE_SAT_QUOTA ? 'badge-approved' : 'badge-office');
-
-        const cIn = (rec && rec.checkIn) || '';
-        const cOut = (rec && rec.checkOut) || '';
-        const evalP = evaluateOfficePunch(cIn, cOut);
-        document.getElementById('lblCheckInTime').textContent = cIn || '--:--';
-        document.getElementById('lblCheckOutTime').textContent = cOut || '--:--';
-        document.getElementById('badgeCheckInStatus').innerHTML = evalP.inBadge;
-        document.getElementById('badgeCheckOutStatus').innerHTML = evalP.outBadge;
-
-        const isToday = (selectedDayMode === 'today');
-        const btnIn = document.getElementById('btnPunchIn');
-        const btnOut = document.getElementById('btnPunchOut');
-        btnIn.disabled = lockedByApproved || !isToday || !!cIn;
-        btnIn.textContent = cIn ? `✅ Đã vào (${cIn})` : (isToday ? '🟢 Bắt đầu' : 'Chỉ bấm hôm nay');
-        btnOut.disabled = lockedByApproved || !isToday;
-        btnOut.textContent = cOut ? `🔄 Cập nhật ra (${cOut})` : (isToday ? '🔵 Kết thúc' : 'Chỉ bấm hôm nay');
-    }
+    // Hiện tại tạm ẩn khung chấm công theo giờ (Vào/Ra) theo yêu cầu Boss
+    document.getElementById('officeClockPanel').classList.add('hidden');
 
     let wt = rec ? resolveWorkType(rec) : 'full';
     if (isOffice && wt === 'paid_leave') wt = 'standby'; // Map button 3 visually for Office
     selectedWorkType = wt;
-    selectedOtVal = rec ? Number(rec.otHours || 0) : 0;
+    selectedOtVal = isOffice ? 0 : (rec ? Number(rec.otHours || 0) : 0);
     updateWorkButtonsUI();
     updateOtChipsUI();
 
@@ -2241,7 +2310,9 @@ function updateWorkButtonsUI() {
     document.getElementById('workOptHalf').className = 'work-opt' + (selectedWorkType === 'half' ? ' selected-half' : '');
     document.getElementById('workOptStandby').className = 'work-opt' + (selectedWorkType === 'standby' ? ' selected-standby' : '');
     document.getElementById('workOptUnpaid').className = 'work-opt' + (selectedWorkType === 'unpaid' ? ' selected-unpaid' : '');
-    const showOt = (selectedWorkType === 'full' || selectedWorkType === 'half');
+    const st = currentUser && state.staff[currentUser.id];
+    const isOffice = st && st.dept === 'office';
+    const showOt = !isOffice && (selectedWorkType === 'full' || selectedWorkType === 'half');
     document.getElementById('otSectionWrap').classList.toggle('hidden', !showOt);
 }
 
