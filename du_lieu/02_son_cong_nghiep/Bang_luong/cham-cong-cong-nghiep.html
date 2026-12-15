@@ -2719,6 +2719,44 @@ function renderAdminApprovals() {
     }
 }
 
+/* ==================== STICKY TOP SCROLLBAR SYNC ==================== */
+function syncTopScrollbar(topId, innerId, wrapId) {
+    const topEl = document.getElementById(topId);
+    const innerEl = document.getElementById(innerId);
+    const wrapEl = document.getElementById(wrapId);
+    if (!topEl || !innerEl || !wrapEl) return;
+
+    const updateWidth = () => {
+        innerEl.style.width = wrapEl.scrollWidth + 'px';
+        const needsScroll = wrapEl.scrollWidth > wrapEl.clientWidth + 2;
+        topEl.style.display = needsScroll ? 'block' : 'none';
+    };
+    setTimeout(updateWidth, 30);
+
+    if (!topEl._synced) {
+        topEl._synced = true;
+        topEl.addEventListener('scroll', () => {
+            if (wrapEl.scrollLeft !== topEl.scrollLeft) wrapEl.scrollLeft = topEl.scrollLeft;
+        });
+        wrapEl.addEventListener('scroll', () => {
+            if (topEl.scrollLeft !== wrapEl.scrollLeft) topEl.scrollLeft = wrapEl.scrollLeft;
+        });
+    }
+}
+
+function getFirstTwoSaturdays(year, month) {
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const sats = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
+        if (dow === 6) {
+            sats.push(d);
+            if (sats.length === 2) break;
+        }
+    }
+    return sats;
+}
+
 /* ==================== OFFICE ATTENDANCE MATRIX ==================== */
 function renderOfficeMatrix() {
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
@@ -2729,60 +2767,57 @@ function renderOfficeMatrix() {
 
     const officeStaff = getSortedStaff('office', false);
     const dowNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const firstTwoSats = getFirstTwoSaturdays(year, month);
 
     let thead = '<thead><tr><th class="sticky-col" style="text-align:left;min-width:170px;padding-left:10px;">Nhân sự Văn phòng</th>';
     for (let d = 1; d <= daysInMonth; d++) {
         const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
-        const cls = dow === 0 ? 'sun' : (dow === 6 ? 'sat' : '');
-        thead += `<th class="${cls}">${d}<br><small style="font-weight:500;">${dowNames[dow]}</small></th>`;
+        const isFirstSat = (dow === 6 && firstTwoSats.includes(d));
+        const cls = dow === 0 ? 'sun' : (isFirstSat ? 'sat-work' : (dow === 6 ? 'sat-off' : ''));
+        const lblDow = isFirstSat ? 'T7*' : dowNames[dow];
+        thead += `<th class="${cls}">${d}<br><small style="font-weight:600;">${lblDow}</small></th>`;
     }
-    thead += '<th>Đi làm</th><th>T7 (2/th)</th><th>Phép/Lễ</th><th>Muộn/Sớm</th><th>Tổng</th></tr></thead>';
+    thead += '<th>Đi làm</th><th>T7 (2 đầu)</th><th>Phép/Lễ</th><th>Tổng</th></tr></thead>';
 
     let tbody = '<tbody>';
     officeStaff.forEach(s => {
-        let workSum = 0, paidLeaveSum = 0, satSum = 0, lateEarlyCount = 0;
+        let workSum = 0, paidLeaveSum = 0, satSum = 0;
         let row = `<tr><td class="sticky-col" style="text-align:left;padding-left:10px;background:#fff;"><b>${escapeHtml(s.name)}</b><br><span class="text-muted" style="font-size:0.72rem;">${escapeHtml(s.role)}</span></td>`;
         for (let d = 1; d <= daysInMonth; d++) {
             const ds = `${year}-${pad2(month)}-${pad2(d)}`;
             const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
             const rec = state.attendance[`${ds}_${s.id}`];
-            let code = '0';
-            let titleTip = `Ngày ${pad2(d)}/${pad2(month)}`;
-            let markWarn = '';
+            let wt = 'unpaid';
+            let valCls = 'm-val-0';
             if (rec && rec.status === 'approved') {
-                const wt = resolveWorkType(rec);
-                if (wt === 'full') { code = '1'; workSum += 1; if (dow === 6) satSum += 1; }
-                else if (wt === 'half') { code = '0.5'; workSum += 0.5; if (dow === 6) satSum += 0.5; }
-                else if (wt === 'paid_leave') { code = 'P'; paidLeaveSum += 1; }
-                else if (wt === 'paid_holiday') { code = 'L'; paidLeaveSum += 1; }
-                if (rec.checkIn || rec.checkOut) {
-                    const ev = evaluateOfficePunch(rec.checkIn, rec.checkOut);
-                    titleTip += ` | Vào ${rec.checkIn || '--:--'} - Ra ${rec.checkOut || '--:--'}`;
-                    if (ev.lateMin > 0 || ev.earlyMin > 0) {
-                        lateEarlyCount += 1;
-                        markWarn = '*';
-                        if (ev.lateMin > 0) titleTip += ` (Muộn ${ev.lateMin}p)`;
-                        if (ev.earlyMin > 0) titleTip += ` (Sớm ${ev.earlyMin}p)`;
-                    }
-                }
+                wt = resolveWorkType(rec);
+                if (wt === 'full') { valCls = 'm-val-1'; workSum += 1; if (dow === 6) satSum += 1; }
+                else if (wt === 'half') { valCls = 'm-val-05'; workSum += 0.5; if (dow === 6) satSum += 0.5; }
+                else if (wt === 'paid_leave') { valCls = 'm-val-P'; paidLeaveSum += 1; }
+                else if (wt === 'paid_holiday') { valCls = 'm-val-L'; paidLeaveSum += 1; }
             }
-            const cls = code === '0.5' ? 'm-val-05' : `m-val-${code}`;
-            row += `<td class="m-cell ${cls} ${dow === 0 && code === '0' ? 'sun' : ''}" title="${escapeHtml(titleTip)}" onclick="cycleOfficeCell('${s.id}','${ds}')">${code === '0' ? '' : (code + markWarn)}</td>`;
+            row += `<td class="${dow === 0 && wt === 'unpaid' ? 'sun' : ''}">
+                <select class="m-select ${valCls}" onchange="onOfficeSelectChange('${s.id}','${ds}',this.value)">
+                    <option value="unpaid" ${wt === 'unpaid' ? 'selected' : ''}>—</option>
+                    <option value="full" ${wt === 'full' ? 'selected' : ''}>1</option>
+                    <option value="half" ${wt === 'half' ? 'selected' : ''}>0,5</option>
+                    <option value="paid_leave" ${wt === 'paid_leave' ? 'selected' : ''}>P</option>
+                    <option value="paid_holiday" ${wt === 'paid_holiday' ? 'selected' : ''}>L</option>
+                </select>
+            </td>`;
         }
         const satColor = satSum === OFFICE_SAT_QUOTA ? '#065f46' : (satSum > OFFICE_SAT_QUOTA ? '#1d4ed8' : '#b45309');
-        row += `<td><b>${workSum}</b></td><td style="font-weight:800;color:${satColor};">${satSum}/${OFFICE_SAT_QUOTA}</td><td>${paidLeaveSum}</td><td style="color:${lateEarlyCount > 0 ? 'var(--danger)' : 'var(--muted)'};font-weight:700;">${lateEarlyCount}</td><td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum + paidLeaveSum}</td></tr>`;
+        row += `<td><b>${workSum}</b></td><td style="font-weight:800;color:${satColor};">${satSum}/${OFFICE_SAT_QUOTA}</td><td>${paidLeaveSum}</td><td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum + paidLeaveSum}</td></tr>`;
         tbody += row;
     });
     tbody += '</tbody>';
     document.getElementById('officeMatrixTable').innerHTML = thead + tbody;
+    syncTopScrollbar('officeTopScroll', 'officeTopScrollInner', 'officeTableWrap');
 }
 
-function cycleOfficeCell(staffId, dateStr) {
+function onOfficeSelectChange(staffId, dateStr, nextWt) {
     const key = `${dateStr}_${staffId}`;
     const existing = state.attendance[key];
-    const order = ['full', 'half', 'paid_leave', 'paid_holiday', 'unpaid'];
-    let cur = (existing && existing.status === 'approved') ? resolveWorkType(existing) : 'unpaid';
-    const nextWt = order[(order.indexOf(cur) + 1) % order.length];
     const st = state.staff[staffId];
 
     const payload = {
@@ -2794,7 +2829,7 @@ function cycleOfficeCell(staffId, dateStr) {
         workType: nextWt,
         workDays: workTypeToDays(nextWt),
         standbyAllowance: 0,
-        otHours: (existing && existing.otHours) || 0,
+        otHours: 0,
         isHoliday: false,
         siteName: (existing && existing.siteName) || 'Văn phòng',
         status: 'approved',
@@ -2802,47 +2837,46 @@ function cycleOfficeCell(staffId, dateStr) {
         approvedAt: getServerNow().getTime()
     };
     state.attendance[key] = payload;
-    dbSet(`attendance/${key}`, payload).then(() => renderOfficeMatrix());
+    dbSet(`attendance/${key}`, payload).then(() => {
+        renderOfficeMatrix();
+        renderPayrollTable();
+    });
 }
 
 function autoFillOfficeMonth() {
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
     const [year, month] = monthStr.split('-').map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
+    const firstTwoSats = getFirstTwoSaturdays(year, month);
     const officeStaff = getSortedStaff('office', false);
-    if (!confirm(`Chấm đủ công (1) cho các ngày Thứ 2 – Thứ 6 và 2 ngày Thứ 7 trong tháng ${pad2(month)}/${year} cho ${officeStaff.length} nhân sự Văn phòng? (Không ghi đè các ngày đã chấm)`)) return;
+    if (!confirm(`Chấm đủ công (1) cho Thứ 2 – Thứ 6 và 2 ngày Thứ 7 đầu tiên (ngày ${firstTwoSats.join(' & ')}) trong Tháng ${pad2(month)}/${year} cho ${officeStaff.length} nhân sự Văn phòng? (Không ghi đè các ngày đã chấm)`)) return;
 
     const updates = {};
     const now = getServerNow().getTime();
     let count = 0;
     officeStaff.forEach(s => {
-        let satCount = countOfficeSaturdays(s.id, monthStr, false);
         for (let d = 1; d <= daysInMonth; d++) {
             const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
             if (dow === 0) continue; // Bỏ Chủ nhật
+            if (dow === 6 && !firstTwoSats.includes(d)) continue; // Chỉ chấm đúng 2 ngày Thứ 7 đầu tiên trong tháng
             const ds = `${year}-${pad2(month)}-${pad2(d)}`;
             const key = `${ds}_${s.id}`;
             if (state.attendance[key]) continue;
-            if (dow === 6) {
-                if (satCount >= OFFICE_SAT_QUOTA) continue; // Chỉ chấm tối đa 2 Thứ 7 / tháng
-                satCount += 1;
-            }
             const rec = {
                 id: key, date: ds, staffId: s.id, staffName: s.name,
                 workType: 'full', workDays: 1, standbyAllowance: 0, otHours: 0,
-                isHoliday: false, checkIn: '08:30', checkOut: '17:00', lateMin: 0, earlyMin: 0,
-                siteName: 'Văn phòng', status: 'approved',
-                submittedAt: now, approvedAt: now, adminNote: 'Chấm tự động (T2-T6 + 2 T7)'
+                isHoliday: false, siteName: 'Văn phòng', status: 'approved',
+                submittedAt: now, approvedAt: now, adminNote: 'Chấm tự động (T2-T6 + 2 T7 đầu tháng)'
             };
             state.attendance[key] = rec;
             updates[key] = rec;
             count++;
         }
     });
-    if (!count) { showToast('Tất cả các ngày làm việc theo định mức đã có dữ liệu'); return; }
+    if (!count) { showToast('Tất cả các ngày làm việc theo quy định đã có dữ liệu'); return; }
     saveLocalCache();
     (db ? db.ref(`${DB_ROOT}/attendance`).update(updates) : Promise.resolve()).then(() => {
-        showToast(`✅ Đã chấm nhanh ${count} ngày công (T2–T6 + 2 Thứ 7) cho Bộ phận Văn phòng!`);
+        showToast(`✅ Đã chấm nhanh ${count} ngày công (T2–T6 + 2 Thứ 7 đầu tháng)!`);
         renderOfficeMatrix();
         renderPayrollTable();
     });
@@ -3106,7 +3140,7 @@ function computeMonthlyPayroll(monthStr) {
             standbyTotal = standbyDays * STANDBY_ALLOWANCE;
         }
 
-        const gross = salaryTime + salaryOt + standbyTotal + lunchAllowance + approvedExpenses + bonus;
+        const gross = salaryTime + salaryOt + standbyTotal + lunchAllowance + approvedExpenses;
         const net = gross - bhxh - totalAdvance;
 
         return {
@@ -3116,16 +3150,9 @@ function computeMonthlyPayroll(monthStr) {
             totalPaidLeaveHoliday: paidLeaveDays + paidHolidayDays,
             standbyDays, standbyTotal,
             normalOt, holidayOt, totalOt: normalOt + holidayOt,
-            salaryTime, salaryOt, lunchAllowance, approvedExpenses, bonus, bhxh, totalAdvance, gross, net
+            salaryTime, salaryOt, lunchAllowance, approvedExpenses, bhxh, totalAdvance, gross, net
         };
     });
-}
-
-function updateBonus(monthStr, staffId, val) {
-    const key = `${monthStr}_${staffId}`;
-    const num = Number(val) || 0;
-    state.bonuses[key] = num;
-    dbSet(`bonuses/${key}`, num).then(() => renderPayrollTable());
 }
 
 function renderPayrollTable() {
@@ -3137,12 +3164,12 @@ function renderPayrollTable() {
     const fieldRows = rows.filter(r => r.staff.dept !== 'office');
 
     const renderGroup = (title, list) => {
-        if (!list.length) return { html: '', sums: { time: 0, ot: 0, st: 0, lunch: 0, exp: 0, bon: 0, bhxh: 0, adv: 0, net: 0 } };
-        const sums = { time: 0, ot: 0, st: 0, lunch: 0, exp: 0, bon: 0, bhxh: 0, adv: 0, net: 0 };
-        let html = `<tr class="dept-row"><td colspan="16">${title}</td></tr>`;
+        if (!list.length) return { html: '', sums: { time: 0, ot: 0, st: 0, lunch: 0, exp: 0, bhxh: 0, adv: 0, net: 0 } };
+        const sums = { time: 0, ot: 0, st: 0, lunch: 0, exp: 0, bhxh: 0, adv: 0, net: 0 };
+        let html = `<tr class="dept-row"><td colspan="15">${title}</td></tr>`;
         list.forEach(r => {
             sums.time += r.salaryTime; sums.ot += r.salaryOt; sums.st += r.standbyTotal;
-            sums.lunch += r.lunchAllowance; sums.exp += r.approvedExpenses; sums.bon += r.bonus;
+            sums.lunch += r.lunchAllowance; sums.exp += r.approvedExpenses;
             sums.bhxh += r.bhxh; sums.adv += r.totalAdvance; sums.net += r.net;
             html += `
                 <tr>
@@ -3158,7 +3185,6 @@ function renderPayrollTable() {
                     <td class="num">${r.standbyDays > 0 ? `${formatMoney(r.standbyTotal)} <small>(${r.standbyDays} ngày)</small>` : '0'}</td>
                     <td class="num">${formatMoney(r.lunchAllowance)}</td>
                     <td class="num">${formatMoney(r.approvedExpenses)}</td>
-                    <td class="num"><input type="number" class="bonus-input" value="${r.bonus || ''}" placeholder="0" onchange="updateBonus('${monthStr}','${r.staff.id}',this.value)"></td>
                     <td class="num">${formatMoney(r.bhxh)}</td>
                     <td class="num">${formatMoney(r.totalAdvance)}</td>
                     <td class="num" style="font-weight:800;color:var(--primary-dark);">${formatMoney(r.net)}</td>
@@ -3174,7 +3200,6 @@ function renderPayrollTable() {
                 <td class="num">${formatMoney(sums.st)}</td>
                 <td class="num">${formatMoney(sums.lunch)}</td>
                 <td class="num">${formatMoney(sums.exp)}</td>
-                <td class="num">${formatMoney(sums.bon)}</td>
                 <td class="num">${formatMoney(sums.bhxh)}</td>
                 <td class="num">${formatMoney(sums.adv)}</td>
                 <td class="num">${formatMoney(sums.net)}</td>
@@ -3187,7 +3212,7 @@ function renderPayrollTable() {
     const g2 = renderGroup('II. BỘ PHẬN KỸ THUẬT CÔNG TRÌNH', fieldRows);
     const tot = {
         time: g1.sums.time + g2.sums.time, ot: g1.sums.ot + g2.sums.ot, st: g1.sums.st + g2.sums.st,
-        lunch: g1.sums.lunch + g2.sums.lunch, exp: g1.sums.exp + g2.sums.exp, bon: g1.sums.bon + g2.sums.bon,
+        lunch: g1.sums.lunch + g2.sums.lunch, exp: g1.sums.exp + g2.sums.exp,
         bhxh: g1.sums.bhxh + g2.sums.bhxh, adv: g1.sums.adv + g2.sums.adv, net: g1.sums.net + g2.sums.net
     };
 
@@ -3200,12 +3225,12 @@ function renderPayrollTable() {
             <td class="num">${formatMoney(tot.st)}</td>
             <td class="num">${formatMoney(tot.lunch)}</td>
             <td class="num">${formatMoney(tot.exp)}</td>
-            <td class="num">${formatMoney(tot.bon)}</td>
             <td class="num">${formatMoney(tot.bhxh)}</td>
             <td class="num">${formatMoney(tot.adv)}</td>
             <td class="num" style="color:var(--danger);font-size:0.95rem;">${formatMoney(tot.net)}</td>
         </tr>
     `;
+    syncTopScrollbar('payrollTopScroll', 'payrollTopScrollInner', 'payrollTableWrap');
 }
 
 function exportExcelWorkbook() {
@@ -3223,7 +3248,7 @@ function exportExcelWorkbook() {
         ['CÔNG TY TNHH ĐẦU TƯ XÂY DỰNG THIÊN SƠN'],
         [`BẢNG LƯƠNG SƠN CÔNG NGHIỆP - THÁNG ${pad2(month)}/${year}`],
         [],
-        ['STT', 'Họ và tên', 'Bộ phận', 'Chức vụ', 'Lương CB', 'Công chuẩn', 'Công thực tế', 'Phép/Lễ hưởng lương', 'Lương thời gian', 'Giờ tăng ca', 'Tiền tăng ca', 'Ngày chờ việc', 'Hỗ trợ chờ việc (120.000đ)', 'Phụ cấp ăn trưa', 'Chi phí mua ngoài', 'Thưởng % DT', 'Tổng thu nhập', 'BHXH (10,5%)', 'Tạm ứng', 'Thu nhập thực lĩnh']
+        ['STT', 'Họ và tên', 'Bộ phận', 'Chức vụ', 'Lương CB', 'Công chuẩn', 'Công thực tế', 'Phép/Lễ hưởng lương', 'Lương thời gian', 'Giờ tăng ca', 'Tiền tăng ca', 'Ngày chờ việc', 'Hỗ trợ chờ việc (120.000đ)', 'Phụ cấp ăn trưa', 'Chi phí mua ngoài', 'Tổng thu nhập', 'BHXH (10,5%)', 'Tạm ứng', 'Thu nhập thực lĩnh']
     ];
     const pushRows = (label, list) => {
         s1.push([label]);
@@ -3233,7 +3258,7 @@ function exportExcelWorkbook() {
                 r.staff.dailyRate, r.stdDays, r.totalActualWork, r.totalPaidLeaveHoliday,
                 Math.round(r.salaryTime), r.totalOt, Math.round(r.salaryOt),
                 r.standbyDays, Math.round(r.standbyTotal), Math.round(r.lunchAllowance),
-                Math.round(r.approvedExpenses), Math.round(r.bonus), Math.round(r.gross),
+                Math.round(r.approvedExpenses), Math.round(r.gross),
                 r.bhxh, Math.round(r.totalAdvance), Math.round(r.net)
             ]);
         });
@@ -3447,6 +3472,13 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(() => {
         if (currentUser && currentUser.role === 'STAFF') renderTechDaily();
     }, 30000);
+
+    window.addEventListener('resize', () => {
+        if (currentUser && currentUser.role === 'ADMIN') {
+            syncTopScrollbar('officeTopScroll', 'officeTopScrollInner', 'officeTableWrap');
+            syncTopScrollbar('payrollTopScroll', 'payrollTopScrollInner', 'payrollTableWrap');
+        }
+    });
 });
 </script>
 </body>
