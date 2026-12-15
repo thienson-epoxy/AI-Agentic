@@ -23,12 +23,18 @@
 ## 2. Hướng dẫn cho Kỹ thuật viên (trên điện thoại)
 
 1. **Đăng nhập 1 lần duy nhất**: Mở app ➔ chạm vào tên mình ➔ bấm 4 số PIN. Điện thoại sẽ **tự nhớ đăng nhập**, lần sau mở lên là dùng luôn.
-2. **Nguyên tắc giờ chót (BẮT BUỘC)**:
+2. **Nguyên tắc giờ chót & không chấm công (BẮT BUỘC)**:
    - Công và chi phí của ngày nào phải gửi **muộn nhất là 12:00 trưa ngày hôm sau** (tính theo giờ chuẩn máy chủ, không thể chỉnh lùi giờ điện thoại).
-   - Quá 12:00 trưa: App **tự động KHÓA**, không cho chấm nữa và **không được tính công/chi phí**.
+   - **Không chấm công** (hoặc quá 12:00 trưa) = **Nghỉ không lương, không hỗ trợ phí sinh hoạt**.
 3. **Cách báo hằng ngày (chỉ mất 15 giây)**:
    - Chọn thẻ **Hôm nay** hoặc **Hôm qua** (nếu chưa qua 12h trưa).
-   - **Bước 1 — Chấm công**: Chạm `Đủ công (1)` / `Nửa công (0.5)` / `Nghỉ (0)` ➔ chọn giờ tăng ca (`0h`, `1h`, `1.5h`...) ➔ nhập **Tên công trình** ➔ bấm **`GỬI CHẤM CÔNG`**.
+   - **Bước 1 — Chấm công**: Chọn 1 trong 4 nút:
+     - `✅ Đủ công (1 ngày)`
+     - `🌗 Nửa công (0.5 ngày)`
+     - `⏳ Nghỉ chờ việc (Hỗ trợ 120k/người)` — dùng khi nghỉ gián đoạn, chờ thi công (cần Kế toán duyệt).
+     - `❌ Nghỉ phép (Không lương)`
+   - **Giờ tăng ca (nếu có)**: Chạm chọn trực tiếp trên 1 dòng từ `0.5h` đến `4h` (chạm lại lần nữa để bỏ chọn nếu không tăng ca).
+   - Nhập **Tên công trình** ➔ bấm **`GỬI CHẤM CÔNG`**.
    - **Bước 2 — Báo chi phí mua ngoài (nếu có)**: Bấm **`THÊM KHOẢN CHI PHÍ`** ➔ chọn loại chi (`Đổ xăng`, `Mua vật tư lẻ`, `Sửa xe/máy`, `Ship đồ`, `Nhà nghỉ`, `Khác`) ➔ nhập số tiền ➔ **chụp ảnh hóa đơn** ➔ bấm **`GỬI KHOẢN CHI PHÍ`**.
 4. **Xem lại tháng**: Chạm tab **`Lịch sử tháng`** ở đáy màn hình để xem tổng công, tăng ca và chi phí đã được Kế toán duyệt.
 
