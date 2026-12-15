@@ -896,16 +896,16 @@
                 <div class="form-group" id="otSectionWrap">
                     <label class="field-label">Giờ tăng ca (nếu có — chạm lại để bỏ chọn):</label>
                     <div class="ot-row" id="otChips">
-                        <button type="button" class="ot-chip" data-ot="0.5" onclick="toggleOtVal(0.5)">0.5h</button>
-                        <button type="button" class="ot-chip" data-ot="1" onclick="toggleOtVal(1)">1h</button>
-                        <button type="button" class="ot-chip" data-ot="1.5" onclick="toggleOtVal(1.5)">1.5h</button>
-                        <button type="button" class="ot-chip" data-ot="2" onclick="toggleOtVal(2)">2h</button>
-                        <button type="button" class="ot-chip" data-ot="2.5" onclick="toggleOtVal(2.5)">2.5h</button>
-                        <button type="button" class="ot-chip" data-ot="3" onclick="toggleOtVal(3)">3h</button>
-                        <button type="button" class="ot-chip" data-ot="3.5" onclick="toggleOtVal(3.5)">3.5h</button>
-                        <button type="button" class="ot-chip" data-ot="4" onclick="toggleOtVal(4)">4h</button>
+                        <button type="button" class="ot-chip" data-ot="0.5" onclick="toggleOtVal(0.5)">0,5g</button>
+                        <button type="button" class="ot-chip" data-ot="1" onclick="toggleOtVal(1)">1g</button>
+                        <button type="button" class="ot-chip" data-ot="1.5" onclick="toggleOtVal(1.5)">1,5g</button>
+                        <button type="button" class="ot-chip" data-ot="2" onclick="toggleOtVal(2)">2g</button>
+                        <button type="button" class="ot-chip" data-ot="2.5" onclick="toggleOtVal(2.5)">2,5g</button>
+                        <button type="button" class="ot-chip" data-ot="3" onclick="toggleOtVal(3)">3g</button>
+                        <button type="button" class="ot-chip" data-ot="3.5" onclick="toggleOtVal(3.5)">3,5g</button>
+                        <button type="button" class="ot-chip" data-ot="4" onclick="toggleOtVal(4)">4g</button>
                     </div>
-                    <input type="number" step="0.5" min="0" max="16" id="inputOtCustom" class="input" placeholder="Hoặc nhập số giờ tăng ca khác (vd: 4.5)" oninput="onOtCustomInput()">
+                    <input type="number" step="0.5" min="0" max="16" id="inputOtCustom" class="input" placeholder="Hoặc nhập số giờ tăng ca khác (vd: 4,5)" oninput="onOtCustomInput()">
                 </div>
 
                 <div class="form-group" id="siteSectionWrap">
@@ -951,7 +951,7 @@
             <div class="card">
                 <div class="flex-between">
                     <span style="font-weight:800;">Chọn tháng xem lại:</span>
-                    <input type="month" id="techHistoryMonth" class="input" style="width:auto;padding:8px 12px;" onchange="renderTechHistory()">
+                    <select id="techHistoryMonth" class="select" style="width:auto;padding:8px 14px;font-weight:700;" onchange="renderTechHistory()"></select>
                 </div>
             </div>
 
@@ -1007,7 +1007,7 @@
             <div class="flex-between">
                 <div class="flex-gap">
                     <span style="font-weight:800;color:var(--primary-dark);">📅 Kỳ lương đang xem:</span>
-                    <input type="month" id="adminMonthFilter" class="input" style="width:auto;padding:7px 12px;font-weight:700;" onchange="onAdminMonthChange()">
+                    <select id="adminMonthFilter" class="select" style="width:auto;padding:7px 14px;font-weight:700;" onchange="onAdminMonthChange()"></select>
                     <select id="adminDeptFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="renderAdminApprovals()">
                         <option value="ALL">Tất cả bộ phận</option>
                         <option value="field">👷 Kỹ thuật công trình</option>
@@ -1019,7 +1019,7 @@
                 </div>
                 <div class="flex-gap">
                     <button class="btn btn-primary btn-sm" onclick="openAdminManualModal()">➕ Chấm hộ / Bổ sung</button>
-                    <button class="btn btn-success btn-sm" onclick="exportExcelWorkbook()">📥 Xuất Excel (4 Sheet)</button>
+                    <button class="btn btn-success btn-sm" onclick="exportExcelWorkbook()">📥 Xuất Excel (4 bảng)</button>
                 </div>
             </div>
         </div>
@@ -1054,7 +1054,7 @@
                 <div class="card-title">
                     <div>
                         <span>🏢 Bảng chấm công Bộ phận Văn phòng — Tháng <span id="lblOfficeMonth"></span></span>
-                        <div class="text-muted" style="font-weight:500;margin-top:2px;">Quy định: Vào trước <b>08:30</b> · Ra sau <b>17:00</b> · <b>Thứ 7 làm 2 tuần/tháng</b> · Bấm ô để đổi: <b>1</b> ➔ <b>0.5</b> ➔ <b>P</b> ➔ <b>L</b> ➔ <b>0</b> (rê chuột xem giờ vào/ra)</div>
+                        <div class="text-muted" style="font-weight:500;margin-top:2px;">Quy định: Vào trước <b>08:30</b> · Ra sau <b>17:00</b> · <b>Thứ 7 làm 2 tuần/tháng</b> · Bấm ô để đổi: <b>1</b> ➔ <b>0,5</b> ➔ <b>P</b> ➔ <b>L</b> ➔ <b>0</b> (rê chuột xem giờ vào/ra)</div>
                     </div>
                     <div class="flex-gap">
                         <label style="font-size:0.84rem;font-weight:700;">Công chuẩn tháng:</label>
@@ -1080,7 +1080,8 @@
                     </div>
                     <div class="form-group">
                         <label class="field-label">Ngày tạm ứng:</label>
-                        <input type="date" id="advDate" class="input">
+                        <input type="hidden" id="advDate">
+                        <div id="advDatePicker" style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;"></div>
                     </div>
                     <div class="form-group">
                         <label class="field-label">Số tiền tạm ứng (VNĐ):</label>
@@ -1094,7 +1095,7 @@
                     </div>
                     <div class="form-group">
                         <label class="field-label">Nội dung:</label>
-                        <input type="text" id="advNote" class="input" placeholder="Vd: Tạm ứng lương T12/2026">
+                        <input type="text" id="advNote" class="input" placeholder="Vd: Tạm ứng lương Tháng 12/2026">
                     </div>
                     <button class="btn btn-primary btn-block" onclick="saveAdvance()">💾 Lưu khoản tạm ứng</button>
                 </div>
@@ -1116,7 +1117,7 @@
                         <div style="font-weight:800;font-size:1.08rem;">📊 Bảng lương Tổng hợp Sơn Công Nghiệp — Tháng <span id="lblPayrollMonth"></span></div>
                         <div class="text-muted">Bao gồm <b>I. Bộ phận Văn phòng</b> (kể cả Trần Đại Vương) & <b>II. Bộ phận Kỹ thuật công trình</b> · Chỉ tính các khoản đã <b>DUYỆT</b></div>
                     </div>
-                    <button class="btn btn-success" onclick="exportExcelWorkbook()">📥 Xuất Excel chuẩn 4 Sheet</button>
+                    <button class="btn btn-success" onclick="exportExcelWorkbook()">📥 Xuất Excel chuẩn (4 bảng)</button>
                 </div>
 
                 <div class="table-wrap mt-2">
@@ -1132,7 +1133,7 @@
                                 <th class="num">Lương TG</th>
                                 <th class="num">Giờ TC</th>
                                 <th class="num">Tiền TC</th>
-                                <th class="num">Chờ việc (120k)</th>
+                                <th class="num">Chờ việc (120.000đ)</th>
                                 <th class="num">Ăn trưa</th>
                                 <th class="num">Chi phí duyệt</th>
                                 <th class="num">Thưởng DT</th>
@@ -1172,8 +1173,8 @@
 
                     <div class="card">
                         <div class="card-title">💾 Sao lưu dữ liệu</div>
-                        <p class="text-muted">Tải toàn bộ dữ liệu chấm công, chi phí, tạm ứng về máy tính dạng file JSON để lưu trữ an toàn.</p>
-                        <button class="btn btn-outline" onclick="backupJson()">⬇️ Tải file sao lưu (.json)</button>
+                        <p class="text-muted">Tải toàn bộ dữ liệu chấm công, chi phí, tạm ứng về máy tính để lưu trữ an toàn.</p>
+                        <button class="btn btn-outline" onclick="backupJson()">⬇️ Tải tệp sao lưu dữ liệu</button>
                     </div>
                 </div>
 
@@ -1226,7 +1227,7 @@
                     <button type="button" class="chip active" data-cat="Đổ xăng" onclick="selectExpCat(this)">⛽ Đổ xăng</button>
                     <button type="button" class="chip" data-cat="Mua vật tư lẻ" onclick="selectExpCat(this)">🔧 Mua vật tư lẻ</button>
                     <button type="button" class="chip" data-cat="Sửa xe / sửa máy" onclick="selectExpCat(this)">🛵 Sửa xe/máy</button>
-                    <button type="button" class="chip" data-cat="Tiền ship đồ" onclick="selectExpCat(this)">📦 Ship đồ</button>
+                    <button type="button" class="chip" data-cat="Vận chuyển / gửi đồ" onclick="selectExpCat(this)">📦 Vận chuyển</button>
                     <button type="button" class="chip" data-cat="Nhà nghỉ" onclick="selectExpCat(this)">🏨 Nhà nghỉ</button>
                     <button type="button" class="chip" data-cat="Chi phí khác" onclick="selectExpCat(this)">📝 Khác</button>
                 </div>
@@ -1235,11 +1236,11 @@
                 <label class="field-label">Số tiền đã chi (VNĐ):</label>
                 <input type="number" inputmode="numeric" id="expAmount" class="input" placeholder="Nhập số tiền, vd: 60000">
                 <div class="chip-group mt-2">
-                    <button type="button" class="chip" onclick="setExpAmount(50000)">50k</button>
-                    <button type="button" class="chip" onclick="setExpAmount(60000)">60k</button>
-                    <button type="button" class="chip" onclick="setExpAmount(70000)">70k</button>
-                    <button type="button" class="chip" onclick="setExpAmount(100000)">100k</button>
-                    <button type="button" class="chip" onclick="setExpAmount(200000)">200k</button>
+                    <button type="button" class="chip" onclick="setExpAmount(50000)">50.000đ</button>
+                    <button type="button" class="chip" onclick="setExpAmount(60000)">60.000đ</button>
+                    <button type="button" class="chip" onclick="setExpAmount(70000)">70.000đ</button>
+                    <button type="button" class="chip" onclick="setExpAmount(100000)">100.000đ</button>
+                    <button type="button" class="chip" onclick="setExpAmount(200000)">200.000đ</button>
                 </div>
             </div>
             <div class="form-group">
@@ -1275,14 +1276,15 @@
             </div>
             <div class="form-group" id="manualDateWrap" style="display:none;">
                 <label class="field-label">Ngày làm việc:</label>
-                <input type="date" id="manualDateInput" class="input">
+                <input type="hidden" id="manualDateInput">
+                <div id="manualDateInputPicker" style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;"></div>
             </div>
 
             <div class="form-group">
                 <label class="field-label">Trạng thái chấm công:</label>
                 <select id="editAttWork" class="select">
                     <option value="full">✅ Đủ công (1 ngày)</option>
-                    <option value="half">🌗 Nửa công (0.5 ngày)</option>
+                    <option value="half">🌗 Nửa công (0,5 ngày)</option>
                     <option value="standby">⏳ Nghỉ chờ việc (Hỗ trợ 120.000đ — KTV)</option>
                     <option value="paid_leave">🟣 Nghỉ phép hưởng lương (P — Văn phòng)</option>
                     <option value="paid_holiday">🔵 Nghỉ lễ hưởng lương (L — Văn phòng)</option>
@@ -1291,12 +1293,12 @@
             </div>
             <div class="form-row-2">
                 <div class="form-group">
-                    <label class="field-label">Giờ bắt đầu (VP, trước 08:30):</label>
-                    <input type="time" id="editAttCheckIn" class="input">
+                    <label class="field-label">Giờ bắt đầu (24h, trước 08:30):</label>
+                    <input type="text" maxlength="5" id="editAttCheckIn" class="input" placeholder="Vd: 08:25">
                 </div>
                 <div class="form-group">
-                    <label class="field-label">Giờ kết thúc (VP, sau 17:00):</label>
-                    <input type="time" id="editAttCheckOut" class="input">
+                    <label class="field-label">Giờ kết thúc (24h, sau 17:00):</label>
+                    <input type="text" maxlength="5" id="editAttCheckOut" class="input" placeholder="Vd: 17:05">
                 </div>
             </div>
             <div class="form-group">
@@ -1583,8 +1585,65 @@ function formatDateVN(dateStr) {
     if (!dateStr) return '';
     const [y, m, d] = dateStr.split('-').map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d, 5, 0, 0));
-    const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    const days = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
     return `${days[dt.getUTCDay()]}, ${pad2(d)}/${pad2(m)}`;
+}
+
+function populateVietnameseMonthSelects() {
+    const nowP = getVNParts(getServerNow());
+    const options = [];
+    // Tạo danh sách từ 5 tháng tới lùi về 12 tháng trước (100% Tiếng Việt)
+    for (let offset = 5; offset >= -12; offset--) {
+        const dt = new Date(Date.UTC(nowP.y, nowP.m - 1 + offset, 1, 5, 0, 0));
+        const yy = dt.getUTCFullYear();
+        const mm = dt.getUTCMonth() + 1;
+        const val = `${yy}-${pad2(mm)}`;
+        options.push(`<option value="${val}">Tháng ${pad2(mm)}/${yy}</option>`);
+    }
+    const html = options.join('');
+    ['techHistoryMonth', 'adminMonthFilter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = html;
+        el.value = prev || getVNMonthStr();
+    });
+}
+
+function setVNDatePicker(baseId, dateStr) {
+    const ds = dateStr || getVNDateStr(0);
+    const [y, m, d] = ds.split('-').map(Number);
+    const hiddenEl = document.getElementById(baseId);
+    const wrap = document.getElementById(`${baseId}Picker`);
+    if (hiddenEl) hiddenEl.value = ds;
+    if (!wrap) return;
+
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const dayOpts = Array.from({ length: daysInMonth }, (_, i) => {
+        const v = i + 1;
+        return `<option value="${v}" ${v === d ? 'selected' : ''}>Ngày ${pad2(v)}</option>`;
+    }).join('');
+    const monthOpts = Array.from({ length: 12 }, (_, i) => {
+        const v = i + 1;
+        return `<option value="${v}" ${v === m ? 'selected' : ''}>Tháng ${pad2(v)}</option>`;
+    }).join('');
+    const yearOpts = [2025, 2026, 2027, 2028].map(yy => `<option value="${yy}" ${yy === y ? 'selected' : ''}>Năm ${yy}</option>`).join('');
+
+    wrap.innerHTML = `
+        <select class="select" style="padding:10px 6px;font-size:0.88rem;" id="${baseId}_d" onchange="syncVNDatePicker('${baseId}')">${dayOpts}</select>
+        <select class="select" style="padding:10px 6px;font-size:0.88rem;" id="${baseId}_m" onchange="syncVNDatePicker('${baseId}')">${monthOpts}</select>
+        <select class="select" style="padding:10px 6px;font-size:0.88rem;" id="${baseId}_y" onchange="syncVNDatePicker('${baseId}')">${yearOpts}</select>
+    `;
+}
+
+function syncVNDatePicker(baseId) {
+    const y = Number(document.getElementById(`${baseId}_y`).value);
+    const m = Number(document.getElementById(`${baseId}_m`).value);
+    let d = Number(document.getElementById(`${baseId}_d`).value);
+    const maxD = new Date(y, m, 0).getDate();
+    if (d > maxD) d = maxD;
+    const ds = `${y}-${pad2(m)}-${pad2(d)}`;
+    setVNDatePicker(baseId, ds);
 }
 
 function formatDateDMY(dateStr) {
@@ -1860,6 +1919,8 @@ function enterAppView() {
     document.getElementById('viewLogin').classList.add('hidden');
     document.getElementById('btnLogout').classList.remove('hidden');
 
+    populateVietnameseMonthSelects();
+
     if (currentUser.role === 'STAFF' || currentUser.role === 'TECH') {
         currentUser.role = 'STAFF';
         document.body.classList.remove('desktop-admin');
@@ -1880,7 +1941,7 @@ function enterAppView() {
         document.getElementById('viewAdmin').classList.remove('hidden');
         document.getElementById('headerSub').textContent = 'Cổng Kế toán / Quản trị — Duyệt công & Bảng lương';
         document.getElementById('adminMonthFilter').value = getVNMonthStr();
-        document.getElementById('advDate').value = getVNDateStr(0);
+        setVNDatePicker('advDate', getVNDateStr(0));
         populateAdminStaffSelects();
         switchAdminTab(activeAdminTab || 'approve');
     }
@@ -2795,7 +2856,7 @@ function openAdminManualModal() {
     document.getElementById('manualDateWrap').style.display = 'block';
     document.getElementById('editAttStaffId').value = '';
     document.getElementById('editAttDate').value = '';
-    document.getElementById('manualDateInput').value = getVNDateStr(-1);
+    setVNDatePicker('manualDateInput', getVNDateStr(-1));
     document.getElementById('editAttWork').value = 'full';
     document.getElementById('editAttCheckIn').value = '';
     document.getElementById('editAttCheckOut').value = '';
@@ -3021,9 +3082,9 @@ function renderPayrollTable() {
                     <td class="num">${r.totalActualWork}${r.holidayWorkDays > 0 ? ` <small>(${r.holidayWorkDays} lễ)</small>` : ''}</td>
                     <td class="num">${r.totalPaidLeaveHoliday || 0}</td>
                     <td class="num">${formatMoney(r.salaryTime)}</td>
-                    <td class="num">${r.totalOt > 0 ? r.totalOt + 'h' : '0'}</td>
+                    <td class="num">${r.totalOt > 0 ? r.totalOt + ' giờ' : '0'}</td>
                     <td class="num">${formatMoney(r.salaryOt)}</td>
-                    <td class="num">${r.standbyDays > 0 ? `${formatMoney(r.standbyTotal)} <small>(${r.standbyDays}d)</small>` : '0'}</td>
+                    <td class="num">${r.standbyDays > 0 ? `${formatMoney(r.standbyTotal)} <small>(${r.standbyDays} ngày)</small>` : '0'}</td>
                     <td class="num">${formatMoney(r.lunchAllowance)}</td>
                     <td class="num">${formatMoney(r.approvedExpenses)}</td>
                     <td class="num"><input type="number" class="bonus-input" value="${r.bonus || ''}" placeholder="0" onchange="updateBonus('${monthStr}','${r.staff.id}',this.value)"></td>
@@ -3086,12 +3147,12 @@ function exportExcelWorkbook() {
     const fieldRows = rows.filter(r => r.staff.dept !== 'office');
     const wb = XLSX.utils.book_new();
 
-    // SHEET 1: Bảng lương
+    // BẢNG 1: Bảng lương
     const s1 = [
         ['CÔNG TY TNHH ĐẦU TƯ XÂY DỰNG THIÊN SƠN'],
         [`BẢNG LƯƠNG SƠN CÔNG NGHIỆP - THÁNG ${pad2(month)}/${year}`],
         [],
-        ['STT', 'Họ và tên', 'Bộ phận', 'Chức vụ', 'Lương CB', 'Công chuẩn', 'Công thực tế', 'Phép/Lễ hưởng lương', 'Lương thời gian', 'Giờ TC', 'Tiền tăng ca', 'Ngày chờ việc', 'Hỗ trợ chờ việc (120k)', 'Phụ cấp ăn trưa', 'Chi phí mua ngoài', 'Thưởng % DT', 'Tổng thu nhập', 'BHXH (10.5%)', 'Tạm ứng', 'Thu nhập thực lĩnh']
+        ['STT', 'Họ và tên', 'Bộ phận', 'Chức vụ', 'Lương CB', 'Công chuẩn', 'Công thực tế', 'Phép/Lễ hưởng lương', 'Lương thời gian', 'Giờ tăng ca', 'Tiền tăng ca', 'Ngày chờ việc', 'Hỗ trợ chờ việc (120.000đ)', 'Phụ cấp ăn trưa', 'Chi phí mua ngoài', 'Thưởng % DT', 'Tổng thu nhập', 'BHXH (10,5%)', 'Tạm ứng', 'Thu nhập thực lĩnh']
     ];
     const pushRows = (label, list) => {
         s1.push([label]);
@@ -3108,13 +3169,13 @@ function exportExcelWorkbook() {
     };
     pushRows('I. BỘ PHẬN VĂN PHÒNG', officeRows);
     pushRows('II. BỘ PHẬN KỸ THUẬT CÔNG TRÌNH', fieldRows);
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), `Bang_luong_T${pad2(month)}`);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), `Bảng lương T${pad2(month)}`);
 
-    // SHEET 2: Bảng chấm công ngày
+    // BẢNG 2: Bảng chấm công ngày
     const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => i + 1);
     const s2 = [
         [`BẢNG CHẤM CÔNG - THÁNG ${pad2(month)}/${year}`],
-        ['Ký hiệu: 1 = Đủ công | 0.5 = Nửa công | P = Nghỉ phép hưởng lương | L = Nghỉ lễ | CV = Nghỉ chờ việc (120k) | 0 = Nghỉ không lương'],
+        ['Ký hiệu: 1 = Đủ công | 0,5 = Nửa công | P = Nghỉ phép hưởng lương | L = Nghỉ lễ | CV = Nghỉ chờ việc (120.000đ) | 0 = Nghỉ không lương'],
         ['STT', 'Họ và tên', 'Bộ phận', ...dayHeaders, 'Tổng công đi làm', 'Phép/Lễ', 'Ngày chờ việc']
     ];
     rows.forEach((r, i) => {
@@ -3134,9 +3195,9 @@ function exportExcelWorkbook() {
         line.push(r.totalActualWork, r.totalPaidLeaveHoliday, r.standbyDays);
         s2.push(line);
     });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2), `Cham_cong_T${pad2(month)}`);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2), `Chấm công T${pad2(month)}`);
 
-    // SHEET 3: Bảng tăng ca
+    // BẢNG 3: Bảng tăng ca
     const s3 = [
         [`BẢNG CHẤM CÔNG TĂNG CA (THEO GIỜ) - THÁNG ${pad2(month)}/${year}`],
         [],
@@ -3152,9 +3213,9 @@ function exportExcelWorkbook() {
         line.push(r.totalOt);
         s3.push(line);
     });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3), `Tang_ca_T${pad2(month)}`);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3), `Tăng ca T${pad2(month)}`);
 
-    // SHEET 4: Chi phí mua ngoài & Tạm ứng
+    // BẢNG 4: Chi phí mua ngoài & Tạm ứng
     const s4 = [[`BẢNG CHI PHÍ MUA NGOÀI & TẠM ỨNG - THÁNG ${pad2(month)}/${year}`], []];
     rows.forEach(r => {
         s4.push([`${r.staff.name.toUpperCase()} (${r.staff.dept === 'office' ? 'Văn phòng' : 'Kỹ thuật'})`]);
@@ -3166,10 +3227,10 @@ function exportExcelWorkbook() {
         s4.push(['Tổng', '', r.approvedExpenses, r.totalAdvance, `Chênh lệch: ${formatMoney(r.approvedExpenses - r.totalAdvance)}đ`]);
         s4.push([]);
     });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s4), 'Chi_phi_mua_ngoai');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s4), 'Chi phí mua ngoài');
 
     XLSX.writeFile(wb, `Bang_luong_SonCongNghiep_T${pad2(month)}_${year}.xlsx`);
-    showToast('✅ Đã xuất file Excel 4 sheet (Văn phòng + Kỹ thuật)!');
+    showToast('✅ Đã xuất tệp Excel 4 bảng (Văn phòng + Kỹ thuật)!');
 }
 
 /* ==================== SETTINGS & STAFF ==================== */
@@ -3288,7 +3349,7 @@ function backupJson() {
     a.download = `SaoLuu_ChamCong_SonCongNghiep_${getVNDateStr(0)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('✅ Đã tải file sao lưu JSON');
+    showToast('✅ Đã tải tệp sao lưu dữ liệu');
 }
 
 /* ==================== MODAL & UTILS ==================== */
@@ -3299,6 +3360,7 @@ function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ 
 /* ==================== BOOTSTRAP ==================== */
 window.addEventListener('DOMContentLoaded', () => {
     initFirebase();
+    populateVietnameseMonthSelects();
     renderLoginStaff();
     try {
         const saved = localStorage.getItem(SESSION_KEY);
