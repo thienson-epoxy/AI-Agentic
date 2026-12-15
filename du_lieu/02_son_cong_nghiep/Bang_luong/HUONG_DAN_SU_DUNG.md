@@ -47,10 +47,12 @@
 Giao diện tự động mở rộng toàn màn hình máy tính (tới `1640px`), có thanh menu ngang trên cùng gồm **5 tab**:
 
 1. **`✅ Duyệt hằng ngày`**: Bố cục **2 cột song song** (trái: Chấm công & Tăng ca · phải: Chi phí mua ngoài), lọc được theo Bộ phận / Nhân sự / Tháng. Duyệt 1 chạm, đánh dấu Lễ (`×200%/×300%`), Sửa, Từ chối hoặc Chấm hộ.
-2. **`🏢 Chấm công Văn phòng`**: Ma trận chấm công cả tháng (ngày 1–31) cho 4 nhân sự Văn phòng (gồm Trần Đại Vương).
-   - Bấm **`⚡ Chấm nhanh T2–T7 cả tháng`** để điền đủ công trong 1 click.
+2. **`🏢 Chấm công Văn phòng`**:
+   - **Quy định giờ làm việc**: Bắt đầu trước **08:30**, kết thúc sau **17:00**; **Thứ 7 làm giờ như ngày thường nhưng chỉ làm 2 tuần/tháng**.
+   - Nhân sự Văn phòng mở app có sẵn 2 nút **`🟢 Bắt đầu`** và **`🔵 Kết thúc`** (tự ghi giờ chuẩn máy chủ, tự tính số phút đi muộn / về sớm và bộ đếm `Thứ 7 tháng này: X / 2`).
+   - Trên ma trận chấm công tháng (ngày 1–31): hiển thị cột **`T7 (2/th)`** và **`Muộn/Sớm`**; rê chuột vào ô ngày để xem chi tiết giờ Vào – Ra; bấm **`⚡ Chấm nhanh T2–T6 + 2 Thứ 7`** để điền nhanh cả tháng.
    - Bấm vào từng ô ngày để xoay vòng: `1` (Đi làm) ➔ `0.5` (Nửa ngày) ➔ `P` (Nghỉ phép hưởng lương) ➔ `L` (Nghỉ lễ hưởng lương) ➔ `0` (Nghỉ không lương).
-   - Chỉnh được **Công chuẩn của từng tháng** (25 hoặc 26 ngày).
+   - Chỉnh được **Công chuẩn của từng tháng** (mặc định 24 ngày).
 3. **`💵 Tạm ứng`**: Ghi nhận khoản tạm ứng lương (`TIỀN NHẬN`) cho cả Văn phòng & Kỹ thuật.
 4. **`📊 Bảng lương & Xuất Excel`**: Bảng lương mở rộng chiều ngang hiển thị đầy đủ tất cả các cột cho cả **I. Bộ phận Văn phòng** & **II. Bộ phận Kỹ thuật công trình** (nhập trực tiếp được cột *Thưởng % DT*), kèm nút **`📥 Xuất Excel chuẩn 4 Sheet`**.
 5. **`⚙️ Cài đặt nhân sự`**: Thêm/sửa/đóng băng nhân sự, đổi PIN, bật/tắt bắt buộc ảnh hóa đơn, sao lưu JSON.
