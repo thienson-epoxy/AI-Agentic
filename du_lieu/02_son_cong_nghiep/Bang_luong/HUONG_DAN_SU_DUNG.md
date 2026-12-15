@@ -1,65 +1,56 @@
-# HƯỚNG DẪN SỬ DỤNG APP CHẤM CÔNG & CHI PHÍ KỸ THUẬT (SƠN CÔNG NGHIỆP)
+# HƯỚNG DẪN SỬ DỤNG APP CHẤM CÔNG & BẢNG LƯƠNG (SƠN CÔNG NGHIỆP)
 
 > **File App:** `cham-cong-cong-nghiep.html`  
-> **Đối tượng áp dụng:** 4 Kỹ thuật viên thi công công trình + Bộ phận Kế toán  
-> **Chi phí vận hành:** **0 đồng** (dùng chung Firebase Realtime Database của Thiên Sơn Epoxy tại nhánh riêng `son_cong_nghiep/cham_cong_v1`, ảnh hóa đơn tự nén nhẹ ~60–100KB ngay trên điện thoại).
+> **Đối tượng áp dụng:** Bộ phận Văn phòng (4 nhân sự, gồm Trần Đại Vương) + Bộ phận Kỹ thuật công trình (4 nhân sự) + Cổng Kế toán / Quản trị  
+> **Chi phí vận hành:** **0 đồng** (Firebase Realtime Database sẵn có của Thiên Sơn Epoxy tại nhánh riêng `son_cong_nghiep/cham_cong_v1`, ảnh hóa đơn tự nén nhẹ ~60–100KB).
 
 ---
 
 ## 1. Tài khoản & Mã PIN mặc định
 
-| Vai trò | Họ và tên | Lương ngày | BHXH (10.5%) | Mã PIN mặc định |
-|---|---|---:|---:|:---:|
-| Kỹ thuật | **Mạch Văn Khanh** | 650.000đ | 557.550đ | `1111` |
-| Kỹ thuật | **Lê Ngọc Hường** | 600.000đ | 557.550đ | `2222` |
-| Kỹ thuật | **Ngân Văn Tuấn** | 500.000đ | 557.550đ | `3333` |
-| Kỹ thuật | **Mạch Văn Khải** | 650.000đ | 557.550đ | `4444` |
-| **Kế toán / Quản trị** | **Ms Hà / Boss** | — | — | `9999` |
+### I. Bộ phận Văn phòng (Lương tháng — Công chuẩn mặc định 25 ngày/tháng)
+| Họ và tên | Chức vụ | Lương CB / tháng | Phụ cấp ăn trưa | BHXH (10.5%) | Mã PIN |
+|---|---|---:|---:|---:|:---:|
+| **Bùi Thị Hà** | Kế toán | 11.000.000đ | 30.000đ/ngày làm | 682.500đ | `5555` |
+| **Triệu Thị Diệu Thúy** | NVKD | 12.000.000đ | 840.000đ/tháng | 840.000đ | `6666` |
+| **Hoàng Phi Khanh** | NVKD | 11.000.000đ | 0đ | 557.550đ | `7777` |
+| **Trần Đại Vương** | Kỹ thuật VP | 15.000.000đ | 0đ | 557.550đ | `8888` |
 
-*(Khuyến nghị: Kế toán vào tab **Cài đặt** để đổi mã PIN quản trị `9999` sau khi đưa vào sử dụng chính thức.)*
+### II. Bộ phận Kỹ thuật công trình (Lương ngày)
+| Họ và tên | Chức vụ | Lương CB / ngày | Hỗ trợ chờ việc | BHXH (10.5%) | Mã PIN |
+|---|---|---:|---:|---:|:---:|
+| **Mạch Văn Khanh** | KTV | 650.000đ | 120.000đ/ngày duyệt | 557.550đ | `1111` |
+| **Lê Ngọc Hường** | KTV | 600.000đ | 120.000đ/ngày duyệt | 557.550đ | `2222` |
+| **Ngân Văn Tuấn** | KTV | 500.000đ | 120.000đ/ngày duyệt | 557.550đ | `3333` |
+| **Mạch Văn Khải** | KTV | 650.000đ | 120.000đ/ngày duyệt | 557.550đ | `4444` |
+
+### III. Cổng Kế toán / Quản trị (Ưu tiên Máy tính)
+- **Tài khoản:** `Kế toán / Quản trị` — Mã PIN mặc định: **`9999`** *(nên đổi trong tab Cài đặt sau khi triển khai)*.
 
 ---
 
-## 2. Hướng dẫn cho Kỹ thuật viên (trên điện thoại)
+## 2. Hướng dẫn cho Kỹ thuật viên công trình (Điện thoại)
 
-1. **Đăng nhập 1 lần duy nhất**: Mở app ➔ chạm vào tên mình ➔ bấm 4 số PIN. Điện thoại sẽ **tự nhớ đăng nhập**, lần sau mở lên là dùng luôn.
+1. **Đăng nhập 1 lần**: Chọn tên trong mục *Kỹ thuật công trình* ➔ nhập 4 số PIN (máy tự nhớ cho lần sau).
 2. **Nguyên tắc giờ chót & không chấm công (BẮT BUỘC)**:
-   - Công và chi phí của ngày nào phải gửi **muộn nhất là 12:00 trưa ngày hôm sau** (tính theo giờ chuẩn máy chủ, không thể chỉnh lùi giờ điện thoại).
+   - Báo công & báo chi phí muộn nhất **12:00 trưa ngày hôm sau** (theo giờ máy chủ).
    - **Không chấm công** (hoặc quá 12:00 trưa) = **Nghỉ không lương, không hỗ trợ phí sinh hoạt**.
-3. **Cách báo hằng ngày (chỉ mất 15 giây)**:
-   - Chọn thẻ **Hôm nay** hoặc **Hôm qua** (nếu chưa qua 12h trưa).
-   - **Bước 1 — Chấm công**: Chọn 1 trong 4 nút:
-     - `✅ Đủ công (1 ngày)`
-     - `🌗 Nửa công (0.5 ngày)`
-     - `⏳ Nghỉ chờ việc (Hỗ trợ 120k/người)` — dùng khi nghỉ gián đoạn, chờ thi công (cần Kế toán duyệt).
-     - `❌ Nghỉ phép (Không lương)`
-   - **Giờ tăng ca (nếu có)**: Chạm chọn trực tiếp trên 1 dòng từ `0.5h` đến `4h` (chạm lại lần nữa để bỏ chọn nếu không tăng ca).
-   - Nhập **Tên công trình** ➔ bấm **`GỬI CHẤM CÔNG`**.
-   - **Bước 2 — Báo chi phí mua ngoài (nếu có)**: Bấm **`THÊM KHOẢN CHI PHÍ`** ➔ chọn loại chi (`Đổ xăng`, `Mua vật tư lẻ`, `Sửa xe/máy`, `Ship đồ`, `Nhà nghỉ`, `Khác`) ➔ nhập số tiền ➔ **chụp ảnh hóa đơn** ➔ bấm **`GỬI KHOẢN CHI PHÍ`**.
-4. **Xem lại tháng**: Chạm tab **`Lịch sử tháng`** ở đáy màn hình để xem tổng công, tăng ca và chi phí đã được Kế toán duyệt.
+3. **4 nút chấm công & Dải tăng ca 1 dòng**:
+   - `✅ Đủ công (1 ngày)` · `🌗 Nửa công (0.5 ngày)` · `⏳ Nghỉ chờ việc (Hỗ trợ 120k/người)` · `❌ Nghỉ phép (Không lương)`.
+   - Tăng ca chọn nhanh trên 1 dòng từ `0.5h` đến `4h` (chạm lại để bỏ chọn).
+   - Chi phí mua ngoài: bấm **`➕ THÊM KHOẢN CHI PHÍ`**, chọn loại chi, nhập tiền, chụp ảnh hóa đơn.
 
 ---
 
-## 3. Hướng dẫn cho Kế toán (Ms Hà / Boss)
+## 3. Hướng dẫn cho Kế toán / Quản trị (Ưu tiên Máy tính)
 
-- **Tab `Duyệt`**:
-  - Kiểm tra danh sách chấm công & chi phí đang **Chờ duyệt** (có giờ gửi thực tế và ảnh hóa đơn bấm phóng to).
-  - Bấm **`✔ Duyệt`** (ngày thường), **`🎉 Duyệt Lễ (×2/×3)`** (nếu là ngày lễ), **`✏️ Sửa`** (chỉnh công/tăng ca/số tiền kèm lý do), hoặc **`✖ Từ chối`**.
-  - Có nút **`➕ Chấm hộ / Bổ sung (Quá hạn)`** để Kế toán xử lý các trường hợp ngoại lệ sau 12h trưa.
-- **Tab `Tạm ứng`**: Ghi nhận các khoản tạm ứng lương (`TIỀN NHẬN`) cho từng KTV.
-- **Tab `Bảng lương`**: Tự động tính lương đúng công thức file `_Bảng lương T11.2026` (chỉ tính các khoản **Đã duyệt**) + nút **`📥 Xuất Excel (4 Sheet)`** tải về file `.xlsx` gồm đủ 4 sheet:
-  1. `Bang_luong_Txx`
-  2. `Cham_cong_Txx`
-  3. `Tang_ca_Txx`
-  4. `Chi_phi_mua_ngoai`
-- **Tab `Cài đặt`**:
-  - Bật/tắt quy định **Bắt buộc chụp ảnh hóa đơn khi báo chi phí**.
-  - Thêm/sửa/đóng băng KTV (lương ngày, BHXH, mã PIN) — giữ nguyên dữ liệu cũ.
-  - Sao lưu toàn bộ dữ liệu dạng file `.json` về máy tính.
+Giao diện tự động mở rộng toàn màn hình máy tính (tới `1640px`), có thanh menu ngang trên cùng gồm **5 tab**:
 
----
-
-## 4. Cách mở trên điện thoại cho KTV
-
-- Hiện file đang lưu cục bộ tại thư mục `Bang_luong`.
-- Để 4 KTV mở trực tiếp trên điện thoại mọi lúc mọi nơi, chỉ cần **Boss phê duyệt deploy** file `cham-cong-cong-nghiep.html` lên hosting web hiện có của Thiên Sơn Epoxy (cùng chỗ với `cham-cong-1.html` mảng dân dụng) rồi gửi link cho KTV lưu ra màn hình chính điện thoại (Add to Home Screen).
+1. **`✅ Duyệt hằng ngày`**: Bố cục **2 cột song song** (trái: Chấm công & Tăng ca · phải: Chi phí mua ngoài), lọc được theo Bộ phận / Nhân sự / Tháng. Duyệt 1 chạm, đánh dấu Lễ (`×200%/×300%`), Sửa, Từ chối hoặc Chấm hộ.
+2. **`🏢 Chấm công Văn phòng`**: Ma trận chấm công cả tháng (ngày 1–31) cho 4 nhân sự Văn phòng (gồm Trần Đại Vương).
+   - Bấm **`⚡ Chấm nhanh T2–T7 cả tháng`** để điền đủ công trong 1 click.
+   - Bấm vào từng ô ngày để xoay vòng: `1` (Đi làm) ➔ `0.5` (Nửa ngày) ➔ `P` (Nghỉ phép hưởng lương) ➔ `L` (Nghỉ lễ hưởng lương) ➔ `0` (Nghỉ không lương).
+   - Chỉnh được **Công chuẩn của từng tháng** (25 hoặc 26 ngày).
+3. **`💵 Tạm ứng`**: Ghi nhận khoản tạm ứng lương (`TIỀN NHẬN`) cho cả Văn phòng & Kỹ thuật.
+4. **`📊 Bảng lương & Xuất Excel`**: Bảng lương mở rộng chiều ngang hiển thị đầy đủ tất cả các cột cho cả **I. Bộ phận Văn phòng** & **II. Bộ phận Kỹ thuật công trình** (nhập trực tiếp được cột *Thưởng % DT*), kèm nút **`📥 Xuất Excel chuẩn 4 Sheet`**.
+5. **`⚙️ Cài đặt nhân sự`**: Thêm/sửa/đóng băng nhân sự, đổi PIN, bật/tắt bắt buộc ảnh hóa đơn, sao lưu JSON.

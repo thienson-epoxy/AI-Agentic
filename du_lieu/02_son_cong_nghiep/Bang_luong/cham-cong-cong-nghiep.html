@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Chấm Công & Chi Phí Kỹ Thuật - Thiên Sơn Epoxy</title>
+    <title>Chấm Công & Bảng Lương - Thiên Sơn Epoxy (Sơn Công Nghiệp)</title>
 
     <!-- Font Tiếng Việt chuẩn -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,16 +49,19 @@
             margin: 0;
             background: var(--bg);
             color: var(--text);
-            font-size: 16px;
+            font-size: 15px;
             line-height: 1.45;
             padding-bottom: 90px;
+        }
+        body.desktop-admin {
+            padding-bottom: 32px;
         }
 
         /* Header */
         .app-header {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
             color: #fff;
-            padding: 16px 16px 18px;
+            padding: 14px 18px;
             position: sticky;
             top: 0;
             z-index: 50;
@@ -72,16 +75,12 @@
             max-width: 960px;
             margin: 0 auto;
         }
-        .brand-title {
-            font-size: 1.05rem;
-            font-weight: 800;
-            letter-spacing: 0.2px;
+        .header-row.wide {
+            max-width: 1640px;
+            width: 100%;
         }
-        .brand-sub {
-            font-size: 0.78rem;
-            opacity: 0.85;
-            margin-top: 2px;
-        }
+        .brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.2px; }
+        .brand-sub { font-size: 0.78rem; opacity: 0.88; margin-top: 2px; }
         .status-pill {
             display: inline-flex;
             align-items: center;
@@ -94,12 +93,7 @@
             color: #fff;
             white-space: nowrap;
         }
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #22c55e;
-        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
         .dot.offline { background: #f59e0b; }
 
         .btn-logout {
@@ -112,16 +106,92 @@
             font-weight: 600;
             cursor: pointer;
         }
+        .btn-logout:hover { background: rgba(255,255,255,0.26); }
 
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 14px;
-        }
+        /* Containers */
         .container-narrow {
             max-width: 560px;
             margin: 0 auto;
             padding: 14px;
+        }
+        .container-admin {
+            max-width: 1640px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px 20px;
+        }
+
+        /* Admin Desktop Top Nav */
+        .admin-top-nav {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 66px;
+            z-index: 45;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            display: none;
+        }
+        .admin-top-nav-inner {
+            max-width: 1640px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .top-tab-btn {
+            border: none;
+            background: transparent;
+            padding: 13px 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.15s;
+        }
+        .top-tab-btn:hover { color: var(--primary); background: #f8fafc; }
+        .top-tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--primary-soft);
+        }
+        .top-tab-badge {
+            background: var(--danger);
+            color: #fff;
+            font-size: 0.72rem;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        @media (min-width: 900px) {
+            .admin-top-nav { display: block; }
+            .admin-bottom-nav { display: none !important; }
+            .admin-two-col {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 18px;
+                align-items: start;
+            }
+            .admin-advance-grid {
+                display: grid;
+                grid-template-columns: 420px 1fr;
+                gap: 18px;
+                align-items: start;
+            }
+            .admin-settings-grid {
+                display: grid;
+                grid-template-columns: 420px 1fr;
+                gap: 18px;
+                align-items: start;
+            }
+        }
+        @media (max-width: 899px) {
+            .container-admin { padding: 12px; }
         }
 
         /* Cards */
@@ -141,162 +211,107 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         /* Login Screen */
-        .login-hero {
-            text-align: center;
-            padding: 18px 10px 8px;
-        }
-        .login-hero h1 {
-            font-size: 1.35rem;
+        .login-hero { text-align: center; padding: 16px 10px 6px; }
+        .login-hero h1 { font-size: 1.32rem; font-weight: 800; margin: 0 0 6px; color: var(--primary-dark); }
+        .login-hero p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+        .dept-heading {
+            font-size: 0.8rem;
             font-weight: 800;
-            margin: 0 0 6px;
-            color: var(--primary-dark);
-        }
-        .login-hero p {
-            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
             color: var(--muted);
-            font-size: 0.92rem;
+            margin: 16px 2px 8px;
         }
         .staff-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 16px;
+            gap: 10px;
         }
         .staff-btn {
             background: #fff;
             border: 2px solid var(--border);
             border-radius: 16px;
-            padding: 18px 12px;
+            padding: 15px 10px;
             text-align: center;
             cursor: pointer;
             transition: all 0.15s ease;
             box-shadow: var(--shadow);
         }
-        .staff-btn:active, .staff-btn.selected {
+        .staff-btn:active, .staff-btn:hover {
             border-color: var(--primary);
             background: var(--primary-soft);
-            transform: scale(0.98);
         }
         .staff-avatar {
-            width: 52px;
-            height: 52px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
             background: linear-gradient(135deg, #2563eb, #1e40af);
             color: #fff;
             font-weight: 800;
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 10px;
+            margin: 0 auto 8px;
         }
-        .staff-name {
-            font-weight: 700;
-            font-size: 0.98rem;
-            color: var(--text);
-        }
-        .staff-role {
-            font-size: 0.78rem;
-            color: var(--muted);
-            margin-top: 3px;
-        }
+        .staff-avatar.office { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .staff-name { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+        .staff-role { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
         .admin-login-btn {
             width: 100%;
-            margin-top: 14px;
+            margin-top: 16px;
             padding: 14px;
             border-radius: 14px;
             border: 2px dashed #94a3b8;
             background: #f8fafc;
-            color: #334155;
+            color: #1e293b;
             font-weight: 700;
             font-size: 0.95rem;
             cursor: pointer;
         }
+        .admin-login-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
 
         /* PIN Keypad */
-        .pin-dots {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            margin: 18px 0;
-        }
-        .pin-dot {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            border: 2px solid #94a3b8;
-            background: transparent;
-        }
-        .pin-dot.filled {
-            background: var(--primary);
-            border-color: var(--primary);
-        }
-        .keypad {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            max-width: 300px;
-            margin: 0 auto;
-        }
+        .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 18px 0; }
+        .pin-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #94a3b8; }
+        .pin-dot.filled { background: var(--primary); border-color: var(--primary); }
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 300px; margin: 0 auto; }
         .key-btn {
-            height: 60px;
+            height: 58px;
             border-radius: 14px;
             border: 1px solid var(--border);
             background: #fff;
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             font-weight: 700;
             color: var(--text);
             cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
         }
-        .key-btn:active {
-            background: var(--primary-soft);
-            border-color: var(--primary);
-        }
-        .key-btn.action {
-            font-size: 0.95rem;
-            background: #f8fafc;
-            color: var(--muted);
-        }
+        .key-btn:active { background: var(--primary-soft); border-color: var(--primary); }
+        .key-btn.action { font-size: 0.92rem; background: #f8fafc; color: var(--muted); }
 
-        /* Day Selector Cards (Hôm nay / Hôm qua) */
-        .day-switcher {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
+        /* Day Switcher */
+        .day-switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
         .day-card {
             background: #fff;
             border: 2px solid var(--border);
             border-radius: 16px;
             padding: 14px 12px;
             cursor: pointer;
-            text-align: left;
-            position: relative;
         }
         .day-card.active {
             border-color: var(--primary);
             background: var(--primary-soft);
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
         }
-        .day-card-label {
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            color: var(--primary);
-        }
-        .day-card-date {
-            font-size: 1.05rem;
-            font-weight: 800;
-            margin: 3px 0 6px;
-        }
+        .day-card-label { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--primary); }
+        .day-card-date { font-size: 1.05rem; font-weight: 800; margin: 3px 0 6px; }
 
-        /* Countdown & Lock Banner */
+        /* Banners */
         .banner {
             border-radius: 14px;
             padding: 12px 14px;
@@ -307,33 +322,17 @@
             align-items: flex-start;
             gap: 10px;
         }
-        .banner-warn {
-            background: var(--warning-soft);
-            border: 1px solid #fcd34d;
-            color: #92400e;
-        }
-        .banner-danger {
-            background: var(--danger-soft);
-            border: 1px solid #fca5a5;
-            color: #991b1b;
-        }
-        .banner-success {
-            background: var(--success-soft);
-            border: 1px solid #6ee7b7;
-            color: #065f46;
-        }
-        .banner-info {
-            background: var(--primary-soft);
-            border: 1px solid #bfdbfe;
-            color: #1e40af;
-        }
+        .banner-warn { background: var(--warning-soft); border: 1px solid #fcd34d; color: #92400e; }
+        .banner-danger { background: var(--danger-soft); border: 1px solid #fca5a5; color: #991b1b; }
+        .banner-success { background: var(--success-soft); border: 1px solid #6ee7b7; color: #065f46; }
+        .banner-info { background: var(--primary-soft); border: 1px solid #bfdbfe; color: #1e40af; }
 
         /* Badges */
         .badge {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 4px 9px;
+            padding: 3px 9px;
             border-radius: 999px;
             font-size: 0.74rem;
             font-weight: 700;
@@ -344,7 +343,8 @@
         .badge-rejected { background: #fee2e2; color: #991b1b; }
         .badge-locked { background: #e2e8f0; color: #475569; }
         .badge-holiday { background: #ede9fe; color: #5b21b6; }
-        .badge-standby { background: #e0f2fe; color: #0369a1; }
+        .badge-office { background: #ccfbf1; color: #115e59; }
+        .badge-field { background: #dbeafe; color: #1e40af; }
 
         /* Big Touch Buttons for Work Status (2x2 Grid) */
         .work-grid {
@@ -391,69 +391,48 @@
             text-align: center;
             white-space: nowrap;
         }
-        .ot-chip.active {
-            border-color: var(--primary);
-            background: var(--primary);
-            color: #fff;
-        }
+        .ot-chip.active { border-color: var(--primary); background: var(--primary); color: #fff; }
 
-        /* Chips (Categories & Quick Amounts) */
-        .chip-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
+        /* Chips */
+        .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
         .chip {
-            padding: 10px 14px;
-            border-radius: 12px;
+            padding: 9px 13px;
+            border-radius: 10px;
             border: 1.5px solid var(--border);
             background: #fff;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 700;
             color: var(--text);
             cursor: pointer;
         }
-        .chip.active {
-            border-color: var(--primary);
-            background: var(--primary);
-            color: #fff;
-        }
+        .chip.active { border-color: var(--primary); background: var(--primary); color: #fff; }
 
         /* Inputs */
-        .field-label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 6px;
-        }
-        .input, .select, .textarea {
+        .field-label { display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+        .input, .select {
             width: 100%;
-            padding: 13px 14px;
+            padding: 11px 13px;
             border: 1.5px solid #cbd5e1;
-            border-radius: 12px;
-            font-size: 1rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
             background: #fff;
             color: var(--text);
             outline: none;
         }
-        .input:focus, .select:focus, .textarea:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        .form-group { margin-bottom: 14px; }
+        .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+        .form-group { margin-bottom: 13px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
         /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 14px 18px;
-            border-radius: 14px;
+            gap: 7px;
+            padding: 12px 16px;
+            border-radius: 12px;
             border: none;
-            font-size: 1rem;
+            font-size: 0.94rem;
             font-weight: 700;
             cursor: pointer;
             transition: opacity 0.15s, transform 0.1s;
@@ -467,26 +446,20 @@
         .btn-danger { background: var(--danger); color: #fff; }
         .btn-light { background: #e2e8f0; color: #1e293b; }
         .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: #1e293b; }
-        .btn-sm { padding: 9px 12px; font-size: 0.85rem; border-radius: 10px; }
+        .btn-sm { padding: 8px 12px; font-size: 0.83rem; border-radius: 9px; }
 
-        /* Photo Upload Box */
+        /* Photo Box */
         .photo-box {
             border: 2px dashed #94a3b8;
-            border-radius: 14px;
+            border-radius: 12px;
             padding: 14px;
             text-align: center;
             background: #f8fafc;
             cursor: pointer;
         }
-        .photo-preview {
-            max-width: 100%;
-            max-height: 200px;
-            border-radius: 10px;
-            margin-top: 8px;
-            border: 1px solid var(--border);
-        }
+        .photo-preview { max-width: 100%; max-height: 200px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); }
 
-        /* Expense List Item */
+        /* Expense / Staff Item */
         .exp-item {
             display: flex;
             align-items: flex-start;
@@ -498,22 +471,10 @@
             margin-bottom: 10px;
             background: #f8fafc;
         }
-        .exp-thumb {
-            width: 54px;
-            height: 54px;
-            object-fit: cover;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .exp-amount {
-            font-size: 1.05rem;
-            font-weight: 800;
-            color: var(--primary-dark);
-        }
+        .exp-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; flex-shrink: 0; }
+        .exp-amount { font-size: 1.02rem; font-weight: 800; color: var(--primary-dark); }
 
-        /* Bottom Navigation */
+        /* Bottom Nav (Mobile) */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -523,7 +484,7 @@
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-around;
-            padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+            padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
             z-index: 60;
             box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
         }
@@ -531,77 +492,168 @@
             flex: 1;
             border: none;
             background: none;
-            padding: 6px 4px;
+            padding: 5px 2px;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 3px;
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
             color: var(--muted);
             cursor: pointer;
             position: relative;
         }
-        .nav-item .nav-icon { font-size: 1.25rem; }
+        .nav-item .nav-icon { font-size: 1.2rem; }
         .nav-item.active { color: var(--primary); }
         .nav-badge {
             position: absolute;
             top: 0;
-            right: calc(50% - 22px);
+            right: calc(50% - 20px);
             background: var(--danger);
             color: #fff;
-            font-size: 0.68rem;
-            min-width: 18px;
-            height: 18px;
+            font-size: 0.66rem;
+            min-width: 17px;
+            height: 17px;
             border-radius: 999px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0 5px;
+            padding: 0 4px;
         }
 
-        /* KPI Summary Grid */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-        .kpi-box {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 12px 10px;
-            text-align: center;
-        }
+        /* KPI Grid */
+        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+        .kpi-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 10px; text-align: center; }
         .kpi-num { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); }
         .kpi-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
-        /* Admin Tables */
+        /* Desktop-First Wide Tables */
         .table-wrap {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             border-radius: 12px;
             border: 1px solid var(--border);
         }
-        table {
+        table.payroll-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.86rem;
+            font-size: 0.83rem;
             background: #fff;
         }
-        th, td {
+        table.payroll-table th, table.payroll-table td {
             padding: 10px 8px;
             border-bottom: 1px solid var(--border);
             text-align: left;
             white-space: nowrap;
         }
-        th {
+        table.payroll-table th {
             background: #f8fafc;
             font-weight: 700;
             color: #334155;
+            font-size: 0.78rem;
+            border-bottom: 2px solid #cbd5e1;
         }
-        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        table.payroll-table tr.dept-row td {
+            background: #f1f5f9;
+            font-weight: 800;
+            color: var(--primary-dark);
+            font-size: 0.82rem;
+            letter-spacing: 0.3px;
+            padding: 9px 10px;
+        }
+        table.payroll-table tr.subtotal-row td {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        table.payroll-table tr.grandtotal-row td {
+            background: #eff6ff;
+            font-weight: 800;
+            color: var(--primary-dark);
+            border-top: 2px solid #93c5fd;
+        }
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background: inherit;
+            z-index: 2;
+        }
+        .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+        .bonus-input {
+            width: 92px;
+            padding: 4px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: right;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        /* Office Attendance Matrix (Desktop-First) */
+        table.matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            background: #fff;
+        }
+        table.matrix-table th, table.matrix-table td {
+            border: 1px solid var(--border);
+            text-align: center;
+            padding: 5px 2px;
+        }
+        table.matrix-table th { background: #f8fafc; font-weight: 700; }
+        table.matrix-table th.sun, table.matrix-table td.sun { background: #fef2f2; }
+        table.matrix-table th.sat { background: #eff6ff; color: #1d4ed8; }
+        .m-cell {
+            cursor: pointer;
+            font-weight: 800;
+            min-width: 30px;
+            height: 32px;
+            user-select: none;
+            transition: background 0.1s;
+        }
+        .m-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px; }
+        .m-val-1 { background: #dcfce7; color: #166534; }
+        .m-val-05 { background: #fef3c7; color: #92400e; }
+        .m-val-P { background: #ede9fe; color: #5b21b6; }
+        .m-val-L { background: #dbeafe; color: #1e40af; }
+        .m-val-0 { background: #f8fafc; color: #94a3b8; }
+
+        /* Office Check-in / Check-out Panel */
+        .office-clock-box {
+            background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+            border: 1.5px solid #99f6e4;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .office-live-time {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            letter-spacing: 0.5px;
+            font-variant-numeric: tabular-nums;
+        }
+        .punch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .punch-card {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 10px;
+            text-align: center;
+        }
+        .punch-time {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text);
+            margin: 4px 0 6px;
+            font-variant-numeric: tabular-nums;
+        }
 
         /* Modal */
         .modal-backdrop {
@@ -612,7 +664,6 @@
             align-items: flex-end;
             justify-content: center;
             z-index: 100;
-            padding: 0;
         }
         .modal-backdrop.open { display: flex; }
         .modal-sheet {
@@ -623,18 +674,13 @@
             overflow-y: auto;
             border-radius: 20px 20px 0 0;
             padding: 18px 16px 26px;
-            animation: slideUp 0.18s ease-out;
         }
         @media (min-width: 640px) {
             .modal-backdrop { align-items: center; padding: 16px; }
             .modal-sheet { border-radius: 20px; }
         }
-        @keyframes slideUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
 
-        /* Lightbox */
+        /* Lightbox & Toast */
         .lightbox {
             position: fixed;
             inset: 0;
@@ -650,7 +696,6 @@
         .lightbox.open { display: flex; }
         .lightbox img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
 
-        /* Toast */
         .toast {
             position: fixed;
             top: 74px;
@@ -658,7 +703,7 @@
             transform: translateX(-50%);
             background: #0f172a;
             color: #fff;
-            padding: 12px 18px;
+            padding: 11px 18px;
             border-radius: 12px;
             font-size: 0.9rem;
             font-weight: 600;
@@ -671,9 +716,9 @@
         .toast.show { display: block; }
 
         .hidden { display: none !important; }
-        .text-muted { color: var(--muted); font-size: 0.84rem; }
-        .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .flex-gap { display: flex; gap: 8px; flex-wrap: wrap; }
+        .text-muted { color: var(--muted); font-size: 0.83rem; }
+        .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .flex-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .mt-2 { margin-top: 8px; }
         .mt-3 { margin-top: 12px; }
         .mb-2 { margin-bottom: 8px; }
@@ -683,10 +728,10 @@
 
     <!-- HEADER -->
     <header class="app-header">
-        <div class="header-row">
+        <div class="header-row" id="headerRow">
             <div>
-                <div class="brand-title">THIÊN SƠN EPOXY — CÔNG NGHIỆP</div>
-                <div class="brand-sub" id="headerSub">Chấm công & Báo chi phí Kỹ thuật</div>
+                <div class="brand-title">THIÊN SƠN EPOXY — SƠN CÔNG NGHIỆP</div>
+                <div class="brand-sub" id="headerSub">Chấm công & Bảng lương (Văn phòng + Kỹ thuật)</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
                 <span class="status-pill" id="connStatus">
@@ -698,6 +743,27 @@
         </div>
     </header>
 
+    <!-- ADMIN DESKTOP TOP NAVIGATION -->
+    <div class="admin-top-nav hidden" id="adminTopNav">
+        <div class="admin-top-nav-inner">
+            <button class="top-tab-btn active" id="topAdmApprove" onclick="switchAdminTab('approve')">
+                ✅ Duyệt hằng ngày <span class="top-tab-badge hidden" id="topPendingCount">0</span>
+            </button>
+            <button class="top-tab-btn" id="topAdmOffice" onclick="switchAdminTab('office')">
+                🏢 Chấm công Văn phòng
+            </button>
+            <button class="top-tab-btn" id="topAdmAdvance" onclick="switchAdminTab('advance')">
+                💵 Tạm ứng
+            </button>
+            <button class="top-tab-btn" id="topAdmPayroll" onclick="switchAdminTab('payroll')">
+                📊 Bảng lương & Xuất Excel
+            </button>
+            <button class="top-tab-btn" id="topAdmSettings" onclick="switchAdminTab('settings')">
+                ⚙️ Cài đặt nhân sự
+            </button>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div class="toast" id="toast"></div>
 
@@ -705,13 +771,18 @@
     <main id="viewLogin" class="container-narrow">
         <div class="login-hero">
             <h1>Chọn tên của bạn</h1>
-            <p>Chấm công & báo chi phí muộn nhất <b>12:00 trưa ngày hôm sau</b></p>
+            <p>Kỹ thuật báo công & chi phí muộn nhất <b>12:00 trưa ngày hôm sau</b></p>
         </div>
 
         <div id="stepSelectUser">
-            <div class="staff-grid" id="loginStaffGrid"></div>
+            <div class="dept-heading">👷 Bộ phận Kỹ thuật công trình</div>
+            <div class="staff-grid" id="loginFieldGrid"></div>
+
+            <div class="dept-heading">🏢 Bộ phận Văn phòng</div>
+            <div class="staff-grid" id="loginOfficeGrid"></div>
+
             <button class="admin-login-btn" onclick="openPinStep('ADMIN', 'Kế toán / Quản trị')">
-                🔐 Đăng nhập Kế toán / Quản trị
+                🔐 Cổng Kế toán / Quản trị (Ưu tiên Máy tính)
             </button>
         </div>
 
@@ -739,12 +810,11 @@
         </div>
     </main>
 
-    <!-- ===================== VIEW 2: TECHNICIAN (MOBILE-FIRST) ===================== -->
+    <!-- ===================== VIEW 2: STAFF MOBILE PORTAL ===================== -->
     <main id="viewTech" class="container-narrow hidden">
 
-        <!-- TECH TAB 1: DAILY REPORT -->
+        <!-- STAFF TAB 1: DAILY REPORT -->
         <section id="techTabDaily">
-            <!-- Day Switcher: Hôm nay / Hôm qua -->
             <div class="day-switcher">
                 <div class="day-card active" id="cardToday" onclick="selectTechDay('today')">
                     <div class="day-card-label">Hôm nay</div>
@@ -758,7 +828,6 @@
                 </div>
             </div>
 
-            <!-- Deadline / Lock Banner -->
             <div id="techDeadlineBanner"></div>
 
             <!-- Card 1: Chấm công -->
@@ -769,6 +838,38 @@
                 </div>
 
                 <div id="attAdminNote" class="banner banner-info hidden" style="margin-bottom:12px;"></div>
+
+                <!-- KHUNG CHẤM GIỜ BẮT ĐẦU / KẾT THÚC (CHỈ HIỆN VỚI BỘ PHẬN VĂN PHÒNG) -->
+                <div id="officeClockPanel" class="office-clock-box hidden">
+                    <div class="flex-between">
+                        <div>
+                            <div style="font-size:0.78rem;font-weight:800;color:#0f766e;text-transform:uppercase;">🕐 Chấm giờ Văn phòng</div>
+                            <div class="office-live-time" id="officeLiveClock">--:--</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div id="officeSatBadge" class="badge badge-office">Thứ 7 tháng này: 0 / 2</div>
+                            <div class="text-muted" style="font-size:0.74rem;margin-top:4px;">Vào trước <b>08:30</b> · Ra sau <b>17:00</b></div>
+                        </div>
+                    </div>
+
+                    <div class="punch-grid">
+                        <div class="punch-card">
+                            <div style="font-size:0.78rem;font-weight:700;color:var(--muted);">GIỜ BẮT ĐẦU</div>
+                            <div class="punch-time" id="lblCheckInTime">--:--</div>
+                            <div id="badgeCheckInStatus" style="min-height:22px;margin-bottom:8px;"></div>
+                            <button type="button" class="btn btn-success btn-sm btn-block" id="btnPunchIn" onclick="officePunch('in')">🟢 Bắt đầu</button>
+                        </div>
+                        <div class="punch-card">
+                            <div style="font-size:0.78rem;font-weight:700;color:var(--muted);">GIỜ KẾT THÚC</div>
+                            <div class="punch-time" id="lblCheckOutTime">--:--</div>
+                            <div id="badgeCheckOutStatus" style="min-height:22px;margin-bottom:8px;"></div>
+                            <button type="button" class="btn btn-primary btn-sm btn-block" id="btnPunchOut" onclick="officePunch('out')">🔵 Kết thúc</button>
+                        </div>
+                    </div>
+                    <div class="text-muted" style="font-size:0.75rem;margin-top:8px;text-align:center;">
+                        Thứ 7 làm giờ như ngày thường (<b>08:30 – 17:00</b>), định mức <b>2 tuần/tháng</b>.
+                    </div>
+                </div>
 
                 <div class="work-grid">
                     <button type="button" class="work-opt" id="workOptFull" onclick="setWorkType('full')">
@@ -781,14 +882,14 @@
                     </button>
                     <button type="button" class="work-opt" id="workOptStandby" onclick="setWorkType('standby')">
                         <span class="big-icon">⏳</span>
-                        Nghỉ chờ việc<br><small>(Hỗ trợ 120k/người)</small>
+                        <span id="lblStandbyTitle">Nghỉ chờ việc</span><br><small id="lblStandbySub">(Hỗ trợ 120k/người)</small>
                     </button>
                     <button type="button" class="work-opt" id="workOptUnpaid" onclick="setWorkType('unpaid')">
                         <span class="big-icon">❌</span>
                         Nghỉ phép<br><small>(Không lương)</small>
                     </button>
                 </div>
-                <div class="text-muted" style="font-size:0.78rem;margin-bottom:12px;">
+                <div class="text-muted" id="lblNoCheckinRule" style="font-size:0.78rem;margin-bottom:12px;">
                     ⚠️ Lưu ý: <b>Không chấm công</b> = Nghỉ không lương, không hỗ trợ phí sinh hoạt.
                 </div>
 
@@ -807,8 +908,8 @@
                     <input type="number" step="0.5" min="0" max="16" id="inputOtCustom" class="input" placeholder="Hoặc nhập số giờ tăng ca khác (vd: 4.5)" oninput="onOtCustomInput()">
                 </div>
 
-                <div class="form-group">
-                    <label class="field-label">Tên công trình đang làm:</label>
+                <div class="form-group" id="siteSectionWrap">
+                    <label class="field-label" id="lblSiteName">Tên công trình đang làm:</label>
                     <input type="text" id="inputSiteName" class="input" placeholder="Vd: Nhà máy Bắc Ninh, Hải Dương...">
                     <div class="chip-group mt-2" id="recentSitesChips"></div>
                 </div>
@@ -838,16 +939,14 @@
                 <div class="card-title">
                     <span>2️⃣ Chi phí mua ngoài ngày <span id="lblSelectedDateShort2"></span></span>
                 </div>
-
                 <div id="techDayExpensesList"></div>
-
                 <button type="button" class="btn btn-primary btn-block mt-2" id="btnOpenAddExpense" onclick="openAddExpenseModal()">
                     ➕ THÊM KHOẢN CHI PHÍ
                 </button>
             </div>
         </section>
 
-        <!-- TECH TAB 2: MONTHLY HISTORY -->
+        <!-- STAFF TAB 2: MONTHLY HISTORY -->
         <section id="techTabHistory" class="hidden">
             <div class="card">
                 <div class="flex-between">
@@ -871,11 +970,10 @@
                 </div>
             </div>
             <div id="techPendingHint" class="text-muted" style="text-align:center;margin-bottom:12px;"></div>
-
             <div id="techHistoryList"></div>
         </section>
 
-        <!-- TECH BOTTOM NAV -->
+        <!-- STAFF BOTTOM NAV -->
         <nav class="bottom-nav">
             <button class="nav-item active" id="navTechDaily" onclick="switchTechTab('daily')">
                 <span class="nav-icon">📝</span>
@@ -888,101 +986,143 @@
         </nav>
     </main>
 
-    <!-- ===================== VIEW 3: ACCOUNTANT / ADMIN ===================== -->
-    <main id="viewAdmin" class="container hidden">
+    <!-- ===================== VIEW 3: ACCOUNTANT / ADMIN (DESKTOP-FIRST) ===================== -->
+    <main id="viewAdmin" class="container-admin hidden">
 
-        <!-- ADMIN TAB 1: DAILY APPROVAL -->
-        <section id="adminTabApprove">
-            <div class="card">
-                <div class="flex-between" style="flex-wrap:wrap;gap:10px;">
-                    <div class="flex-gap">
-                        <button class="chip active" id="filterPending" onclick="setAdminFilter('pending')">🟡 Chờ duyệt</button>
-                        <button class="chip" id="filterAll" onclick="setAdminFilter('all')">📋 Tất cả tháng</button>
-                    </div>
-                    <div class="flex-gap">
-                        <select id="adminStaffFilter" class="select" style="width:auto;padding:8px 10px;font-size:0.88rem;" onchange="renderAdminApprovals()">
-                            <option value="ALL">Tất cả KTV</option>
-                        </select>
-                        <input type="month" id="adminMonthFilter" class="input" style="width:auto;padding:8px 10px;font-size:0.88rem;" onchange="onAdminMonthChange()">
-                    </div>
+        <!-- SHARED ADMIN MONTH BAR -->
+        <div class="card" style="padding:12px 16px;">
+            <div class="flex-between">
+                <div class="flex-gap">
+                    <span style="font-weight:800;color:var(--primary-dark);">📅 Kỳ lương đang xem:</span>
+                    <input type="month" id="adminMonthFilter" class="input" style="width:auto;padding:7px 12px;font-weight:700;" onchange="onAdminMonthChange()">
+                    <select id="adminDeptFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="renderAdminApprovals()">
+                        <option value="ALL">Tất cả bộ phận</option>
+                        <option value="field">👷 Kỹ thuật công trình</option>
+                        <option value="office">🏢 Bộ phận Văn phòng</option>
+                    </select>
+                    <select id="adminStaffFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="renderAdminApprovals()">
+                        <option value="ALL">Tất cả nhân sự</option>
+                    </select>
                 </div>
-                <div class="mt-3 flex-gap">
-                    <button class="btn btn-primary btn-sm" onclick="openAdminManualModal()">➕ Chấm hộ / Bổ sung (Quá hạn)</button>
-                    <button class="btn btn-success btn-sm" onclick="approveAllPending()">✔ Duyệt nhanh tất cả chờ duyệt</button>
+                <div class="flex-gap">
+                    <button class="btn btn-primary btn-sm" onclick="openAdminManualModal()">➕ Chấm hộ / Bổ sung</button>
+                    <button class="btn btn-success btn-sm" onclick="exportExcelWorkbook()">📥 Xuất Excel (4 Sheet)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN TAB 1: DAILY APPROVAL (2 COLUMNS ON DESKTOP) -->
+        <section id="adminTabApprove">
+            <div class="card" style="padding:12px 16px;">
+                <div class="flex-between">
+                    <div class="flex-gap">
+                        <button class="chip active" id="filterPending" onclick="setAdminFilter('pending')">🟡 Đang chờ duyệt</button>
+                        <button class="chip" id="filterAll" onclick="setAdminFilter('all')">📋 Tất cả trong tháng</button>
+                    </div>
+                    <button class="btn btn-success btn-sm" onclick="approveAllPending()">✔ Duyệt nhanh tất cả đang chờ</button>
                 </div>
             </div>
 
-            <h3 style="margin:14px 4px 8px;font-size:0.98rem;">⏱️ Chấm công & Tăng ca</h3>
-            <div id="adminAttList"></div>
-
-            <h3 style="margin:18px 4px 8px;font-size:0.98rem;">🧾 Chi phí mua ngoài</h3>
-            <div id="adminExpList"></div>
+            <div class="admin-two-col">
+                <div>
+                    <h3 style="margin:6px 4px 10px;font-size:0.98rem;">⏱️ Chấm công & Tăng ca</h3>
+                    <div id="adminAttList"></div>
+                </div>
+                <div>
+                    <h3 style="margin:6px 4px 10px;font-size:0.98rem;">🧾 Chi phí mua ngoài</h3>
+                    <div id="adminExpList"></div>
+                </div>
+            </div>
         </section>
 
-        <!-- ADMIN TAB 2: ADVANCES (TẠM ỨNG) -->
-        <section id="adminTabAdvance" class="hidden">
-            <div class="card">
-                <div class="card-title">💵 Ghi nhận Tạm ứng lương (TIỀN NHẬN)</div>
-                <div class="form-group">
-                    <label class="field-label">Kỹ thuật viên:</label>
-                    <select id="advStaffId" class="select"></select>
-                </div>
-                <div class="form-group">
-                    <label class="field-label">Ngày tạm ứng:</label>
-                    <input type="date" id="advDate" class="input">
-                </div>
-                <div class="form-group">
-                    <label class="field-label">Số tiền tạm ứng (VNĐ):</label>
-                    <input type="number" id="advAmount" class="input" placeholder="Vd: 2500000">
-                    <div class="chip-group mt-2">
-                        <button type="button" class="chip" onclick="document.getElementById('advAmount').value=1000000">1 triệu</button>
-                        <button type="button" class="chip" onclick="document.getElementById('advAmount').value=2000000">2 triệu</button>
-                        <button type="button" class="chip" onclick="document.getElementById('advAmount').value=3000000">3 triệu</button>
-                        <button type="button" class="chip" onclick="document.getElementById('advAmount').value=5000000">5 triệu</button>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="field-label">Nội dung:</label>
-                    <input type="text" id="advNote" class="input" placeholder="Vd: Tạm ứng lương T12/2026">
-                </div>
-                <button class="btn btn-primary btn-block" onclick="saveAdvance()">💾 Lưu khoản tạm ứng</button>
-            </div>
-
+        <!-- ADMIN TAB 2: OFFICE ATTENDANCE MATRIX (DESKTOP-FIRST) -->
+        <section id="adminTabOffice" class="hidden">
             <div class="card">
                 <div class="card-title">
-                    <span>Danh sách Tạm ứng tháng <span id="lblAdvMonth"></span></span>
+                    <div>
+                        <span>🏢 Bảng chấm công Bộ phận Văn phòng — Tháng <span id="lblOfficeMonth"></span></span>
+                        <div class="text-muted" style="font-weight:500;margin-top:2px;">Quy định: Vào trước <b>08:30</b> · Ra sau <b>17:00</b> · <b>Thứ 7 làm 2 tuần/tháng</b> · Bấm ô để đổi: <b>1</b> ➔ <b>0.5</b> ➔ <b>P</b> ➔ <b>L</b> ➔ <b>0</b> (rê chuột xem giờ vào/ra)</div>
+                    </div>
+                    <div class="flex-gap">
+                        <label style="font-size:0.84rem;font-weight:700;">Công chuẩn tháng:</label>
+                        <input type="number" min="20" max="31" id="officeStdDaysInput" class="input" style="width:74px;padding:6px 8px;text-align:center;font-weight:800;" onchange="saveOfficeStdDays()">
+                        <button class="btn btn-primary btn-sm" onclick="autoFillOfficeMonth()">⚡ Chấm nhanh T2–T6 + 2 Thứ 7</button>
+                    </div>
                 </div>
-                <div id="adminAdvanceList"></div>
+
+                <div class="table-wrap">
+                    <table class="matrix-table" id="officeMatrixTable"></table>
+                </div>
             </div>
         </section>
 
-        <!-- ADMIN TAB 3: PAYROLL & EXPORT EXCEL -->
-        <section id="adminTabPayroll" class="hidden">
-            <div class="card">
-                <div class="flex-between" style="flex-wrap:wrap;gap:10px;">
-                    <div>
-                        <div style="font-weight:800;font-size:1.05rem;">📊 Bảng lương Kỹ thuật — Tháng <span id="lblPayrollMonth"></span></div>
-                        <div class="text-muted">Chỉ tính công, tăng ca & chi phí đã được Kế toán <b>DUYỆT</b></div>
+        <!-- ADMIN TAB 3: ADVANCES -->
+        <section id="adminTabAdvance" class="hidden">
+            <div class="admin-advance-grid">
+                <div class="card">
+                    <div class="card-title">💵 Ghi nhận Tạm ứng lương (TIỀN NHẬN)</div>
+                    <div class="form-group">
+                        <label class="field-label">Nhân sự:</label>
+                        <select id="advStaffId" class="select"></select>
                     </div>
-                    <button class="btn btn-success" onclick="exportExcelWorkbook()">📥 Xuất Excel (4 Sheet)</button>
+                    <div class="form-group">
+                        <label class="field-label">Ngày tạm ứng:</label>
+                        <input type="date" id="advDate" class="input">
+                    </div>
+                    <div class="form-group">
+                        <label class="field-label">Số tiền tạm ứng (VNĐ):</label>
+                        <input type="number" id="advAmount" class="input" placeholder="Vd: 2500000">
+                        <div class="chip-group mt-2">
+                            <button type="button" class="chip" onclick="document.getElementById('advAmount').value=1000000">1 triệu</button>
+                            <button type="button" class="chip" onclick="document.getElementById('advAmount').value=2000000">2 triệu</button>
+                            <button type="button" class="chip" onclick="document.getElementById('advAmount').value=3000000">3 triệu</button>
+                            <button type="button" class="chip" onclick="document.getElementById('advAmount').value=5000000">5 triệu</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="field-label">Nội dung:</label>
+                        <input type="text" id="advNote" class="input" placeholder="Vd: Tạm ứng lương T12/2026">
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="saveAdvance()">💾 Lưu khoản tạm ứng</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Danh sách Tạm ứng tháng <span id="lblAdvMonth"></span></span>
+                    </div>
+                    <div id="adminAdvanceList"></div>
                 </div>
             </div>
+        </section>
 
-            <div class="card" style="padding:10px;">
-                <div class="table-wrap">
-                    <table id="payrollTable">
+        <!-- ADMIN TAB 4: WIDE DESKTOP PAYROLL TABLE -->
+        <section id="adminTabPayroll" class="hidden">
+            <div class="card" style="padding:14px;">
+                <div class="flex-between mb-2">
+                    <div>
+                        <div style="font-weight:800;font-size:1.08rem;">📊 Bảng lương Tổng hợp Sơn Công Nghiệp — Tháng <span id="lblPayrollMonth"></span></div>
+                        <div class="text-muted">Bao gồm <b>I. Bộ phận Văn phòng</b> (kể cả Trần Đại Vương) & <b>II. Bộ phận Kỹ thuật công trình</b> · Chỉ tính các khoản đã <b>DUYỆT</b></div>
+                    </div>
+                    <button class="btn btn-success" onclick="exportExcelWorkbook()">📥 Xuất Excel chuẩn 4 Sheet</button>
+                </div>
+
+                <div class="table-wrap mt-2">
+                    <table class="payroll-table" id="payrollTable">
                         <thead>
                             <tr>
-                                <th>Họ và tên</th>
-                                <th class="num">Lương/ngày</th>
-                                <th class="num">Công thường</th>
-                                <th class="num">Công lễ (×2)</th>
+                                <th class="sticky-col">Họ và tên</th>
+                                <th>Chức vụ</th>
+                                <th class="num">Lương CB</th>
+                                <th class="num">Công chuẩn</th>
+                                <th class="num">Công thực tế</th>
+                                <th class="num">Phép/Lễ</th>
                                 <th class="num">Lương TG</th>
-                                <th class="num">TC thường (×1.5)</th>
-                                <th class="num">TC lễ (×3)</th>
+                                <th class="num">Giờ TC</th>
                                 <th class="num">Tiền TC</th>
                                 <th class="num">Chờ việc (120k)</th>
+                                <th class="num">Ăn trưa</th>
                                 <th class="num">Chi phí duyệt</th>
+                                <th class="num">Thưởng DT</th>
                                 <th class="num">BHXH</th>
                                 <th class="num">Tạm ứng</th>
                                 <th class="num">Thực lĩnh</th>
@@ -994,48 +1134,56 @@
             </div>
         </section>
 
-        <!-- ADMIN TAB 4: SETTINGS -->
+        <!-- ADMIN TAB 5: SETTINGS -->
         <section id="adminTabSettings" class="hidden">
-            <div class="card">
-                <div class="card-title">⚙️ Quy định chấm công & Ảnh hóa đơn</div>
-                <div class="flex-between" style="padding:8px 0;">
-                    <div>
-                        <div style="font-weight:700;">Bắt buộc chụp ảnh hóa đơn khi báo chi phí</div>
-                        <div class="text-muted">Nếu bật, KTV phải chụp ảnh hóa đơn mới gửi được khoản chi</div>
+            <div class="admin-settings-grid">
+                <div>
+                    <div class="card">
+                        <div class="card-title">⚙️ Quy định chấm công & Bảo mật</div>
+                        <div class="flex-between" style="padding:8px 0;">
+                            <div>
+                                <div style="font-weight:700;">Bắt buộc chụp ảnh hóa đơn khi báo chi phí</div>
+                                <div class="text-muted">Nếu bật, nhân sự phải chụp ảnh hóa đơn mới gửi được</div>
+                            </div>
+                            <input type="checkbox" id="cfgRequirePhoto" style="width:24px;height:24px;cursor:pointer;" onchange="saveSettings()">
+                        </div>
+                        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+                        <div class="form-group">
+                            <label class="field-label">Đổi mã PIN Kế toán (4 số):</label>
+                            <div class="flex-gap">
+                                <input type="password" maxlength="4" id="cfgAdminPin" class="input" style="max-width:160px;" placeholder="4 số mới">
+                                <button class="btn btn-primary btn-sm" onclick="updateAdminPin()">Cập nhật PIN</button>
+                            </div>
+                        </div>
                     </div>
-                    <input type="checkbox" id="cfgRequirePhoto" style="width:24px;height:24px;cursor:pointer;" onchange="saveSettings()">
-                </div>
-                <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
-                <div class="form-group">
-                    <label class="field-label">Đổi mã PIN Kế toán (4 số):</label>
-                    <div class="flex-gap">
-                        <input type="password" maxlength="4" id="cfgAdminPin" class="input" style="max-width:160px;" placeholder="4 số mới">
-                        <button class="btn btn-primary btn-sm" onclick="updateAdminPin()">Cập nhật PIN</button>
+
+                    <div class="card">
+                        <div class="card-title">💾 Sao lưu dữ liệu</div>
+                        <p class="text-muted">Tải toàn bộ dữ liệu chấm công, chi phí, tạm ứng về máy tính dạng file JSON để lưu trữ an toàn.</p>
+                        <button class="btn btn-outline" onclick="backupJson()">⬇️ Tải file sao lưu (.json)</button>
                     </div>
                 </div>
-            </div>
 
-            <div class="card">
-                <div class="card-title">
-                    <span>👷 Danh sách Kỹ thuật viên</span>
-                    <button class="btn btn-primary btn-sm" onclick="openEditStaffModal(null)">➕ Thêm KTV</button>
+                <div class="card">
+                    <div class="card-title">
+                        <span>👥 Danh sách Nhân sự (Văn phòng & Kỹ thuật)</span>
+                        <button class="btn btn-primary btn-sm" onclick="openEditStaffModal(null)">➕ Thêm nhân sự</button>
+                    </div>
+                    <div id="adminStaffList"></div>
                 </div>
-                <div id="adminStaffList"></div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">💾 Sao lưu dữ liệu</div>
-                <p class="text-muted">Tải toàn bộ dữ liệu chấm công, chi phí, tạm ứng về máy tính dạng file JSON để lưu trữ an toàn.</p>
-                <button class="btn btn-outline" onclick="backupJson()">⬇️ Tải file sao lưu (.json)</button>
             </div>
         </section>
 
-        <!-- ADMIN BOTTOM NAV -->
-        <nav class="bottom-nav">
+        <!-- ADMIN MOBILE BOTTOM NAV (ONLY ON < 900PX) -->
+        <nav class="bottom-nav admin-bottom-nav">
             <button class="nav-item active" id="navAdmApprove" onclick="switchAdminTab('approve')">
                 <span class="nav-icon">✅</span>
                 <span>Duyệt</span>
                 <span class="nav-badge hidden" id="badgePendingCount">0</span>
+            </button>
+            <button class="nav-item" id="navAdmOffice" onclick="switchAdminTab('office')">
+                <span class="nav-icon">🏢</span>
+                <span>Công VP</span>
             </button>
             <button class="nav-item" id="navAdmAdvance" onclick="switchAdminTab('advance')">
                 <span class="nav-icon">💵</span>
@@ -1052,14 +1200,13 @@
         </nav>
     </main>
 
-    <!-- ===================== MODAL: ADD EXPENSE (TECH) ===================== -->
+    <!-- ===================== MODAL: ADD EXPENSE ===================== -->
     <div class="modal-backdrop" id="modalExpense">
         <div class="modal-sheet">
             <div class="flex-between mb-2">
                 <h3 style="margin:0;font-size:1.1rem;">➕ Thêm khoản chi phí</h3>
                 <button class="btn btn-light btn-sm" onclick="closeModal('modalExpense')">Đóng</button>
             </div>
-
             <div class="form-group">
                 <label class="field-label">Chọn loại chi phí:</label>
                 <div class="chip-group" id="expCatChips">
@@ -1071,7 +1218,6 @@
                     <button type="button" class="chip" data-cat="Chi phí khác" onclick="selectExpCat(this)">📝 Khác</button>
                 </div>
             </div>
-
             <div class="form-group">
                 <label class="field-label">Số tiền đã chi (VNĐ):</label>
                 <input type="number" inputmode="numeric" id="expAmount" class="input" placeholder="Nhập số tiền, vd: 60000">
@@ -1083,12 +1229,10 @@
                     <button type="button" class="chip" onclick="setExpAmount(200000)">200k</button>
                 </div>
             </div>
-
             <div class="form-group">
                 <label class="field-label">Mô tả chi tiết:</label>
                 <input type="text" id="expDesc" class="input" placeholder="Vd: Đổ xăng đi CT Hải Dương / Mua lưỡi cắt">
             </div>
-
             <div class="form-group">
                 <label class="field-label">Ảnh hóa đơn / chứng từ <span id="lblPhotoReq" class="text-muted">(Khuyến khích chụp rõ)</span>:</label>
                 <div class="photo-box" onclick="triggerPhoto('expPhotoInput')">
@@ -1098,7 +1242,6 @@
                 </div>
                 <button type="button" id="btnRemoveExpPhoto" class="btn btn-light btn-sm mt-2 hidden" onclick="clearPhoto('exp')">Xóa ảnh</button>
             </div>
-
             <button type="button" class="btn btn-success btn-block" onclick="submitTechExpense()">💾 GỬI KHOẢN CHI PHÍ</button>
         </div>
     </div>
@@ -1114,7 +1257,7 @@
             <input type="hidden" id="editAttDate">
 
             <div class="form-group" id="manualStaffWrap" style="display:none;">
-                <label class="field-label">Chọn Kỹ thuật viên:</label>
+                <label class="field-label">Chọn Nhân sự:</label>
                 <select id="manualStaffSelect" class="select"></select>
             </div>
             <div class="form-group" id="manualDateWrap" style="display:none;">
@@ -1127,9 +1270,21 @@
                 <select id="editAttWork" class="select">
                     <option value="full">✅ Đủ công (1 ngày)</option>
                     <option value="half">🌗 Nửa công (0.5 ngày)</option>
-                    <option value="standby">⏳ Nghỉ chờ việc (Hỗ trợ 120.000đ)</option>
+                    <option value="standby">⏳ Nghỉ chờ việc (Hỗ trợ 120.000đ — KTV)</option>
+                    <option value="paid_leave">🟣 Nghỉ phép hưởng lương (P — Văn phòng)</option>
+                    <option value="paid_holiday">🔵 Nghỉ lễ hưởng lương (L — Văn phòng)</option>
                     <option value="unpaid">❌ Nghỉ phép (Không lương)</option>
                 </select>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="field-label">Giờ bắt đầu (VP, trước 08:30):</label>
+                    <input type="time" id="editAttCheckIn" class="input">
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Giờ kết thúc (VP, sau 17:00):</label>
+                    <input type="time" id="editAttCheckOut" class="input">
+                </div>
             </div>
             <div class="form-group">
                 <label class="field-label">Giờ tăng ca:</label>
@@ -1138,11 +1293,11 @@
             <div class="form-group">
                 <label style="display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;">
                     <input type="checkbox" id="editAttHoliday" style="width:22px;height:22px;">
-                    <span>🎉 Tính ngày lễ (Công ×200%, Tăng ca ×300%)</span>
+                    <span>🎉 Đi làm ngày lễ (Công ×200%, Tăng ca ×300%)</span>
                 </label>
             </div>
             <div class="form-group">
-                <label class="field-label">Công trình:</label>
+                <label class="field-label">Công trình / Nơi làm việc:</label>
                 <input type="text" id="editAttSite" class="input">
             </div>
             <div class="form-group">
@@ -1188,21 +1343,55 @@
     <div class="modal-backdrop" id="modalEditStaff">
         <div class="modal-sheet">
             <div class="flex-between mb-2">
-                <h3 style="margin:0;font-size:1.05rem;" id="editStaffTitle">👷 Thông tin Kỹ thuật viên</h3>
+                <h3 style="margin:0;font-size:1.05rem;" id="editStaffTitle">👤 Thông tin Nhân sự</h3>
                 <button class="btn btn-light btn-sm" onclick="closeModal('modalEditStaff')">Đóng</button>
             </div>
             <input type="hidden" id="stId">
-            <div class="form-group">
-                <label class="field-label">Họ và tên:</label>
-                <input type="text" id="stName" class="input" placeholder="Vd: Nguyễn Văn A">
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="field-label">Họ và tên:</label>
+                    <input type="text" id="stName" class="input" placeholder="Vd: Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Chức vụ:</label>
+                    <input type="text" id="stRole" class="input" placeholder="Vd: KTV / Kế toán / NVKD">
+                </div>
             </div>
-            <div class="form-group">
-                <label class="field-label">Lương cơ bản / ngày (VNĐ):</label>
-                <input type="number" id="stRate" class="input" placeholder="Vd: 600000">
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="field-label">Bộ phận:</label>
+                    <select id="stDept" class="select" onchange="onStaffDeptChange()">
+                        <option value="field">👷 Kỹ thuật công trình</option>
+                        <option value="office">🏢 Bộ phận Văn phòng</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Cách tính lương:</label>
+                    <select id="stPayType" class="select">
+                        <option value="daily">Lương ngày (Kỹ thuật)</option>
+                        <option value="monthly">Lương tháng (Văn phòng)</option>
+                    </select>
+                </div>
             </div>
-            <div class="form-group">
-                <label class="field-label">Khấu trừ BHXH 10.5% / tháng (VNĐ):</label>
-                <input type="number" id="stBhxh" class="input" placeholder="Vd: 557550">
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="field-label">Lương cơ bản (ngày hoặc tháng):</label>
+                    <input type="number" id="stRate" class="input" placeholder="Vd: 650000 hoặc 11000000">
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Khấu trừ BHXH 10.5% / tháng:</label>
+                    <input type="number" id="stBhxh" class="input" placeholder="Vd: 557550">
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label class="field-label">Ăn trưa / ngày làm (VP):</label>
+                    <input type="number" id="stLunchPerDay" class="input" placeholder="Vd: 30000 hoặc 0">
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Hoặc Ăn trưa cố định / tháng:</label>
+                    <input type="number" id="stLunchFixed" class="input" placeholder="Vd: 840000 hoặc 0">
+                </div>
             </div>
             <div class="form-group">
                 <label class="field-label">Mã PIN đăng nhập (4 số):</label>
@@ -1218,7 +1407,7 @@
         </div>
     </div>
 
-    <!-- LIGHTBOX FOR PHOTOS -->
+    <!-- LIGHTBOX -->
     <div class="lightbox" id="lightbox" onclick="closeLightbox()">
         <img id="lightboxImg" src="" alt="Xem ảnh">
         <button class="btn btn-light btn-sm">Đóng ảnh</button>
@@ -1226,10 +1415,11 @@
 
 <script>
 /* ============================================================================
-   THIÊN SƠN EPOXY — APP CHẤM CÔNG & BÁO CHI PHÍ KỸ THUẬT CÔNG NGHIỆP
-   - Đồng bộ Realtime Firebase (nhánh riêng: son_cong_nghiep/cham_cong_v1)
-   - Khóa tự động lúc 12:00 trưa ngày hôm sau theo giờ máy chủ
-   - Nén ảnh hóa đơn ngay trên điện thoại (~60-100KB) — 0đ chi phí
+   THIÊN SƠN EPOXY — HỆ THỐNG CHẤM CÔNG & BẢNG LƯƠNG SƠN CÔNG NGHIỆP
+   - Cổng Nhân sự (KTV + VP): Mobile-First, khóa 12h trưa hôm sau cho KTV
+   - Cổng Kế toán / Quản trị: Desktop-First, bảng lương rộng đủ cột + Ma trận chấm công VP
+   - Bộ phận Văn phòng: Bùi Thị Hà, Triệu Thị Diệu Thúy, Hoàng Phi Khanh, Trần Đại Vương
+   - Bộ phận Kỹ thuật: Mạch Văn Khanh, Lê Ngọc Hường, Ngân Văn Tuấn, Mạch Văn Khải
 ============================================================================ */
 
 const FIREBASE_CONFIG = {
@@ -1243,22 +1433,29 @@ const FIREBASE_CONFIG = {
 };
 
 const DB_ROOT = 'son_cong_nghiep/cham_cong_v1';
-const LOCAL_CACHE_KEY = 'TS_CN_CHAM_CONG_CACHE_V1';
+const LOCAL_CACHE_KEY = 'TS_CN_CHAM_CONG_CACHE_V2';
 const SESSION_KEY = 'TS_CN_SESSION_V1';
+const STANDBY_ALLOWANCE = 120000;
 
 const DEFAULT_STAFF = {
-    mach_van_khanh: { id: 'mach_van_khanh', name: 'Mạch Văn Khanh', dailyRate: 650000, bhxh: 557550, pin: '1111', active: true },
-    le_ngoc_huong:  { id: 'le_ngoc_huong',  name: 'Lê Ngọc Hường',  dailyRate: 600000, bhxh: 557550, pin: '2222', active: true },
-    ngan_van_tuan:  { id: 'ngan_van_tuan',  name: 'Ngân Văn Tuấn',  dailyRate: 500000, bhxh: 557550, pin: '3333', active: true },
-    mach_van_khai:  { id: 'mach_van_khai',  name: 'Mạch Văn Khải',  dailyRate: 650000, bhxh: 557550, pin: '4444', active: true }
+    // I. BỘ PHẬN VĂN PHÒNG (bao gồm Trần Đại Vương theo chỉ đạo Boss)
+    bui_thi_ha:          { id: 'bui_thi_ha',          name: 'Bùi Thị Hà',          role: 'Kế toán',      dept: 'office', payType: 'monthly', dailyRate: 11000000, standardDays: 25, bhxh: 682500, lunchPerDay: 30000, lunchFixed: 0,      pin: '5555', active: true, order: 1 },
+    trieu_thi_dieu_thuy: { id: 'trieu_thi_dieu_thuy', name: 'Triệu Thị Diệu Thúy', role: 'NVKD',         dept: 'office', payType: 'monthly', dailyRate: 12000000, standardDays: 25, bhxh: 840000, lunchPerDay: 0,     lunchFixed: 840000, pin: '6666', active: true, order: 2 },
+    hoang_phi_khanh:     { id: 'hoang_phi_khanh',     name: 'Hoàng Phi Khanh',     role: 'NVKD',         dept: 'office', payType: 'monthly', dailyRate: 11000000, standardDays: 25, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '7777', active: true, order: 3 },
+    tran_dai_vuong:      { id: 'tran_dai_vuong',      name: 'Trần Đại Vương',      role: 'Kỹ thuật VP',  dept: 'office', payType: 'monthly', dailyRate: 15000000, standardDays: 25, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '8888', active: true, order: 4 },
+    // II. BỘ PHẬN KỸ THUẬT CÔNG TRÌNH
+    mach_van_khanh:      { id: 'mach_van_khanh',      name: 'Mạch Văn Khanh',      role: 'KTV',          dept: 'field',  payType: 'daily',   dailyRate: 650000,   standardDays: 30, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '1111', active: true, order: 11 },
+    le_ngoc_huong:       { id: 'le_ngoc_huong',       name: 'Lê Ngọc Hường',       role: 'KTV',          dept: 'field',  payType: 'daily',   dailyRate: 600000,   standardDays: 30, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '2222', active: true, order: 12 },
+    ngan_van_tuan:       { id: 'ngan_van_tuan',       name: 'Ngân Văn Tuấn',       role: 'KTV',          dept: 'field',  payType: 'daily',   dailyRate: 500000,   standardDays: 30, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '3333', active: true, order: 13 },
+    mach_van_khai:       { id: 'mach_van_khai',       name: 'Mạch Văn Khải',       role: 'KTV',          dept: 'field',  payType: 'daily',   dailyRate: 650000,   standardDays: 30, bhxh: 557550, lunchPerDay: 0,     lunchFixed: 0,      pin: '4444', active: true, order: 14 }
 };
 
 const DEFAULT_SETTINGS = {
     adminPin: '9999',
-    requireExpensePhoto: false
+    requireExpensePhoto: false,
+    officeStdDaysByMonth: {} // e.g. { '2026-12': 26 }
 };
 
-// App State
 let db = null;
 let serverOffsetMs = 0;
 let isConnected = false;
@@ -1266,24 +1463,53 @@ let isConnected = false;
 let state = {
     staff: JSON.parse(JSON.stringify(DEFAULT_STAFF)),
     settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
-    attendance: {}, // key: `${date}_${staffId}`
-    expenses: {},   // key: expId
-    advances: {}    // key: advId
+    attendance: {},
+    expenses: {},
+    advances: {},
+    bonuses: {} // key: `${monthStr}_${staffId}` -> number
 };
 
-let currentUser = null; // { role: 'TECH'|'ADMIN', id, name }
+let currentUser = null;
 let pendingLogin = null;
 let enteredPin = '';
 
-const STANDBY_ALLOWANCE = 120000; // Hỗ trợ nghỉ gián đoạn, chờ thi công: 120k/người/ngày
-
-// Tech UI State
-let selectedDayMode = 'today'; // 'today' | 'yesterday'
-let selectedWorkType = 'full'; // 'full' | 'half' | 'standby' | 'unpaid'
+// Staff UI State
+let selectedDayMode = 'today';
+let selectedWorkType = 'full';
 let selectedOtVal = 0;
 let attPhotoDataUrl = '';
 let expPhotoDataUrl = '';
 let selectedExpCat = 'Đổ xăng';
+
+// Admin UI State
+let adminFilterMode = 'pending';
+let activeAdminTab = 'approve';
+
+/* ==================== HELPERS ==================== */
+function normalizeStaffRecord(id, rec) {
+    const def = DEFAULT_STAFF[id] || {};
+    return {
+        id,
+        name: rec.name || def.name || id,
+        role: rec.role || def.role || (rec.dept === 'office' ? 'Văn phòng' : 'KTV'),
+        dept: rec.dept || def.dept || 'field',
+        payType: rec.payType || def.payType || ((rec.dept || def.dept) === 'office' ? 'monthly' : 'daily'),
+        dailyRate: Number(rec.dailyRate !== undefined ? rec.dailyRate : (def.dailyRate || 0)),
+        standardDays: Number(rec.standardDays || def.standardDays || ((rec.dept || def.dept) === 'office' ? 25 : 30)),
+        bhxh: Number(rec.bhxh !== undefined ? rec.bhxh : (def.bhxh || 0)),
+        lunchPerDay: Number(rec.lunchPerDay !== undefined ? rec.lunchPerDay : (def.lunchPerDay || 0)),
+        lunchFixed: Number(rec.lunchFixed !== undefined ? rec.lunchFixed : (def.lunchFixed || 0)),
+        pin: String(rec.pin || def.pin || '1111'),
+        active: rec.active !== false,
+        order: rec.order !== undefined ? rec.order : (def.order || 50)
+    };
+}
+
+function getSortedStaff(deptFilter = 'ALL', includeInactive = false) {
+    return Object.values(state.staff)
+        .filter(s => (includeInactive || s.active !== false) && (deptFilter === 'ALL' || s.dept === deptFilter))
+        .sort((a, b) => (a.order || 50) - (b.order || 50) || a.name.localeCompare(b.name, 'vi'));
+}
 
 function resolveWorkType(rec) {
     if (!rec) return 'full';
@@ -1305,30 +1531,17 @@ function workTypeLabel(rec) {
     if (wt === 'full') return '✅ Đủ công (1)';
     if (wt === 'half') return '🌗 Nửa công (0.5)';
     if (wt === 'standby') return `⏳ Nghỉ chờ việc (+${formatMoney(STANDBY_ALLOWANCE)}đ)`;
+    if (wt === 'paid_leave') return '🟣 Nghỉ phép hưởng lương (P)';
+    if (wt === 'paid_holiday') return '🔵 Nghỉ lễ hưởng lương (L)';
     return '❌ Nghỉ phép (Không lương)';
 }
 
-// Admin UI State
-let adminFilterMode = 'pending';
+function getServerNow() { return new Date(Date.now() + serverOffsetMs); }
 
-/* ==================== TIME HELPERS (VIETNAM UTC+7) ==================== */
-function getServerNow() {
-    return new Date(Date.now() + serverOffsetMs);
-}
-
-// Convert Date to Vietnam local wall-clock parts (UTC+7)
 function getVNParts(dateObj) {
     const utcMs = dateObj.getTime() + (dateObj.getTimezoneOffset() * 60000);
     const vn = new Date(utcMs + 7 * 3600000);
-    return {
-        y: vn.getFullYear(),
-        m: vn.getMonth() + 1,
-        d: vn.getDate(),
-        hh: vn.getHours(),
-        mm: vn.getMinutes(),
-        ss: vn.getSeconds(),
-        dow: vn.getDay()
-    };
+    return { y: vn.getFullYear(), m: vn.getMonth() + 1, d: vn.getDate(), hh: vn.getHours(), mm: vn.getMinutes(), dow: vn.getDay() };
 }
 
 function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1345,21 +1558,13 @@ function getVNMonthStr() {
     return `${p.y}-${pad2(p.m)}`;
 }
 
-// Deadline của ngày YYYY-MM-DD là 12:00:00 (UTC+7) của ngày hôm sau
 function getDeadlineMsForDate(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
-    // Tạo mốc 12:00:00 UTC+7 của ngày (d + 1) => tương đương 05:00:00 UTC của ngày (d + 1)
-    return Date.UTC(y, m - 1, d + 1, 5, 0, 0);
+    return Date.UTC(y, m - 1, d + 1, 5, 0, 0); // 12:00 UTC+7 hôm sau
 }
 
-function isDateLockedForTech(dateStr) {
-    const nowMs = getServerNow().getTime();
-    return nowMs > getDeadlineMsForDate(dateStr);
-}
-
-function getRemainingMsForDate(dateStr) {
-    return getDeadlineMsForDate(dateStr) - getServerNow().getTime();
-}
+function isDateLockedForTech(dateStr) { return getServerNow().getTime() > getDeadlineMsForDate(dateStr); }
+function getRemainingMsForDate(dateStr) { return getDeadlineMsForDate(dateStr) - getServerNow().getTime(); }
 
 function formatDateVN(dateStr) {
     if (!dateStr) return '';
@@ -1375,9 +1580,7 @@ function formatDateDMY(dateStr) {
     return `${d}/${m}/${y}`;
 }
 
-function formatMoney(n) {
-    return new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0));
-}
+function formatMoney(n) { return new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)); }
 
 function formatTimeHM(ts) {
     if (!ts) return '';
@@ -1393,118 +1596,176 @@ function showToast(msg, duration = 2600) {
     el._timer = setTimeout(() => el.classList.remove('show'), duration);
 }
 
-/* ==================== FIREBASE INIT & SYNC ==================== */
+const OFFICE_START_MIN = 8 * 60 + 30; // 08:30
+const OFFICE_END_MIN = 17 * 60;       // 17:00
+const OFFICE_SAT_QUOTA = 2;           // Thứ 7 làm 2 tuần/tháng
+
+function getOfficeStandardDays(monthStr) {
+    const map = (state.settings && state.settings.officeStdDaysByMonth) || {};
+    return Number(map[monthStr] || 24);
+}
+
+function getVNCurrentHHMM() {
+    const p = getVNParts(getServerNow());
+    return `${pad2(p.hh)}:${pad2(p.mm)}`;
+}
+
+function parseHHMMToMin(hhmm) {
+    if (!hhmm || typeof hhmm !== 'string' || !hhmm.includes(':')) return null;
+    const [h, m] = hhmm.split(':').map(Number);
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+}
+
+function isSaturdayDate(dateStr) {
+    if (!dateStr) return false;
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d, 5, 0, 0)).getUTCDay() === 6;
+}
+
+function evaluateOfficePunch(checkIn, checkOut) {
+    const inMin = parseHHMMToMin(checkIn);
+    const outMin = parseHHMMToMin(checkOut);
+    const lateMin = (inMin !== null && inMin > OFFICE_START_MIN) ? (inMin - OFFICE_START_MIN) : 0;
+    const earlyMin = (outMin !== null && outMin < OFFICE_END_MIN) ? (OFFICE_END_MIN - outMin) : 0;
+
+    let inBadge = '';
+    if (inMin !== null) {
+        inBadge = lateMin > 0
+            ? `<span class="badge badge-rejected">⚠️ Muộn ${lateMin}p</span>`
+            : `<span class="badge badge-approved">✅ Đúng giờ</span>`;
+    }
+    let outBadge = '';
+    if (outMin !== null) {
+        outBadge = earlyMin > 0
+            ? `<span class="badge badge-pending">⚠️ Sớm ${earlyMin}p</span>`
+            : `<span class="badge badge-approved">✅ Đủ giờ</span>`;
+    }
+    let inlineSummary = '';
+    if (checkIn || checkOut) {
+        inlineSummary = `🕐 Vào: <b>${checkIn || '--:--'}</b> ${inBadge} · Ra: <b>${checkOut || '--:--'}</b> ${outBadge}`;
+    }
+    return { lateMin, earlyMin, inBadge, outBadge, inlineSummary };
+}
+
+function countOfficeSaturdays(staffId, monthStr, approvedOnly = false) {
+    let count = 0;
+    Object.values(state.attendance).forEach(a => {
+        if (a.staffId === staffId && a.date && a.date.startsWith(monthStr) && isSaturdayDate(a.date)) {
+            if (approvedOnly && a.status !== 'approved') return;
+            if (a.status === 'rejected') return;
+            if (Number(a.workDays || 0) > 0) count += Number(a.workDays);
+        }
+    });
+    return count;
+}
+
+/* ==================== FIREBASE SYNC ==================== */
 function loadLocalCache() {
     try {
         const raw = localStorage.getItem(LOCAL_CACHE_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed.staff) state.staff = parsed.staff;
+            if (parsed.staff) mergeStaffMap(parsed.staff, false);
             if (parsed.settings) state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
             if (parsed.attendance) state.attendance = parsed.attendance;
             if (parsed.expenses) state.expenses = parsed.expenses;
             if (parsed.advances) state.advances = parsed.advances;
+            if (parsed.bonuses) state.bonuses = parsed.bonuses;
         }
     } catch (e) {}
 }
 
 function saveLocalCache() {
-    try {
-        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state));
-    } catch (e) {}
+    try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// Tự động bổ sung Bộ phận Văn phòng nếu DB cũ chỉ có 4 KTV
+function mergeStaffMap(remoteStaff, syncMissingToDb) {
+    const merged = {};
+    const updatesToPush = {};
+    Object.keys(DEFAULT_STAFF).forEach(id => {
+        if (remoteStaff && remoteStaff[id]) {
+            merged[id] = normalizeStaffRecord(id, remoteStaff[id]);
+            // Nếu bản cũ chưa có field dept/payType, bổ sung nhẹ lên DB
+            if (syncMissingToDb && (!remoteStaff[id].dept || !remoteStaff[id].payType)) {
+                updatesToPush[id] = merged[id];
+            }
+        } else {
+            merged[id] = JSON.parse(JSON.stringify(DEFAULT_STAFF[id]));
+            if (syncMissingToDb) updatesToPush[id] = merged[id];
+        }
+    });
+    if (remoteStaff) {
+        Object.keys(remoteStaff).forEach(id => {
+            if (!merged[id]) merged[id] = normalizeStaffRecord(id, remoteStaff[id]);
+        });
+    }
+    state.staff = merged;
+    if (syncMissingToDb && db && Object.keys(updatesToPush).length > 0) {
+        db.ref(`${DB_ROOT}/staff`).update(updatesToPush);
+    }
 }
 
 function initFirebase() {
     loadLocalCache();
     try {
-        if (!firebase.apps.length) {
-            firebase.initializeApp(FIREBASE_CONFIG);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         db = firebase.database();
 
-        // Sync server time offset (chống chỉnh lùi giờ điện thoại)
         db.ref('.info/serverTimeOffset').on('value', snap => {
             serverOffsetMs = snap.val() || 0;
-            if (currentUser && currentUser.role === 'TECH') renderTechDaily();
+            if (currentUser && currentUser.role === 'STAFF') renderTechDaily();
         });
 
-        // Connection status
         db.ref('.info/connected').on('value', snap => {
             isConnected = !!snap.val();
-            const dot = document.getElementById('connDot');
-            const txt = document.getElementById('connText');
-            if (isConnected) {
-                dot.classList.remove('offline');
-                txt.textContent = 'Trực tuyến';
-            } else {
-                dot.classList.add('offline');
-                txt.textContent = 'Ngoại tuyến';
-            }
+            document.getElementById('connDot').classList.toggle('offline', !isConnected);
+            document.getElementById('connText').textContent = isConnected ? 'Trực tuyến' : 'Ngoại tuyến';
         });
 
-        // Listen to entire isolated industrial attendance root
         db.ref(DB_ROOT).on('value', snap => {
             const val = snap.val();
             if (!val) {
-                // First-time seed default staff & settings
                 db.ref(`${DB_ROOT}/staff`).set(DEFAULT_STAFF);
                 db.ref(`${DB_ROOT}/settings`).set(DEFAULT_SETTINGS);
                 return;
             }
-            state.staff = val.staff || JSON.parse(JSON.stringify(DEFAULT_STAFF));
+            mergeStaffMap(val.staff || {}, true);
             state.settings = { ...DEFAULT_SETTINGS, ...(val.settings || {}) };
             state.attendance = val.attendance || {};
             state.expenses = val.expenses || {};
             state.advances = val.advances || {};
+            state.bonuses = val.bonuses || {};
             saveLocalCache();
             refreshActiveView();
         }, err => {
             console.error('Firebase read error:', err);
-            showToast('Đang dùng dữ liệu lưu tạm trên máy');
         });
     } catch (e) {
         console.error('Firebase init failed:', e);
     }
 }
 
-function dbSet(subPath, data) {
-    saveLocalCache();
-    if (db) {
-        return db.ref(`${DB_ROOT}/${subPath}`).set(data);
-    }
-    return Promise.resolve();
-}
-
-function dbUpdate(subPath, data) {
-    saveLocalCache();
-    if (db) {
-        return db.ref(`${DB_ROOT}/${subPath}`).update(data);
-    }
-    return Promise.resolve();
-}
-
-function dbRemove(subPath) {
-    saveLocalCache();
-    if (db) {
-        return db.ref(`${DB_ROOT}/${subPath}`).remove();
-    }
-    return Promise.resolve();
-}
+function dbSet(subPath, data) { saveLocalCache(); return db ? db.ref(`${DB_ROOT}/${subPath}`).set(data) : Promise.resolve(); }
+function dbUpdate(subPath, data) { saveLocalCache(); return db ? db.ref(`${DB_ROOT}/${subPath}`).update(data) : Promise.resolve(); }
+function dbRemove(subPath) { saveLocalCache(); return db ? db.ref(`${DB_ROOT}/${subPath}`).remove() : Promise.resolve(); }
 
 /* ==================== LOGIN & SESSION ==================== */
 function renderLoginStaff() {
-    const grid = document.getElementById('loginStaffGrid');
-    const list = Object.values(state.staff).filter(s => s.active !== false);
-    grid.innerHTML = list.map(s => {
+    const renderCards = (list, isOffice) => list.map(s => {
         const initials = s.name.trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
         return `
             <button class="staff-btn" onclick="openPinStep('${s.id}', '${escapeHtml(s.name)}')">
-                <div class="staff-avatar">${initials}</div>
+                <div class="staff-avatar ${isOffice ? 'office' : ''}">${initials}</div>
                 <div class="staff-name">${escapeHtml(s.name)}</div>
-                <div class="staff-role">Kỹ thuật thi công</div>
+                <div class="staff-role">${escapeHtml(s.role)}</div>
             </button>
         `;
     }).join('');
+
+    document.getElementById('loginFieldGrid').innerHTML = renderCards(getSortedStaff('field'), false);
+    document.getElementById('loginOfficeGrid').innerHTML = renderCards(getSortedStaff('office'), true);
 }
 
 function openPinStep(id, name) {
@@ -1528,9 +1789,7 @@ function pressPin(digit) {
     if (enteredPin.length >= 4) return;
     enteredPin += digit;
     updatePinDots();
-    if (enteredPin.length === 4) {
-        verifyPin();
-    }
+    if (enteredPin.length === 4) verifyPin();
 }
 
 function backspacePin() {
@@ -1540,30 +1799,25 @@ function backspacePin() {
 }
 
 function updatePinDots() {
-    const dots = document.querySelectorAll('#pinDots .pin-dot');
-    dots.forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
+    document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
 }
 
 function verifyPin() {
     if (!pendingLogin) return;
     if (pendingLogin.id === 'ADMIN') {
-        const expected = state.settings.adminPin || '9999';
-        if (enteredPin === expected) {
+        if (enteredPin === (state.settings.adminPin || '9999')) {
             completeLogin({ role: 'ADMIN', id: 'ADMIN', name: 'Kế toán / Quản trị' });
         } else {
             document.getElementById('pinError').textContent = 'Sai mã PIN quản trị!';
-            enteredPin = '';
-            updatePinDots();
+            enteredPin = ''; updatePinDots();
         }
     } else {
         const st = state.staff[pendingLogin.id];
-        const expected = (st && st.pin) ? String(st.pin) : '1111';
-        if (enteredPin === expected) {
-            completeLogin({ role: 'TECH', id: st.id, name: st.name });
+        if (st && enteredPin === String(st.pin || '1111')) {
+            completeLogin({ role: 'STAFF', id: st.id, name: st.name, dept: st.dept });
         } else {
             document.getElementById('pinError').textContent = 'Sai mã PIN! Thử lại hoặc hỏi Kế toán.';
-            enteredPin = '';
-            updatePinDots();
+            enteredPin = ''; updatePinDots();
         }
     }
 }
@@ -1577,11 +1831,14 @@ function completeLogin(userObj) {
 function logout() {
     currentUser = null;
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    document.body.classList.remove('desktop-admin');
+    document.getElementById('headerRow').classList.remove('wide');
+    document.getElementById('adminTopNav').classList.add('hidden');
     document.getElementById('viewTech').classList.add('hidden');
     document.getElementById('viewAdmin').classList.add('hidden');
     document.getElementById('btnLogout').classList.add('hidden');
     document.getElementById('viewLogin').classList.remove('hidden');
-    document.getElementById('headerSub').textContent = 'Chấm công & Báo chi phí Kỹ thuật';
+    document.getElementById('headerSub').textContent = 'Chấm công & Bảng lương (Văn phòng + Kỹ thuật)';
     cancelPinStep();
     renderLoginStaff();
 }
@@ -1590,49 +1847,53 @@ function enterAppView() {
     document.getElementById('viewLogin').classList.add('hidden');
     document.getElementById('btnLogout').classList.remove('hidden');
 
-    if (currentUser.role === 'TECH') {
+    if (currentUser.role === 'STAFF' || currentUser.role === 'TECH') {
+        currentUser.role = 'STAFF';
+        document.body.classList.remove('desktop-admin');
+        document.getElementById('headerRow').classList.remove('wide');
+        document.getElementById('adminTopNav').classList.add('hidden');
         document.getElementById('viewAdmin').classList.add('hidden');
         document.getElementById('viewTech').classList.remove('hidden');
-        document.getElementById('headerSub').textContent = `Xin chào, ${currentUser.name}`;
+        const st = state.staff[currentUser.id];
+        const deptTxt = (st && st.dept === 'office') ? 'Văn phòng' : 'Kỹ thuật công trình';
+        document.getElementById('headerSub').textContent = `${currentUser.name} (${deptTxt})`;
         document.getElementById('techHistoryMonth').value = getVNMonthStr();
         switchTechTab('daily');
     } else {
+        document.body.classList.add('desktop-admin');
+        document.getElementById('headerRow').classList.add('wide');
+        document.getElementById('adminTopNav').classList.remove('hidden');
         document.getElementById('viewTech').classList.add('hidden');
         document.getElementById('viewAdmin').classList.remove('hidden');
-        document.getElementById('headerSub').textContent = 'Kế toán / Quản trị (Duyệt & Bảng lương)';
+        document.getElementById('headerSub').textContent = 'Cổng Kế toán / Quản trị — Duyệt công & Bảng lương';
         document.getElementById('adminMonthFilter').value = getVNMonthStr();
         document.getElementById('advDate').value = getVNDateStr(0);
         populateAdminStaffSelects();
-        switchAdminTab('approve');
+        switchAdminTab(activeAdminTab || 'approve');
     }
 }
 
 function refreshActiveView() {
-    if (!currentUser) {
-        renderLoginStaff();
-        return;
-    }
-    if (currentUser.role === 'TECH') {
-        // Update staff name if renamed
+    if (!currentUser) { renderLoginStaff(); return; }
+    if (currentUser.role === 'STAFF') {
         if (state.staff[currentUser.id]) {
             currentUser.name = state.staff[currentUser.id].name;
-            document.getElementById('headerSub').textContent = `Xin chào, ${currentUser.name}`;
+            currentUser.dept = state.staff[currentUser.id].dept;
         }
         renderTechDaily();
         renderTechHistory();
     } else {
         populateAdminStaffSelects();
         renderAdminApprovals();
+        renderOfficeMatrix();
         renderAdminAdvances();
         renderPayrollTable();
         renderAdminSettings();
     }
 }
 
-/* ==================== IMAGE COMPRESSION (0đ COST) ==================== */
-function triggerPhoto(inputId) {
-    document.getElementById(inputId).click();
-}
+/* ==================== IMAGE COMPRESSION ==================== */
+function triggerPhoto(inputId) { document.getElementById(inputId).click(); }
 
 function handlePhotoUpload(input, target) {
     const file = input.files && input.files[0];
@@ -1648,10 +1909,8 @@ function handlePhotoUpload(input, target) {
                 else { w = Math.round(w * maxDim / h); h = maxDim; }
             }
             const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             const compressed = canvas.toDataURL('image/jpeg', 0.65);
 
             if (target === 'att') {
@@ -1694,12 +1953,9 @@ function openLightbox(src) {
     document.getElementById('lightboxImg').src = src;
     document.getElementById('lightbox').classList.add('open');
 }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
 
-function closeLightbox() {
-    document.getElementById('lightbox').classList.remove('open');
-}
-
-/* ==================== TECHNICIAN VIEW ==================== */
+/* ==================== STAFF MOBILE VIEW ==================== */
 function switchTechTab(tab) {
     document.getElementById('techTabDaily').classList.toggle('hidden', tab !== 'daily');
     document.getElementById('techTabHistory').classList.toggle('hidden', tab !== 'history');
@@ -1716,9 +1972,7 @@ function selectTechDay(mode) {
     renderTechDaily();
 }
 
-function getSelectedTechDateStr() {
-    return selectedDayMode === 'today' ? getVNDateStr(0) : getVNDateStr(-1);
-}
+function getSelectedTechDateStr() { return selectedDayMode === 'today' ? getVNDateStr(0) : getVNDateStr(-1); }
 
 function statusBadgeHtml(status, isHoliday) {
     let html = '';
@@ -1731,7 +1985,18 @@ function statusBadgeHtml(status, isHoliday) {
 }
 
 function renderTechDaily() {
-    if (!currentUser || currentUser.role !== 'TECH') return;
+    if (!currentUser || currentUser.role !== 'STAFF') return;
+    const st = state.staff[currentUser.id] || {};
+    const isOffice = st.dept === 'office';
+
+    // Tùy biến nhãn nút thứ 3 cho Văn phòng vs Kỹ thuật công trình
+    document.getElementById('lblStandbyTitle').textContent = isOffice ? 'Nghỉ phép (P)' : 'Nghỉ chờ việc';
+    document.getElementById('lblStandbySub').textContent = isOffice ? '(Hưởng lương)' : '(Hỗ trợ 120k/người)';
+    document.getElementById('lblSiteName').textContent = isOffice ? 'Nơi làm việc / Công trình (nếu đi CT):' : 'Tên công trình đang làm:';
+    document.getElementById('lblNoCheckinRule').innerHTML = isOffice
+        ? 'ℹ️ Nhân sự Văn phòng có thể tự chấm hoặc Kế toán chấm tổng hợp theo tháng.'
+        : '⚠️ Lưu ý: <b>Không chấm công</b> = Nghỉ không lương, không hỗ trợ phí sinh hoạt.';
+
     const todayStr = getVNDateStr(0);
     const yestStr = getVNDateStr(-1);
     const activeDate = getSelectedTechDateStr();
@@ -1744,33 +2009,31 @@ function renderTechDaily() {
     const recToday = state.attendance[`${todayStr}_${currentUser.id}`];
     const recYest = state.attendance[`${yestStr}_${currentUser.id}`];
     document.getElementById('badgeTodayStatus').innerHTML = statusBadgeHtml(recToday && recToday.status);
-    document.getElementById('badgeYesterdayStatus').innerHTML = isDateLockedForTech(yestStr) && !recYest
+    document.getElementById('badgeYesterdayStatus').innerHTML = (!isOffice && isDateLockedForTech(yestStr) && !recYest)
         ? '<span class="badge badge-rejected">🔒 Quá hạn</span>'
         : statusBadgeHtml(recYest && recYest.status);
 
     const rec = state.attendance[`${activeDate}_${currentUser.id}`];
-    const lockedByTime = isDateLockedForTech(activeDate);
+    const lockedByTime = !isOffice && isDateLockedForTech(activeDate);
     const lockedByApproved = rec && rec.status === 'approved';
     const isLocked = lockedByTime || lockedByApproved;
 
-    // Deadline banner
     const bannerEl = document.getElementById('techDeadlineBanner');
     if (lockedByApproved) {
-        bannerEl.innerHTML = `<div class="banner banner-success">✅ <div>Ngày ${formatDateVN(activeDate)} đã được Kế toán <b>DUYỆT</b>. Không cần thao tác thêm.</div></div>`;
+        bannerEl.innerHTML = `<div class="banner banner-success">✅ <div>Ngày ${formatDateVN(activeDate)} đã được Kế toán <b>DUYỆT</b>.</div></div>`;
     } else if (lockedByTime) {
-        bannerEl.innerHTML = `<div class="banner banner-danger">🔒 <div><b>ĐÃ QUÁ HẠN 12:00 TRƯA!</b><br>Bạn không thể chấm công hoặc báo chi phí cho ngày ${formatDateVN(activeDate)}. Nếu có lý do đặc biệt, vui lòng báo Kế toán.</div></div>`;
-    } else {
+        bannerEl.innerHTML = `<div class="banner banner-danger">🔒 <div><b>ĐÃ QUÁ HẠN 12:00 TRƯA!</b><br>Không thể chấm công hoặc báo chi phí ngày ${formatDateVN(activeDate)}. Liên hệ Kế toán nếu có lý do đặc biệt.</div></div>`;
+    } else if (!isOffice) {
         const remMs = getRemainingMsForDate(activeDate);
         const remH = Math.floor(remMs / 3600000);
         const remM = Math.floor((remMs % 3600000) / 60000);
-        if (selectedDayMode === 'yesterday') {
-            bannerEl.innerHTML = `<div class="banner banner-warn">⏳ <div><b>Sắp hết hạn báo công hôm qua!</b><br>Còn <b>${remH} giờ ${remM} phút</b> (đến 12:00 trưa hôm nay).</div></div>`;
-        } else {
-            bannerEl.innerHTML = `<div class="banner banner-info">ℹ️ <div>Hạn báo công ngày hôm nay: <b>12:00 trưa ngày mai</b> (còn ${remH} giờ ${remM} phút).</div></div>`;
-        }
+        bannerEl.innerHTML = selectedDayMode === 'yesterday'
+            ? `<div class="banner banner-warn">⏳ <div><b>Sắp hết hạn báo công hôm qua!</b> Còn <b>${remH} giờ ${remM} phút</b> (đến 12:00 trưa hôm nay).</div></div>`
+            : `<div class="banner banner-info">ℹ️ <div>Hạn báo công ngày hôm nay: <b>12:00 trưa ngày mai</b> (còn ${remH} giờ ${remM} phút).</div></div>`;
+    } else {
+        bannerEl.innerHTML = '';
     }
 
-    // Fill attendance form
     document.getElementById('attStatusBadge').innerHTML = statusBadgeHtml(rec && rec.status, rec && rec.isHoliday);
     const adminNoteEl = document.getElementById('attAdminNote');
     if (rec && rec.adminNote) {
@@ -1780,7 +2043,37 @@ function renderTechDaily() {
         adminNoteEl.classList.add('hidden');
     }
 
-    selectedWorkType = rec ? resolveWorkType(rec) : 'full';
+    // Hiển thị khung chấm giờ Bắt đầu / Kết thúc cho Bộ phận Văn phòng
+    const clockPanel = document.getElementById('officeClockPanel');
+    clockPanel.classList.toggle('hidden', !isOffice);
+    if (isOffice) {
+        document.getElementById('officeLiveClock').textContent = getVNCurrentHHMM();
+        const curMonth = activeDate.slice(0, 7);
+        const satDone = countOfficeSaturdays(currentUser.id, curMonth, false);
+        const satBadge = document.getElementById('officeSatBadge');
+        satBadge.textContent = `Thứ 7 tháng này: ${satDone} / ${OFFICE_SAT_QUOTA}`;
+        satBadge.className = 'badge ' + (satDone >= OFFICE_SAT_QUOTA ? 'badge-approved' : 'badge-office');
+
+        const cIn = (rec && rec.checkIn) || '';
+        const cOut = (rec && rec.checkOut) || '';
+        const evalP = evaluateOfficePunch(cIn, cOut);
+        document.getElementById('lblCheckInTime').textContent = cIn || '--:--';
+        document.getElementById('lblCheckOutTime').textContent = cOut || '--:--';
+        document.getElementById('badgeCheckInStatus').innerHTML = evalP.inBadge;
+        document.getElementById('badgeCheckOutStatus').innerHTML = evalP.outBadge;
+
+        const isToday = (selectedDayMode === 'today');
+        const btnIn = document.getElementById('btnPunchIn');
+        const btnOut = document.getElementById('btnPunchOut');
+        btnIn.disabled = lockedByApproved || !isToday || !!cIn;
+        btnIn.textContent = cIn ? `✅ Đã vào (${cIn})` : (isToday ? '🟢 Bắt đầu' : 'Chỉ bấm hôm nay');
+        btnOut.disabled = lockedByApproved || !isToday;
+        btnOut.textContent = cOut ? `🔄 Cập nhật ra (${cOut})` : (isToday ? '🔵 Kết thúc' : 'Chỉ bấm hôm nay');
+    }
+
+    let wt = rec ? resolveWorkType(rec) : 'full';
+    if (isOffice && wt === 'paid_leave') wt = 'standby'; // Map button 3 visually for Office
+    selectedWorkType = wt;
     selectedOtVal = rec ? Number(rec.otHours || 0) : 0;
     updateWorkButtonsUI();
     updateOtChipsUI();
@@ -1792,16 +2085,14 @@ function renderTechDaily() {
         attPhotoDataUrl = rec.photo;
         document.getElementById('attPhotoPreview').src = rec.photo;
         document.getElementById('attPhotoPreview').classList.remove('hidden');
-        document.getElementById('attPhotoPrompt').textContent = '✅ Đã có ảnh công trình';
+        document.getElementById('attPhotoPrompt').textContent = '✅ Đã có ảnh';
         document.getElementById('btnRemoveAttPhoto').classList.toggle('hidden', isLocked);
     } else {
         clearPhoto('att');
     }
 
-    // Recent site suggestions
     renderRecentSites();
 
-    // Disable controls if locked
     const btnSave = document.getElementById('btnSaveAttendance');
     btnSave.disabled = isLocked;
     btnSave.textContent = lockedByApproved ? '✅ ĐÃ ĐƯỢC KẾ TOÁN DUYỆT' : (lockedByTime ? '🔒 ĐÃ QUÁ HẠN 12:00 TRƯA' : (rec ? '💾 CẬP NHẬT CHẤM CÔNG' : '💾 GỬI CHẤM CÔNG'));
@@ -1810,8 +2101,55 @@ function renderTechDaily() {
     btnAddExp.disabled = lockedByTime;
     btnAddExp.textContent = lockedByTime ? '🔒 ĐÃ QUÁ HẠN BÁO CHI PHÍ' : '➕ THÊM KHOẢN CHI PHÍ';
 
-    // Render day's expenses
     renderTechDayExpenses(activeDate, lockedByTime);
+}
+
+function officePunch(type) {
+    if (!currentUser || currentUser.role !== 'STAFF') return;
+    const dateStr = getVNDateStr(0);
+    const key = `${dateStr}_${currentUser.id}`;
+    const existing = state.attendance[key] || {};
+    if (existing.status === 'approved') {
+        showToast('Ngày hôm nay đã được Kế toán duyệt!');
+        return;
+    }
+    const hhmm = getVNCurrentHHMM();
+    const checkIn = type === 'in' ? hhmm : (existing.checkIn || '');
+    const checkOut = type === 'out' ? hhmm : (existing.checkOut || '');
+    const evalP = evaluateOfficePunch(checkIn, checkOut);
+
+    const payload = {
+        ...existing,
+        id: key,
+        date: dateStr,
+        staffId: currentUser.id,
+        staffName: currentUser.name,
+        workType: existing.workType && existing.workType !== 'unpaid' ? existing.workType : 'full',
+        workDays: existing.workDays !== undefined && existing.workDays > 0 ? existing.workDays : 1,
+        standbyAllowance: 0,
+        otHours: existing.otHours || 0,
+        isHoliday: false,
+        checkIn,
+        checkOut,
+        lateMin: evalP.lateMin,
+        earlyMin: evalP.earlyMin,
+        siteName: existing.siteName || 'Văn phòng',
+        note: existing.note || '',
+        photo: existing.photo || '',
+        status: 'pending',
+        submittedAt: getServerNow().getTime(),
+        adminNote: existing.adminNote || ''
+    };
+
+    state.attendance[key] = payload;
+    dbSet(`attendance/${key}`, payload).then(() => {
+        if (type === 'in') {
+            showToast(evalP.lateMin > 0 ? `⚠️ Đã chấm vào lúc ${hhmm} (Muộn ${evalP.lateMin} phút)` : `✅ Đã chấm bắt đầu lúc ${hhmm} (Đúng giờ!)`);
+        } else {
+            showToast(evalP.earlyMin > 0 ? `⚠️ Đã chấm kết thúc lúc ${hhmm} (Về sớm ${evalP.earlyMin} phút)` : `✅ Đã chấm kết thúc lúc ${hhmm} (Đủ giờ!)`);
+        }
+        renderTechDaily();
+    });
 }
 
 function setWorkType(wt) {
@@ -1842,16 +2180,9 @@ function toggleOtVal(v) {
 
 function onOtCustomInput() {
     const raw = document.getElementById('inputOtCustom').value.trim();
-    if (raw === '') {
-        selectedOtVal = 0;
-        updateOtChipsUI();
-        return;
-    }
+    if (raw === '') { selectedOtVal = 0; updateOtChipsUI(); return; }
     const val = parseFloat(raw);
-    if (!isNaN(val) && val >= 0) {
-        selectedOtVal = val;
-        updateOtChipsUI();
-    }
+    if (!isNaN(val) && val >= 0) { selectedOtVal = val; updateOtChipsUI(); }
 }
 
 function updateOtChipsUI() {
@@ -1865,48 +2196,51 @@ function renderRecentSites() {
     Object.values(state.attendance)
         .filter(a => a.staffId === currentUser.id && a.siteName)
         .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0))
-        .forEach(a => {
-            if (!sites.includes(a.siteName) && sites.length < 4) sites.push(a.siteName);
-        });
-    const wrap = document.getElementById('recentSitesChips');
-    wrap.innerHTML = sites.map(s => `<button type="button" class="chip" style="padding:6px 10px;font-size:0.8rem;" onclick="document.getElementById('inputSiteName').value='${escapeHtml(s)}'">📍 ${escapeHtml(s)}</button>`).join('');
+        .forEach(a => { if (!sites.includes(a.siteName) && sites.length < 4) sites.push(a.siteName); });
+    document.getElementById('recentSitesChips').innerHTML = sites.map(s =>
+        `<button type="button" class="chip" style="padding:6px 10px;font-size:0.8rem;" onclick="document.getElementById('inputSiteName').value='${escapeHtml(s)}'">📍 ${escapeHtml(s)}</button>`
+    ).join('');
 }
 
 function saveTechAttendance() {
+    const st = state.staff[currentUser.id] || {};
+    const isOffice = st.dept === 'office';
     const dateStr = getSelectedTechDateStr();
-    if (isDateLockedForTech(dateStr)) {
+    if (!isOffice && isDateLockedForTech(dateStr)) {
         showToast('⛔ Đã quá hạn 12:00 trưa ngày hôm sau!');
         renderTechDaily();
         return;
     }
     const key = `${dateStr}_${currentUser.id}`;
-    const existing = state.attendance[key];
-    if (existing && existing.status === 'approved') {
+    const existing = state.attendance[key] || {};
+    if (existing.status === 'approved') {
         showToast('Ngày này đã được Kế toán duyệt!');
         return;
     }
 
     const siteName = document.getElementById('inputSiteName').value.trim();
     const note = document.getElementById('inputAttNote').value.trim();
-    const workDays = workTypeToDays(selectedWorkType);
+    const actualWorkType = (isOffice && selectedWorkType === 'standby') ? 'paid_leave' : selectedWorkType;
+    const workDays = workTypeToDays(actualWorkType);
 
-    if (workDays > 0 && !siteName) {
+    if (!isOffice && workDays > 0 && !siteName) {
         showToast('⚠️ Vui lòng nhập Tên công trình đang làm');
         document.getElementById('inputSiteName').focus();
         return;
     }
 
     const payload = {
+        ...existing,
         id: key,
         date: dateStr,
         staffId: currentUser.id,
         staffName: currentUser.name,
-        workType: selectedWorkType,
+        workType: actualWorkType,
         workDays,
-        standbyAllowance: selectedWorkType === 'standby' ? STANDBY_ALLOWANCE : 0,
+        standbyAllowance: (!isOffice && actualWorkType === 'standby') ? STANDBY_ALLOWANCE : 0,
         otHours: workDays > 0 ? selectedOtVal : 0,
         isHoliday: false,
-        siteName,
+        siteName: siteName || (isOffice ? 'Văn phòng' : ''),
         note,
         photo: attPhotoDataUrl || '',
         status: 'pending',
@@ -1925,13 +2259,11 @@ function renderTechDayExpenses(dateStr, lockedByTime) {
     const list = Object.values(state.expenses)
         .filter(e => e.staffId === currentUser.id && e.date === dateStr)
         .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
-
     const wrap = document.getElementById('techDayExpensesList');
     if (!list.length) {
         wrap.innerHTML = '<div class="text-muted" style="text-align:center;padding:10px 0;">Chưa có khoản chi phí nào trong ngày này.</div>';
         return;
     }
-
     wrap.innerHTML = list.map(e => `
         <div class="exp-item">
             <div style="flex:1;">
@@ -1947,11 +2279,9 @@ function renderTechDayExpenses(dateStr, lockedByTime) {
 }
 
 function openAddExpenseModal() {
+    const st = state.staff[currentUser.id] || {};
     const dateStr = getSelectedTechDateStr();
-    if (isDateLockedForTech(dateStr)) {
-        showToast('⛔ Đã quá hạn 12:00 trưa!');
-        return;
-    }
+    if (st.dept !== 'office' && isDateLockedForTech(dateStr)) { showToast('⛔ Đã quá hạn 12:00 trưa!'); return; }
     document.getElementById('expAmount').value = '';
     document.getElementById('expDesc').value = '';
     clearPhoto('exp');
@@ -1966,44 +2296,23 @@ function selectExpCat(btn) {
     document.querySelectorAll('#expCatChips .chip').forEach(c => c.classList.remove('active'));
     btn.classList.add('active');
 }
-
-function setExpAmount(val) {
-    document.getElementById('expAmount').value = val;
-}
+function setExpAmount(val) { document.getElementById('expAmount').value = val; }
 
 function submitTechExpense() {
+    const st = state.staff[currentUser.id] || {};
     const dateStr = getSelectedTechDateStr();
-    if (isDateLockedForTech(dateStr)) {
-        showToast('⛔ Đã quá hạn 12:00 trưa!');
-        closeModal('modalExpense');
-        return;
-    }
+    if (st.dept !== 'office' && isDateLockedForTech(dateStr)) { showToast('⛔ Đã quá hạn 12:00 trưa!'); closeModal('modalExpense'); return; }
     const amount = Number(document.getElementById('expAmount').value);
     const desc = document.getElementById('expDesc').value.trim();
-    if (!amount || amount <= 0) {
-        showToast('⚠️ Vui lòng nhập số tiền hợp lệ');
-        return;
-    }
-    if (state.settings.requireExpensePhoto && !expPhotoDataUrl) {
-        showToast('📷 Quy định yêu cầu chụp ảnh hóa đơn!');
-        return;
-    }
+    if (!amount || amount <= 0) { showToast('⚠️ Vui lòng nhập số tiền hợp lệ'); return; }
+    if (state.settings.requireExpensePhoto && !expPhotoDataUrl) { showToast('📷 Quy định yêu cầu chụp ảnh hóa đơn!'); return; }
 
     const id = `exp_${dateStr}_${currentUser.id}_${Date.now()}`;
     const payload = {
-        id,
-        date: dateStr,
-        staffId: currentUser.id,
-        staffName: currentUser.name,
-        category: selectedExpCat,
-        description: desc || selectedExpCat,
-        amount,
-        photo: expPhotoDataUrl || '',
-        status: 'pending',
-        submittedAt: getServerNow().getTime(),
-        adminNote: ''
+        id, date: dateStr, staffId: currentUser.id, staffName: currentUser.name,
+        category: selectedExpCat, description: desc || selectedExpCat, amount,
+        photo: expPhotoDataUrl || '', status: 'pending', submittedAt: getServerNow().getTime(), adminNote: ''
     };
-
     state.expenses[id] = payload;
     dbSet(`expenses/${id}`, payload).then(() => {
         closeModal('modalExpense');
@@ -2017,35 +2326,26 @@ function deleteTechExpense(id) {
     if (!e || e.status !== 'pending') return;
     if (!confirm('Xóa khoản chi phí đang chờ duyệt này?')) return;
     delete state.expenses[id];
-    dbRemove(`expenses/${id}`).then(() => {
-        showToast('Đã xóa khoản chi phí');
-        renderTechDaily();
-    });
+    dbRemove(`expenses/${id}`).then(() => { showToast('Đã xóa khoản chi phí'); renderTechDaily(); });
 }
 
 function renderTechHistory() {
-    if (!currentUser || currentUser.role !== 'TECH') return;
+    if (!currentUser || currentUser.role !== 'STAFF') return;
     const monthStr = document.getElementById('techHistoryMonth').value || getVNMonthStr();
-
     const myAtts = Object.values(state.attendance)
         .filter(a => a.staffId === currentUser.id && a.date && a.date.startsWith(monthStr))
         .sort((a, b) => b.date.localeCompare(a.date));
-
     const myExps = Object.values(state.expenses)
         .filter(e => e.staffId === currentUser.id && e.date && e.date.startsWith(monthStr));
 
-    let appDays = 0, appOt = 0, appExp = 0, appStandby = 0;
-    let penDays = 0, penExp = 0;
-
+    let appDays = 0, appOt = 0, appExp = 0, appStandby = 0, penDays = 0, penExp = 0;
     myAtts.forEach(a => {
         const wt = resolveWorkType(a);
         if (a.status === 'approved') {
             appDays += Number(a.workDays || 0);
             appOt += Number(a.otHours || 0);
             if (wt === 'standby') appStandby += 1;
-        } else if (a.status === 'pending') {
-            penDays += Number(a.workDays || 0);
-        }
+        } else if (a.status === 'pending') { penDays += Number(a.workDays || 0); }
     });
     myExps.forEach(e => {
         if (e.status === 'approved') appExp += Number(e.amount || 0);
@@ -2065,8 +2365,6 @@ function renderTechHistory() {
         wrap.innerHTML = '<div class="card text-muted" style="text-align:center;">Chưa có dữ liệu trong tháng này.</div>';
         return;
     }
-
-    // Group by date
     const dates = Array.from(new Set([...myAtts.map(a => a.date), ...myExps.map(e => e.date)])).sort((a, b) => b.localeCompare(a));
     wrap.innerHTML = dates.map(dt => {
         const a = state.attendance[`${dt}_${currentUser.id}`];
@@ -2080,8 +2378,9 @@ function renderTechHistory() {
                 ${a ? `
                     <div class="mt-2" style="font-size:0.92rem;">
                         <b>${workTypeLabel(a)}</b>${Number(a.otHours || 0) > 0 ? ` · Tăng ca: <b>${a.otHours}h</b>` : ''}
-                        ${a.siteName ? ` · CT: <b>${escapeHtml(a.siteName)}</b>` : ''}
+                        ${a.siteName ? ` · ${escapeHtml(a.siteName)}` : ''}
                     </div>
+                    ${(a.checkIn || a.checkOut) ? `<div class="mt-2" style="font-size:0.84rem;">${evaluateOfficePunch(a.checkIn, a.checkOut).inlineSummary}</div>` : ''}
                     ${a.adminNote ? `<div class="text-muted" style="color:var(--primary);">💬 Kế toán: ${escapeHtml(a.adminNote)}</div>` : ''}
                 ` : ''}
                 ${dayExps.length ? `
@@ -2099,34 +2398,36 @@ function renderTechHistory() {
     }).join('');
 }
 
-/* ==================== ACCOUNTANT / ADMIN VIEW ==================== */
+/* ==================== ADMIN VIEW (DESKTOP-FIRST) ==================== */
 function switchAdminTab(tab) {
-    ['approve', 'advance', 'payroll', 'settings'].forEach(t => {
+    activeAdminTab = tab;
+    const tabs = ['approve', 'office', 'advance', 'payroll', 'settings'];
+    tabs.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById(`adminTab${cap}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`navAdm${cap}`).classList.toggle('active', t === tab);
+        document.getElementById(`topAdm${cap}`).classList.toggle('active', t === tab);
     });
     if (tab === 'approve') renderAdminApprovals();
+    if (tab === 'office') renderOfficeMatrix();
     if (tab === 'advance') renderAdminAdvances();
     if (tab === 'payroll') renderPayrollTable();
     if (tab === 'settings') renderAdminSettings();
 }
 
 function populateAdminStaffSelects() {
-    const allStaff = Object.values(state.staff);
-    const activeStaff = allStaff.filter(s => s.active !== false);
+    const allStaff = getSortedStaff('ALL', true);
+    const activeStaff = getSortedStaff('ALL', false);
 
     const filterSel = document.getElementById('adminStaffFilter');
     const curVal = filterSel.value || 'ALL';
-    filterSel.innerHTML = '<option value="ALL">Tất cả KTV</option>' +
-        allStaff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}${s.active === false ? ' (Đã nghỉ)' : ''}</option>`).join('');
+    filterSel.innerHTML = '<option value="ALL">Tất cả nhân sự</option>' +
+        allStaff.map(s => `<option value="${s.id}">${s.dept === 'office' ? '[VP] ' : '[KT] '}${escapeHtml(s.name)}${s.active === false ? ' (Đã nghỉ)' : ''}</option>`).join('');
     filterSel.value = curVal;
 
-    const advSel = document.getElementById('advStaffId');
-    advSel.innerHTML = activeStaff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
-
-    const manSel = document.getElementById('manualStaffSelect');
-    manSel.innerHTML = activeStaff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+    const opts = activeStaff.map(s => `<option value="${s.id}">${s.dept === 'office' ? '[VP] ' : '[KT] '}${escapeHtml(s.name)}</option>`).join('');
+    document.getElementById('advStaffId').innerHTML = opts;
+    document.getElementById('manualStaffSelect').innerHTML = opts;
 }
 
 function setAdminFilter(mode) {
@@ -2138,6 +2439,7 @@ function setAdminFilter(mode) {
 
 function onAdminMonthChange() {
     renderAdminApprovals();
+    renderOfficeMatrix();
     renderAdminAdvances();
     renderPayrollTable();
 }
@@ -2146,46 +2448,56 @@ function updatePendingBadge() {
     const pAtt = Object.values(state.attendance).filter(a => a.status === 'pending').length;
     const pExp = Object.values(state.expenses).filter(e => e.status === 'pending').length;
     const total = pAtt + pExp;
-    const badge = document.getElementById('badgePendingCount');
-    badge.textContent = total;
-    badge.classList.toggle('hidden', total === 0);
+    ['badgePendingCount', 'topPendingCount'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = total;
+        el.classList.toggle('hidden', total === 0);
+    });
 }
 
 function renderAdminApprovals() {
     updatePendingBadge();
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    const deptFilter = document.getElementById('adminDeptFilter').value || 'ALL';
     const staffFilter = document.getElementById('adminStaffFilter').value || 'ALL';
 
+    const matchStaff = (staffId) => {
+        if (staffFilter !== 'ALL' && staffId !== staffFilter) return false;
+        const st = state.staff[staffId];
+        if (deptFilter !== 'ALL' && (!st || st.dept !== deptFilter)) return false;
+        return true;
+    };
+
     const atts = Object.values(state.attendance)
-        .filter(a => {
-            if (staffFilter !== 'ALL' && a.staffId !== staffFilter) return false;
-            if (adminFilterMode === 'pending') return a.status === 'pending';
-            return a.date && a.date.startsWith(monthStr);
-        })
+        .filter(a => matchStaff(a.staffId) && (adminFilterMode === 'pending' ? a.status === 'pending' : (a.date && a.date.startsWith(monthStr))))
         .sort((a, b) => b.date.localeCompare(a.date) || (b.submittedAt || 0) - (a.submittedAt || 0));
 
     const attWrap = document.getElementById('adminAttList');
     if (!atts.length) {
         attWrap.innerHTML = '<div class="card text-muted" style="text-align:center;">Không có phiếu chấm công nào cần xử lý.</div>';
     } else {
-        attWrap.innerHTML = atts.map(a => `
+        attWrap.innerHTML = atts.map(a => {
+            const st = state.staff[a.staffId];
+            const deptBadge = st && st.dept === 'office' ? '<span class="badge badge-office">VP</span>' : '<span class="badge badge-field">KT</span>';
+            return `
             <div class="card" style="padding:14px;">
                 <div class="flex-between">
                     <div>
-                        <strong style="font-size:1rem;">👷 ${escapeHtml(a.staffName || (state.staff[a.staffId] && state.staff[a.staffId].name) || a.staffId)}</strong>
+                        ${deptBadge}
+                        <strong style="font-size:0.98rem;margin-left:4px;">${escapeHtml(a.staffName || (st && st.name) || a.staffId)}</strong>
                         <span style="margin-left:6px;font-weight:700;color:var(--primary);">${formatDateVN(a.date)}</span>
                     </div>
                     ${statusBadgeHtml(a.status, a.isHoliday)}
                 </div>
                 <div class="mt-2" style="display:flex;gap:12px;align-items:flex-start;">
-                    <div style="flex:1;font-size:0.92rem;">
+                    <div style="flex:1;font-size:0.9rem;">
                         <div><b>${workTypeLabel(a)}</b>${Number(a.otHours || 0) > 0 ? ` · Tăng ca: <b>${a.otHours}h</b>` : ''}</div>
-                        <div>Công trình: <b>${escapeHtml(a.siteName || '—')}</b></div>
-                        ${a.note ? `<div class="text-muted">Ghi chú KTV: ${escapeHtml(a.note)}</div>` : ''}
+                        <div>Nơi làm việc / CT: <b>${escapeHtml(a.siteName || '—')}</b></div>
+                        ${a.note ? `<div class="text-muted">Ghi chú: ${escapeHtml(a.note)}</div>` : ''}
                         ${a.adminNote ? `<div class="text-muted" style="color:var(--primary);">Kế toán: ${escapeHtml(a.adminNote)}</div>` : ''}
-                        <div class="text-muted" style="font-size:0.76rem;margin-top:4px;">Gửi lúc: ${formatTimeHM(a.submittedAt)}</div>
+                        <div class="text-muted" style="font-size:0.75rem;margin-top:4px;">Gửi lúc: ${formatTimeHM(a.submittedAt)}</div>
                     </div>
-                    ${a.photo ? `<img src="${a.photo}" class="exp-thumb" onclick="openLightbox('${a.photo}')" alt="Ảnh CT">` : ''}
+                    ${a.photo ? `<img src="${a.photo}" class="exp-thumb" onclick="openLightbox('${a.photo}')" alt="Ảnh">` : ''}
                 </div>
                 <div class="flex-gap mt-3">
                     ${a.status !== 'approved' ? `<button class="btn btn-success btn-sm" onclick="quickApproveAtt('${a.id}', false)">✔ Duyệt</button>` : ''}
@@ -2194,36 +2506,36 @@ function renderAdminApprovals() {
                     ${a.status !== 'rejected' ? `<button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="quickRejectAtt('${a.id}')">✖ Từ chối</button>` : ''}
                 </div>
             </div>
-        `).join('');
+        `}).join('');
     }
 
     const exps = Object.values(state.expenses)
-        .filter(e => {
-            if (staffFilter !== 'ALL' && e.staffId !== staffFilter) return false;
-            if (adminFilterMode === 'pending') return e.status === 'pending';
-            return e.date && e.date.startsWith(monthStr);
-        })
+        .filter(e => matchStaff(e.staffId) && (adminFilterMode === 'pending' ? e.status === 'pending' : (e.date && e.date.startsWith(monthStr))))
         .sort((a, b) => b.date.localeCompare(a.date) || (b.submittedAt || 0) - (a.submittedAt || 0));
 
     const expWrap = document.getElementById('adminExpList');
     if (!exps.length) {
         expWrap.innerHTML = '<div class="card text-muted" style="text-align:center;">Không có khoản chi phí nào cần xử lý.</div>';
     } else {
-        expWrap.innerHTML = exps.map(e => `
+        expWrap.innerHTML = exps.map(e => {
+            const st = state.staff[e.staffId];
+            const deptBadge = st && st.dept === 'office' ? '<span class="badge badge-office">VP</span>' : '<span class="badge badge-field">KT</span>';
+            return `
             <div class="card" style="padding:14px;">
                 <div class="flex-between">
                     <div>
-                        <strong>👷 ${escapeHtml(e.staffName || (state.staff[e.staffId] && state.staff[e.staffId].name) || e.staffId)}</strong>
+                        ${deptBadge}
+                        <strong style="margin-left:4px;">${escapeHtml(e.staffName || (st && st.name) || e.staffId)}</strong>
                         <span style="margin-left:6px;font-weight:700;color:var(--primary);">${formatDateVN(e.date)}</span>
                     </div>
                     ${statusBadgeHtml(e.status)}
                 </div>
                 <div class="mt-2" style="display:flex;gap:12px;align-items:flex-start;">
                     <div style="flex:1;">
-                        <div style="font-weight:700;">${escapeHtml(e.category)} — <span style="color:var(--danger);font-size:1.05rem;">${formatMoney(e.amount)} đ</span></div>
+                        <div style="font-weight:700;">${escapeHtml(e.category)} — <span style="color:var(--danger);font-size:1.02rem;">${formatMoney(e.amount)} đ</span></div>
                         <div class="text-muted">${escapeHtml(e.description || '')}</div>
                         ${e.adminNote ? `<div class="text-muted" style="color:var(--primary);">Kế toán: ${escapeHtml(e.adminNote)}</div>` : ''}
-                        <div class="text-muted" style="font-size:0.76rem;margin-top:4px;">Gửi lúc: ${formatTimeHM(e.submittedAt)} ${e.photo ? '· 📷 Có hóa đơn' : '· ⚠️ Chưa có ảnh hóa đơn'}</div>
+                        <div class="text-muted" style="font-size:0.75rem;margin-top:4px;">Gửi lúc: ${formatTimeHM(e.submittedAt)} ${e.photo ? '· 📷 Có hóa đơn' : '· ⚠️ Chưa có ảnh hóa đơn'}</div>
                     </div>
                     ${e.photo ? `<img src="${e.photo}" class="exp-thumb" onclick="openLightbox('${e.photo}')" alt="Hóa đơn">` : ''}
                 </div>
@@ -2233,19 +2545,138 @@ function renderAdminApprovals() {
                     ${e.status !== 'rejected' ? `<button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="quickRejectExp('${e.id}')">✖ Từ chối</button>` : ''}
                 </div>
             </div>
-        `).join('');
+        `}).join('');
     }
 }
 
+/* ==================== OFFICE ATTENDANCE MATRIX ==================== */
+function renderOfficeMatrix() {
+    const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    const [year, month] = monthStr.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    document.getElementById('lblOfficeMonth').textContent = `${pad2(month)}/${year}`;
+    document.getElementById('officeStdDaysInput').value = getOfficeStandardDays(monthStr);
+
+    const officeStaff = getSortedStaff('office', false);
+    const dowNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+    let thead = '<thead><tr><th class="sticky-col" style="text-align:left;min-width:170px;padding-left:10px;">Nhân sự Văn phòng</th>';
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
+        thead += `<th class="${dow === 0 ? 'sun' : ''}">${d}<br><small style="font-weight:500;">${dowNames[dow]}</small></th>`;
+    }
+    thead += '<th>Đi làm</th><th>Phép/Lễ</th><th>Tổng</th></tr></thead>';
+
+    let tbody = '<tbody>';
+    officeStaff.forEach(s => {
+        let workSum = 0, paidLeaveSum = 0;
+        let row = `<tr><td class="sticky-col" style="text-align:left;padding-left:10px;background:#fff;"><b>${escapeHtml(s.name)}</b><br><span class="text-muted" style="font-size:0.72rem;">${escapeHtml(s.role)}</span></td>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+            const ds = `${year}-${pad2(month)}-${pad2(d)}`;
+            const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
+            const rec = state.attendance[`${ds}_${s.id}`];
+            let code = '0';
+            if (rec && rec.status === 'approved') {
+                const wt = resolveWorkType(rec);
+                if (wt === 'full') { code = '1'; workSum += 1; }
+                else if (wt === 'half') { code = '0.5'; workSum += 0.5; }
+                else if (wt === 'paid_leave') { code = 'P'; paidLeaveSum += 1; }
+                else if (wt === 'paid_holiday') { code = 'L'; paidLeaveSum += 1; }
+            }
+            const cls = code === '0.5' ? 'm-val-05' : `m-val-${code}`;
+            row += `<td class="m-cell ${cls} ${dow === 0 && code === '0' ? 'sun' : ''}" onclick="cycleOfficeCell('${s.id}','${ds}')">${code === '0' ? '' : code}</td>`;
+        }
+        row += `<td><b>${workSum}</b></td><td>${paidLeaveSum}</td><td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum + paidLeaveSum}</td></tr>`;
+        tbody += row;
+    });
+    tbody += '</tbody>';
+    document.getElementById('officeMatrixTable').innerHTML = thead + tbody;
+}
+
+function cycleOfficeCell(staffId, dateStr) {
+    const key = `${dateStr}_${staffId}`;
+    const existing = state.attendance[key];
+    const order = ['full', 'half', 'paid_leave', 'paid_holiday', 'unpaid'];
+    let cur = (existing && existing.status === 'approved') ? resolveWorkType(existing) : 'unpaid';
+    const nextWt = order[(order.indexOf(cur) + 1) % order.length];
+    const st = state.staff[staffId];
+
+    const payload = {
+        ...(existing || {}),
+        id: key,
+        date: dateStr,
+        staffId,
+        staffName: st ? st.name : staffId,
+        workType: nextWt,
+        workDays: workTypeToDays(nextWt),
+        standbyAllowance: 0,
+        otHours: (existing && existing.otHours) || 0,
+        isHoliday: false,
+        siteName: (existing && existing.siteName) || 'Văn phòng',
+        status: 'approved',
+        submittedAt: (existing && existing.submittedAt) || getServerNow().getTime(),
+        approvedAt: getServerNow().getTime()
+    };
+    state.attendance[key] = payload;
+    dbSet(`attendance/${key}`, payload).then(() => renderOfficeMatrix());
+}
+
+function autoFillOfficeMonth() {
+    const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    const [year, month] = monthStr.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const officeStaff = getSortedStaff('office', false);
+    if (!confirm(`Chấm đủ công (1) cho các ngày Thứ 2 – Thứ 7 trong tháng ${pad2(month)}/${year} cho ${officeStaff.length} nhân sự Văn phòng? (Không ghi đè các ngày đã chấm)`)) return;
+
+    const updates = {};
+    const now = getServerNow().getTime();
+    let count = 0;
+    officeStaff.forEach(s => {
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
+            if (dow === 0) continue; // Bỏ Chủ nhật
+            const ds = `${year}-${pad2(month)}-${pad2(d)}`;
+            const key = `${ds}_${s.id}`;
+            if (!state.attendance[key]) {
+                const rec = {
+                    id: key, date: ds, staffId: s.id, staffName: s.name,
+                    workType: 'full', workDays: 1, standbyAllowance: 0, otHours: 0,
+                    isHoliday: false, siteName: 'Văn phòng', status: 'approved',
+                    submittedAt: now, approvedAt: now, adminNote: 'Chấm tự động T2-T7'
+                };
+                state.attendance[key] = rec;
+                updates[key] = rec;
+                count++;
+            }
+        }
+    });
+    if (!count) { showToast('Tất cả các ngày T2–T7 đã có dữ liệu chấm công'); return; }
+    saveLocalCache();
+    (db ? db.ref(`${DB_ROOT}/attendance`).update(updates) : Promise.resolve()).then(() => {
+        showToast(`✅ Đã chấm nhanh ${count} ngày công cho Bộ phận Văn phòng!`);
+        renderOfficeMatrix();
+        renderPayrollTable();
+    });
+}
+
+function saveOfficeStdDays() {
+    const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    const val = Number(document.getElementById('officeStdDaysInput').value) || 25;
+    if (!state.settings.officeStdDaysByMonth) state.settings.officeStdDaysByMonth = {};
+    state.settings.officeStdDaysByMonth[monthStr] = val;
+    dbUpdate('settings/officeStdDaysByMonth', { [monthStr]: val }).then(() => {
+        showToast(`✅ Đã lưu công chuẩn tháng ${monthStr}: ${val} ngày`);
+        renderPayrollTable();
+    });
+}
+
+/* ==================== ADMIN ACTIONS ==================== */
 function quickApproveAtt(id, isHoliday) {
     const a = state.attendance[id];
     if (!a) return;
     const upd = { status: 'approved', isHoliday: !!isHoliday, approvedAt: getServerNow().getTime() };
     Object.assign(a, upd);
-    dbUpdate(`attendance/${id}`, upd).then(() => {
-        showToast(isHoliday ? '✅ Đã duyệt (Tính ngày Lễ ×200%/×300%)' : '✅ Đã duyệt chấm công');
-        renderAdminApprovals();
-    });
+    dbUpdate(`attendance/${id}`, upd).then(() => { showToast(isHoliday ? '✅ Đã duyệt Lễ (×200%/×300%)' : '✅ Đã duyệt chấm công'); renderAdminApprovals(); });
 }
 
 function quickRejectAtt(id) {
@@ -2253,19 +2684,13 @@ function quickRejectAtt(id) {
     if (reason === null) return;
     const upd = { status: 'rejected', adminNote: reason || 'Không hợp lệ', approvedAt: getServerNow().getTime() };
     Object.assign(state.attendance[id], upd);
-    dbUpdate(`attendance/${id}`, upd).then(() => {
-        showToast('Đã từ chối phiếu chấm công');
-        renderAdminApprovals();
-    });
+    dbUpdate(`attendance/${id}`, upd).then(() => { showToast('Đã từ chối phiếu chấm công'); renderAdminApprovals(); });
 }
 
 function quickApproveExp(id) {
     const upd = { status: 'approved', approvedAt: getServerNow().getTime() };
     Object.assign(state.expenses[id], upd);
-    dbUpdate(`expenses/${id}`, upd).then(() => {
-        showToast('✅ Đã duyệt chi phí');
-        renderAdminApprovals();
-    });
+    dbUpdate(`expenses/${id}`, upd).then(() => { showToast('✅ Đã duyệt chi phí'); renderAdminApprovals(); });
 }
 
 function quickRejectExp(id) {
@@ -2273,10 +2698,7 @@ function quickRejectExp(id) {
     if (reason === null) return;
     const upd = { status: 'rejected', adminNote: reason || 'Không đủ chứng từ', approvedAt: getServerNow().getTime() };
     Object.assign(state.expenses[id], upd);
-    dbUpdate(`expenses/${id}`, upd).then(() => {
-        showToast('Đã từ chối khoản chi phí');
-        renderAdminApprovals();
-    });
+    dbUpdate(`expenses/${id}`, upd).then(() => { showToast('Đã từ chối khoản chi phí'); renderAdminApprovals(); });
 }
 
 function approveAllPending() {
@@ -2285,21 +2707,11 @@ function approveAllPending() {
     const total = pAtts.length + pExps.length;
     if (!total) { showToast('Không có mục nào đang chờ duyệt'); return; }
     if (!confirm(`Xác nhận duyệt nhanh toàn bộ ${pAtts.length} chấm công và ${pExps.length} khoản chi phí đang chờ?`)) return;
-
     const now = getServerNow().getTime();
     const promises = [];
-    pAtts.forEach(a => {
-        a.status = 'approved'; a.approvedAt = now;
-        promises.push(dbUpdate(`attendance/${a.id}`, { status: 'approved', approvedAt: now }));
-    });
-    pExps.forEach(e => {
-        e.status = 'approved'; e.approvedAt = now;
-        promises.push(dbUpdate(`expenses/${e.id}`, { status: 'approved', approvedAt: now }));
-    });
-    Promise.all(promises).then(() => {
-        showToast(`✅ Đã duyệt xong ${total} mục!`);
-        renderAdminApprovals();
-    });
+    pAtts.forEach(a => { a.status = 'approved'; a.approvedAt = now; promises.push(dbUpdate(`attendance/${a.id}`, { status: 'approved', approvedAt: now })); });
+    pExps.forEach(e => { e.status = 'approved'; e.approvedAt = now; promises.push(dbUpdate(`expenses/${e.id}`, { status: 'approved', approvedAt: now })); });
+    Promise.all(promises).then(() => { showToast(`✅ Đã duyệt xong ${total} mục!`); renderAdminApprovals(); });
 }
 
 function openAdminEditAttModal(id) {
@@ -2334,11 +2746,9 @@ function openAdminManualModal() {
 }
 
 function saveAdminAtt(status) {
-    let staffId = document.getElementById('editAttStaffId').value;
-    let dateStr = document.getElementById('editAttDate').value;
-    if (!staffId) staffId = document.getElementById('manualStaffSelect').value;
-    if (!dateStr) dateStr = document.getElementById('manualDateInput').value;
-    if (!staffId || !dateStr) { showToast('Vui lòng chọn KTV và ngày'); return; }
+    let staffId = document.getElementById('editAttStaffId').value || document.getElementById('manualStaffSelect').value;
+    let dateStr = document.getElementById('editAttDate').value || document.getElementById('manualDateInput').value;
+    if (!staffId || !dateStr) { showToast('Vui lòng chọn nhân sự và ngày'); return; }
 
     const key = `${dateStr}_${staffId}`;
     const existing = state.attendance[key] || {};
@@ -2348,12 +2758,9 @@ function saveAdminAtt(status) {
 
     const payload = {
         ...existing,
-        id: key,
-        date: dateStr,
-        staffId,
+        id: key, date: dateStr, staffId,
         staffName: st ? st.name : (existing.staffName || staffId),
-        workType,
-        workDays,
+        workType, workDays,
         standbyAllowance: workType === 'standby' ? STANDBY_ALLOWANCE : 0,
         otHours: workDays > 0 ? (parseFloat(document.getElementById('editAttOt').value) || 0) : 0,
         isHoliday: workDays > 0 ? document.getElementById('editAttHoliday').checked : false,
@@ -2369,6 +2776,7 @@ function saveAdminAtt(status) {
         closeModal('modalAdminEditAtt');
         showToast('✅ Đã lưu & cập nhật chấm công');
         renderAdminApprovals();
+        renderOfficeMatrix();
     });
 }
 
@@ -2390,39 +2798,22 @@ function saveAdminExp(status) {
         description: document.getElementById('editExpDesc').value.trim(),
         amount: Number(document.getElementById('editExpAmount').value) || 0,
         adminNote: document.getElementById('editExpAdminNote').value.trim(),
-        status,
-        approvedAt: getServerNow().getTime()
+        status, approvedAt: getServerNow().getTime()
     };
     Object.assign(e, upd);
-    dbUpdate(`expenses/${id}`, upd).then(() => {
-        closeModal('modalAdminEditExp');
-        showToast('✅ Đã cập nhật khoản chi phí');
-        renderAdminApprovals();
-    });
+    dbUpdate(`expenses/${id}`, upd).then(() => { closeModal('modalAdminEditExp'); showToast('✅ Đã cập nhật khoản chi phí'); renderAdminApprovals(); });
 }
 
-/* ==================== ADVANCES (TẠM ỨNG) ==================== */
+/* ==================== ADVANCES ==================== */
 function saveAdvance() {
     const staffId = document.getElementById('advStaffId').value;
     const dateStr = document.getElementById('advDate').value;
     const amount = Number(document.getElementById('advAmount').value);
     const note = document.getElementById('advNote').value.trim();
-
-    if (!staffId || !dateStr || !amount || amount <= 0) {
-        showToast('⚠️ Vui lòng nhập đầy đủ KTV, ngày và số tiền');
-        return;
-    }
+    if (!staffId || !dateStr || !amount || amount <= 0) { showToast('⚠️ Vui lòng nhập đầy đủ nhân sự, ngày và số tiền'); return; }
     const id = `adv_${dateStr}_${staffId}_${Date.now()}`;
     const st = state.staff[staffId];
-    const payload = {
-        id,
-        date: dateStr,
-        staffId,
-        staffName: st ? st.name : staffId,
-        amount,
-        note: note || `Tạm ứng lương ${dateStr.slice(0, 7)}`,
-        createdAt: getServerNow().getTime()
-    };
+    const payload = { id, date: dateStr, staffId, staffName: st ? st.name : staffId, amount, note: note || `Tạm ứng lương ${dateStr.slice(0, 7)}`, createdAt: getServerNow().getTime() };
     state.advances[id] = payload;
     dbSet(`advances/${id}`, payload).then(() => {
         document.getElementById('advAmount').value = '';
@@ -2435,15 +2826,9 @@ function saveAdvance() {
 function renderAdminAdvances() {
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
     document.getElementById('lblAdvMonth').textContent = monthStr.split('-').reverse().join('/');
-    const list = Object.values(state.advances)
-        .filter(a => a.date && a.date.startsWith(monthStr))
-        .sort((a, b) => b.date.localeCompare(a.date));
-
+    const list = Object.values(state.advances).filter(a => a.date && a.date.startsWith(monthStr)).sort((a, b) => b.date.localeCompare(a.date));
     const wrap = document.getElementById('adminAdvanceList');
-    if (!list.length) {
-        wrap.innerHTML = '<div class="text-muted" style="text-align:center;">Chưa có khoản tạm ứng nào trong tháng này.</div>';
-        return;
-    }
+    if (!list.length) { wrap.innerHTML = '<div class="text-muted" style="text-align:center;">Chưa có khoản tạm ứng nào trong tháng này.</div>'; return; }
     wrap.innerHTML = list.map(a => `
         <div class="exp-item">
             <div>
@@ -2459,22 +2844,19 @@ function renderAdminAdvances() {
 function deleteAdvance(id) {
     if (!confirm('Xóa khoản tạm ứng này?')) return;
     delete state.advances[id];
-    dbRemove(`advances/${id}`).then(() => {
-        showToast('Đã xóa khoản tạm ứng');
-        renderAdminAdvances();
-    });
+    dbRemove(`advances/${id}`).then(() => { showToast('Đã xóa khoản tạm ứng'); renderAdminAdvances(); });
 }
 
 /* ==================== PAYROLL CALCULATION & EXCEL EXPORT ==================== */
 function computeMonthlyPayroll(monthStr) {
-    const staffList = Object.values(state.staff).filter(s => {
+    const officeStd = getOfficeStandardDays(monthStr);
+    const staffList = getSortedStaff('ALL', true).filter(s => {
         if (s.active !== false) return true;
-        // Giữ lại nhân sự đã nghỉ nếu có dữ liệu trong tháng đang xem
         return Object.values(state.attendance).some(a => a.staffId === s.id && a.date.startsWith(monthStr));
     });
 
     return staffList.map(s => {
-        let normalDays = 0, holidayDays = 0, standbyDays = 0;
+        let normalDays = 0, holidayWorkDays = 0, paidLeaveDays = 0, paidHolidayDays = 0, standbyDays = 0;
         let normalOt = 0, holidayOt = 0;
         let approvedExpenses = 0, totalAdvance = 0;
 
@@ -2483,13 +2865,11 @@ function computeMonthlyPayroll(monthStr) {
                 const wt = resolveWorkType(a);
                 const wd = Number(a.workDays || 0);
                 const ot = Number(a.otHours || 0);
-                if (wt === 'standby') {
-                    standbyDays += 1;
-                } else if (a.isHoliday) {
-                    holidayDays += wd; holidayOt += ot;
-                } else {
-                    normalDays += wd; normalOt += ot;
-                }
+                if (wt === 'standby') standbyDays += 1;
+                else if (wt === 'paid_leave') paidLeaveDays += 1;
+                else if (wt === 'paid_holiday') paidHolidayDays += 1;
+                else if (a.isHoliday) { holidayWorkDays += wd; holidayOt += ot; }
+                else { normalDays += wd; normalOt += ot; }
             }
         });
 
@@ -2505,26 +2885,48 @@ function computeMonthlyPayroll(monthStr) {
             }
         });
 
+        const bonus = Number((state.bonuses && state.bonuses[`${monthStr}_${s.id}`]) || 0);
         const rate = Number(s.dailyRate || 0);
         const bhxh = Number(s.bhxh || 0);
-        // Công thức chuẩn bảng lương Sơn Công Nghiệp:
-        // Lương thời gian = (Lương ngày * Công thường) + (Lương ngày * Công lễ * 200%)
-        const salaryTime = (rate * normalDays) + (rate * holidayDays * 2);
-        // Tăng ca = (Lương ngày / 8 * Giờ thường * 150%) + (Lương ngày / 8 * Giờ lễ * 300%)
-        const salaryOt = (rate / 8 * normalOt * 1.5) + (rate / 8 * holidayOt * 3);
-        // Hỗ trợ nghỉ chờ việc = Số ngày chờ việc đã duyệt * 120.000đ
-        const standbyTotal = standbyDays * STANDBY_ALLOWANCE;
-        const gross = salaryTime + salaryOt + standbyTotal + approvedExpenses;
+        const isMonthly = s.payType === 'monthly';
+        const stdDays = isMonthly ? officeStd : Number(s.standardDays || 30);
+
+        let salaryTime = 0, salaryOt = 0, lunchAllowance = 0, standbyTotal = 0;
+        if (isMonthly) {
+            // Công thức Bộ phận Văn phòng (khớp T11.2026)
+            const payableDays = normalDays + holidayWorkDays + paidLeaveDays + paidHolidayDays;
+            const dailyEq = stdDays > 0 ? (rate / stdDays) : 0;
+            salaryTime = dailyEq * payableDays + (dailyEq * holidayWorkDays); // nếu đi làm ngày lễ thưởng thêm 100%
+            salaryOt = (dailyEq / 8 * normalOt * 1.5) + (dailyEq / 8 * holidayOt * 3);
+            if (Number(s.lunchPerDay || 0) > 0) lunchAllowance = (normalDays + holidayWorkDays) * Number(s.lunchPerDay);
+            else if (Number(s.lunchFixed || 0) > 0) lunchAllowance = Number(s.lunchFixed);
+        } else {
+            // Công thức Bộ phận Kỹ thuật công trình (khớp T11.2026 + hỗ trợ chờ việc 120k)
+            salaryTime = (rate * normalDays) + (rate * holidayWorkDays * 2);
+            salaryOt = (rate / 8 * normalOt * 1.5) + (rate / 8 * holidayOt * 3);
+            standbyTotal = standbyDays * STANDBY_ALLOWANCE;
+        }
+
+        const gross = salaryTime + salaryOt + standbyTotal + lunchAllowance + approvedExpenses + bonus;
         const net = gross - bhxh - totalAdvance;
 
         return {
-            staff: s,
-            normalDays, holidayDays, totalDays: normalDays + holidayDays,
+            staff: s, isMonthly, stdDays,
+            normalDays, holidayWorkDays, paidLeaveDays, paidHolidayDays,
+            totalActualWork: normalDays + holidayWorkDays,
+            totalPaidLeaveHoliday: paidLeaveDays + paidHolidayDays,
             standbyDays, standbyTotal,
             normalOt, holidayOt, totalOt: normalOt + holidayOt,
-            salaryTime, salaryOt, approvedExpenses, bhxh, totalAdvance, gross, net
+            salaryTime, salaryOt, lunchAllowance, approvedExpenses, bonus, bhxh, totalAdvance, gross, net
         };
     });
+}
+
+function updateBonus(monthStr, staffId, val) {
+    const key = `${monthStr}_${staffId}`;
+    const num = Number(val) || 0;
+    state.bonuses[key] = num;
+    dbSet(`bonuses/${key}`, num).then(() => renderPayrollTable());
 }
 
 function renderPayrollTable() {
@@ -2532,107 +2934,149 @@ function renderPayrollTable() {
     document.getElementById('lblPayrollMonth').textContent = monthStr.split('-').reverse().join('/');
     const rows = computeMonthlyPayroll(monthStr);
 
-    let sumTime = 0, sumOt = 0, sumStandby = 0, sumExp = 0, sumBhxh = 0, sumAdv = 0, sumNet = 0;
-    const tbody = document.getElementById('payrollBody');
+    const officeRows = rows.filter(r => r.staff.dept === 'office');
+    const fieldRows = rows.filter(r => r.staff.dept !== 'office');
 
-    tbody.innerHTML = rows.map(r => {
-        sumTime += r.salaryTime; sumOt += r.salaryOt; sumStandby += r.standbyTotal;
-        sumExp += r.approvedExpenses; sumBhxh += r.bhxh; sumAdv += r.totalAdvance; sumNet += r.net;
-        return `
-            <tr>
-                <td><b>${escapeHtml(r.staff.name)}</b></td>
-                <td class="num">${formatMoney(r.staff.dailyRate)}</td>
-                <td class="num">${r.normalDays}</td>
-                <td class="num">${r.holidayDays}</td>
-                <td class="num">${formatMoney(r.salaryTime)}</td>
-                <td class="num">${r.normalOt}</td>
-                <td class="num">${r.holidayOt}</td>
-                <td class="num">${formatMoney(r.salaryOt)}</td>
-                <td class="num">${r.standbyDays > 0 ? `${formatMoney(r.standbyTotal)} <small>(${r.standbyDays}d)</small>` : '0'}</td>
-                <td class="num">${formatMoney(r.approvedExpenses)}</td>
-                <td class="num">${formatMoney(r.bhxh)}</td>
-                <td class="num">${formatMoney(r.totalAdvance)}</td>
-                <td class="num" style="font-weight:800;color:var(--primary-dark);">${formatMoney(r.net)}</td>
+    const renderGroup = (title, list) => {
+        if (!list.length) return { html: '', sums: { time: 0, ot: 0, st: 0, lunch: 0, exp: 0, bon: 0, bhxh: 0, adv: 0, net: 0 } };
+        const sums = { time: 0, ot: 0, st: 0, lunch: 0, exp: 0, bon: 0, bhxh: 0, adv: 0, net: 0 };
+        let html = `<tr class="dept-row"><td colspan="16">${title}</td></tr>`;
+        list.forEach(r => {
+            sums.time += r.salaryTime; sums.ot += r.salaryOt; sums.st += r.standbyTotal;
+            sums.lunch += r.lunchAllowance; sums.exp += r.approvedExpenses; sums.bon += r.bonus;
+            sums.bhxh += r.bhxh; sums.adv += r.totalAdvance; sums.net += r.net;
+            html += `
+                <tr>
+                    <td class="sticky-col" style="background:#fff;"><b>${escapeHtml(r.staff.name)}</b></td>
+                    <td>${escapeHtml(r.staff.role)}</td>
+                    <td class="num">${formatMoney(r.staff.dailyRate)}<small class="text-muted">${r.isMonthly ? '/th' : '/ng'}</small></td>
+                    <td class="num">${r.stdDays}</td>
+                    <td class="num">${r.totalActualWork}${r.holidayWorkDays > 0 ? ` <small>(${r.holidayWorkDays} lễ)</small>` : ''}</td>
+                    <td class="num">${r.totalPaidLeaveHoliday || 0}</td>
+                    <td class="num">${formatMoney(r.salaryTime)}</td>
+                    <td class="num">${r.totalOt > 0 ? r.totalOt + 'h' : '0'}</td>
+                    <td class="num">${formatMoney(r.salaryOt)}</td>
+                    <td class="num">${r.standbyDays > 0 ? `${formatMoney(r.standbyTotal)} <small>(${r.standbyDays}d)</small>` : '0'}</td>
+                    <td class="num">${formatMoney(r.lunchAllowance)}</td>
+                    <td class="num">${formatMoney(r.approvedExpenses)}</td>
+                    <td class="num"><input type="number" class="bonus-input" value="${r.bonus || ''}" placeholder="0" onchange="updateBonus('${monthStr}','${r.staff.id}',this.value)"></td>
+                    <td class="num">${formatMoney(r.bhxh)}</td>
+                    <td class="num">${formatMoney(r.totalAdvance)}</td>
+                    <td class="num" style="font-weight:800;color:var(--primary-dark);">${formatMoney(r.net)}</td>
+                </tr>
+            `;
+        });
+        html += `
+            <tr class="subtotal-row">
+                <td colspan="6">Cộng ${title}</td>
+                <td class="num">${formatMoney(sums.time)}</td>
+                <td></td>
+                <td class="num">${formatMoney(sums.ot)}</td>
+                <td class="num">${formatMoney(sums.st)}</td>
+                <td class="num">${formatMoney(sums.lunch)}</td>
+                <td class="num">${formatMoney(sums.exp)}</td>
+                <td class="num">${formatMoney(sums.bon)}</td>
+                <td class="num">${formatMoney(sums.bhxh)}</td>
+                <td class="num">${formatMoney(sums.adv)}</td>
+                <td class="num">${formatMoney(sums.net)}</td>
             </tr>
         `;
-    }).join('') + `
-        <tr style="background:#eff6ff;font-weight:800;">
-            <td colspan="4">TỔNG CỘNG</td>
-            <td class="num">${formatMoney(sumTime)}</td>
-            <td colspan="2"></td>
-            <td class="num">${formatMoney(sumOt)}</td>
-            <td class="num">${formatMoney(sumStandby)}</td>
-            <td class="num">${formatMoney(sumExp)}</td>
-            <td class="num">${formatMoney(sumBhxh)}</td>
-            <td class="num">${formatMoney(sumAdv)}</td>
-            <td class="num" style="color:var(--danger);">${formatMoney(sumNet)}</td>
+        return { html, sums };
+    };
+
+    const g1 = renderGroup('I. BỘ PHẬN VĂN PHÒNG', officeRows);
+    const g2 = renderGroup('II. BỘ PHẬN KỸ THUẬT CÔNG TRÌNH', fieldRows);
+    const tot = {
+        time: g1.sums.time + g2.sums.time, ot: g1.sums.ot + g2.sums.ot, st: g1.sums.st + g2.sums.st,
+        lunch: g1.sums.lunch + g2.sums.lunch, exp: g1.sums.exp + g2.sums.exp, bon: g1.sums.bon + g2.sums.bon,
+        bhxh: g1.sums.bhxh + g2.sums.bhxh, adv: g1.sums.adv + g2.sums.adv, net: g1.sums.net + g2.sums.net
+    };
+
+    document.getElementById('payrollBody').innerHTML = g1.html + g2.html + `
+        <tr class="grandtotal-row">
+            <td colspan="6">TỔNG CỘNG TOÀN BỘ PHẬN</td>
+            <td class="num">${formatMoney(tot.time)}</td>
+            <td></td>
+            <td class="num">${formatMoney(tot.ot)}</td>
+            <td class="num">${formatMoney(tot.st)}</td>
+            <td class="num">${formatMoney(tot.lunch)}</td>
+            <td class="num">${formatMoney(tot.exp)}</td>
+            <td class="num">${formatMoney(tot.bon)}</td>
+            <td class="num">${formatMoney(tot.bhxh)}</td>
+            <td class="num">${formatMoney(tot.adv)}</td>
+            <td class="num" style="color:var(--danger);font-size:0.95rem;">${formatMoney(tot.net)}</td>
         </tr>
     `;
 }
 
 function exportExcelWorkbook() {
-    if (typeof XLSX === 'undefined') {
-        showToast('Đang tải thư viện Excel, vui lòng thử lại sau 2 giây...');
-        return;
-    }
+    if (typeof XLSX === 'undefined') { showToast('Đang tải thư viện Excel, thử lại sau 2 giây...'); return; }
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
     const [year, month] = monthStr.split('-').map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
     const rows = computeMonthlyPayroll(monthStr);
+    const officeRows = rows.filter(r => r.staff.dept === 'office');
+    const fieldRows = rows.filter(r => r.staff.dept !== 'office');
     const wb = XLSX.utils.book_new();
 
     // SHEET 1: Bảng lương
     const s1 = [
         ['CÔNG TY TNHH ĐẦU TƯ XÂY DỰNG THIÊN SƠN'],
-        [`BẢNG LƯƠNG BỘ PHẬN KỸ THUẬT CÔNG NGHIỆP - THÁNG ${pad2(month)}/${year}`],
+        [`BẢNG LƯƠNG SƠN CÔNG NGHIỆP - THÁNG ${pad2(month)}/${year}`],
         [],
-        ['STT', 'Họ và tên', 'Chức vụ', 'Lương CB/ngày', 'Công thường', 'Công lễ (x200%)', 'Lương thời gian', 'Giờ TC thường (x150%)', 'Giờ TC lễ (x300%)', 'Tiền tăng ca', 'Ngày chờ việc', 'Hỗ trợ chờ việc (120k/ngày)', 'Chi phí mua ngoài (Đã duyệt)', 'Tổng thực lĩnh', 'BHXH (10.5%)', 'Tạm ứng', 'Thu nhập thực lĩnh']
+        ['STT', 'Họ và tên', 'Bộ phận', 'Chức vụ', 'Lương CB', 'Công chuẩn', 'Công thực tế', 'Phép/Lễ hưởng lương', 'Lương thời gian', 'Giờ TC', 'Tiền tăng ca', 'Ngày chờ việc', 'Hỗ trợ chờ việc (120k)', 'Phụ cấp ăn trưa', 'Chi phí mua ngoài', 'Thưởng % DT', 'Tổng thu nhập', 'BHXH (10.5%)', 'Tạm ứng', 'Thu nhập thực lĩnh']
     ];
-    rows.forEach((r, i) => {
-        s1.push([
-            i + 1, r.staff.name, 'KTV', r.staff.dailyRate, r.normalDays, r.holidayDays,
-            Math.round(r.salaryTime), r.normalOt, r.holidayOt, Math.round(r.salaryOt),
-            r.standbyDays, Math.round(r.standbyTotal),
-            Math.round(r.approvedExpenses), Math.round(r.gross), r.bhxh, Math.round(r.totalAdvance), Math.round(r.net)
-        ]);
-    });
+    const pushRows = (label, list) => {
+        s1.push([label]);
+        list.forEach((r, i) => {
+            s1.push([
+                i + 1, r.staff.name, r.staff.dept === 'office' ? 'Văn phòng' : 'Kỹ thuật', r.staff.role,
+                r.staff.dailyRate, r.stdDays, r.totalActualWork, r.totalPaidLeaveHoliday,
+                Math.round(r.salaryTime), r.totalOt, Math.round(r.salaryOt),
+                r.standbyDays, Math.round(r.standbyTotal), Math.round(r.lunchAllowance),
+                Math.round(r.approvedExpenses), Math.round(r.bonus), Math.round(r.gross),
+                r.bhxh, Math.round(r.totalAdvance), Math.round(r.net)
+            ]);
+        });
+    };
+    pushRows('I. BỘ PHẬN VĂN PHÒNG', officeRows);
+    pushRows('II. BỘ PHẬN KỸ THUẬT CÔNG TRÌNH', fieldRows);
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), `Bang_luong_T${pad2(month)}`);
 
     // SHEET 2: Bảng chấm công ngày
     const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => i + 1);
     const s2 = [
-        [`BẢNG CHẤM CÔNG KỸ THUẬT - THÁNG ${pad2(month)}/${year}`],
-        ['Ký hiệu: 1 = Đủ công | 0.5 = Nửa công | CV = Nghỉ chờ việc (120k) | P = Nghỉ phép (0đ) | 0 = Không chấm công (0đ)'],
-        ['STT', 'Họ và tên', ...dayHeaders, 'Tổng công', 'Ngày chờ việc']
+        [`BẢNG CHẤM CÔNG - THÁNG ${pad2(month)}/${year}`],
+        ['Ký hiệu: 1 = Đủ công | 0.5 = Nửa công | P = Nghỉ phép hưởng lương | L = Nghỉ lễ | CV = Nghỉ chờ việc (120k) | 0 = Nghỉ không lương'],
+        ['STT', 'Họ và tên', 'Bộ phận', ...dayHeaders, 'Tổng công đi làm', 'Phép/Lễ', 'Ngày chờ việc']
     ];
     rows.forEach((r, i) => {
-        const line = [i + 1, r.staff.name];
+        const line = [i + 1, r.staff.name, r.staff.dept === 'office' ? 'Văn phòng' : 'Kỹ thuật'];
         for (let d = 1; d <= daysInMonth; d++) {
             const ds = `${year}-${pad2(month)}-${pad2(d)}`;
             const rec = state.attendance[`${ds}_${r.staff.id}`];
             if (rec && rec.status === 'approved') {
                 const wt = resolveWorkType(rec);
                 if (wt === 'standby') line.push('CV');
-                else if (wt === 'unpaid') line.push('P');
+                else if (wt === 'paid_leave') line.push('P');
+                else if (wt === 'paid_holiday') line.push('L');
+                else if (wt === 'unpaid') line.push(0);
                 else line.push(Number(rec.workDays));
-            } else {
-                line.push(0);
-            }
+            } else line.push(0);
         }
-        line.push(r.totalDays);
-        line.push(r.standbyDays);
+        line.push(r.totalActualWork, r.totalPaidLeaveHoliday, r.standbyDays);
         s2.push(line);
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2), `Cham_cong_T${pad2(month)}`);
 
-    // SHEET 3: Bảng chấm công tăng ca
+    // SHEET 3: Bảng tăng ca
     const s3 = [
         [`BẢNG CHẤM CÔNG TĂNG CA (THEO GIỜ) - THÁNG ${pad2(month)}/${year}`],
         [],
-        ['STT', 'Họ và tên', ...dayHeaders, 'Tổng giờ tăng ca']
+        ['STT', 'Họ và tên', 'Bộ phận', ...dayHeaders, 'Tổng giờ tăng ca']
     ];
     rows.forEach((r, i) => {
-        const line = [i + 1, r.staff.name];
+        const line = [i + 1, r.staff.name, r.staff.dept === 'office' ? 'Văn phòng' : 'Kỹ thuật'];
         for (let d = 1; d <= daysInMonth; d++) {
             const ds = `${year}-${pad2(month)}-${pad2(d)}`;
             const rec = state.attendance[`${ds}_${r.staff.id}`];
@@ -2643,86 +3087,98 @@ function exportExcelWorkbook() {
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3), `Tang_ca_T${pad2(month)}`);
 
-    // SHEET 4: Bảng chi phí mua ngoài & tạm ứng
-    const s4 = [
-        [`BẢNG CHI PHÍ MUA NGOÀI & TẠM ỨNG - THÁNG ${pad2(month)}/${year}`],
-        []
-    ];
+    // SHEET 4: Chi phí mua ngoài & Tạm ứng
+    const s4 = [[`BẢNG CHI PHÍ MUA NGOÀI & TẠM ỨNG - THÁNG ${pad2(month)}/${year}`], []];
     rows.forEach(r => {
-        s4.push([r.staff.name.toUpperCase()]);
+        s4.push([`${r.staff.name.toUpperCase()} (${r.staff.dept === 'office' ? 'Văn phòng' : 'Kỹ thuật'})`]);
         s4.push(['NGÀY', 'LOẠI / TÊN CHI TIÊU', 'TIỀN CHI (Đã duyệt)', 'TIỀN NHẬN (Tạm ứng)', 'GHI CHÚ']);
-        const exps = Object.values(state.expenses)
-            .filter(e => e.staffId === r.staff.id && e.date.startsWith(monthStr) && e.status === 'approved')
-            .sort((a, b) => a.date.localeCompare(b.date));
-        const advs = Object.values(state.advances)
-            .filter(a => a.staffId === r.staff.id && a.date.startsWith(monthStr))
-            .sort((a, b) => a.date.localeCompare(b.date));
-
+        const exps = Object.values(state.expenses).filter(e => e.staffId === r.staff.id && e.date.startsWith(monthStr) && e.status === 'approved').sort((a, b) => a.date.localeCompare(b.date));
+        const advs = Object.values(state.advances).filter(a => a.staffId === r.staff.id && a.date.startsWith(monthStr)).sort((a, b) => a.date.localeCompare(b.date));
         exps.forEach(e => s4.push([formatDateDMY(e.date), `${e.category}: ${e.description}`, Number(e.amount), '', e.adminNote || '']));
         advs.forEach(a => s4.push([formatDateDMY(a.date), a.note, '', Number(a.amount), 'Tạm ứng']));
-        s4.push(['Tổng', '', r.approvedExpenses, r.totalAdvance, `Còn lại: ${formatMoney(r.approvedExpenses - r.totalAdvance)}đ`]);
+        s4.push(['Tổng', '', r.approvedExpenses, r.totalAdvance, `Chênh lệch: ${formatMoney(r.approvedExpenses - r.totalAdvance)}đ`]);
         s4.push([]);
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s4), 'Chi_phi_mua_ngoai');
 
-    XLSX.writeFile(wb, `Bang_luong_KTV_CongNghiep_T${pad2(month)}_${year}.xlsx`);
-    showToast('✅ Đã xuất file Excel 4 sheet!');
+    XLSX.writeFile(wb, `Bang_luong_SonCongNghiep_T${pad2(month)}_${year}.xlsx`);
+    showToast('✅ Đã xuất file Excel 4 sheet (Văn phòng + Kỹ thuật)!');
 }
 
-/* ==================== SETTINGS & STAFF MANAGEMENT ==================== */
+/* ==================== SETTINGS & STAFF ==================== */
 function renderAdminSettings() {
     document.getElementById('cfgRequirePhoto').checked = !!state.settings.requireExpensePhoto;
-    const wrap = document.getElementById('adminStaffList');
-    const list = Object.values(state.staff);
-    wrap.innerHTML = list.map(s => `
-        <div class="exp-item">
-            <div>
-                <div style="font-weight:700;">${escapeHtml(s.name)} ${s.active === false ? '<span class="badge badge-locked">Đã nghỉ</span>' : '<span class="badge badge-approved">Đang làm</span>'}</div>
-                <div class="text-muted">Lương ngày: <b>${formatMoney(s.dailyRate)}đ</b> · BHXH: <b>${formatMoney(s.bhxh)}đ</b> · PIN: <b>${escapeHtml(s.pin)}</b></div>
+    const renderList = (title, list) => `
+        <div class="dept-heading" style="margin-top:8px;">${title}</div>
+        ${list.map(s => `
+            <div class="exp-item">
+                <div>
+                    <div style="font-weight:700;">
+                        ${escapeHtml(s.name)} <span class="text-muted">(${escapeHtml(s.role)})</span>
+                        ${s.active === false ? '<span class="badge badge-locked">Đã nghỉ</span>' : '<span class="badge badge-approved">Đang làm</span>'}
+                    </div>
+                    <div class="text-muted">
+                        Lương CB: <b>${formatMoney(s.dailyRate)}đ${s.payType === 'monthly' ? '/tháng' : '/ngày'}</b>
+                        · BHXH: <b>${formatMoney(s.bhxh)}đ</b>
+                        ${s.lunchPerDay > 0 ? `· Ăn trưa: <b>${formatMoney(s.lunchPerDay)}đ/ng</b>` : ''}
+                        ${s.lunchFixed > 0 ? `· Ăn trưa: <b>${formatMoney(s.lunchFixed)}đ/th</b>` : ''}
+                        · PIN: <b>${escapeHtml(s.pin)}</b>
+                    </div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="openEditStaffModal('${s.id}')">Sửa</button>
             </div>
-            <button class="btn btn-outline btn-sm" onclick="openEditStaffModal('${s.id}')">Sửa</button>
-        </div>
-    `).join('');
+        `).join('')}
+    `;
+    document.getElementById('adminStaffList').innerHTML =
+        renderList('🏢 I. Bộ phận Văn phòng', getSortedStaff('office', true)) +
+        renderList('👷 II. Bộ phận Kỹ thuật công trình', getSortedStaff('field', true));
 }
 
 function saveSettings() {
     const req = document.getElementById('cfgRequirePhoto').checked;
     state.settings.requireExpensePhoto = req;
-    dbUpdate('settings', { requireExpensePhoto: req }).then(() => {
-        showToast(req ? 'Đã bật: Bắt buộc chụp ảnh hóa đơn' : 'Đã tắt: Không bắt buộc ảnh hóa đơn');
-    });
+    dbUpdate('settings', { requireExpensePhoto: req }).then(() => showToast(req ? 'Đã bật: Bắt buộc chụp ảnh hóa đơn' : 'Đã tắt: Không bắt buộc ảnh hóa đơn'));
 }
 
 function updateAdminPin() {
     const pin = document.getElementById('cfgAdminPin').value.trim();
-    if (!/^\d{4}$/.test(pin)) {
-        showToast('⚠️ Mã PIN phải gồm đúng 4 chữ số');
-        return;
-    }
+    if (!/^\d{4}$/.test(pin)) { showToast('⚠️ Mã PIN phải gồm đúng 4 chữ số'); return; }
     state.settings.adminPin = pin;
-    dbUpdate('settings', { adminPin: pin }).then(() => {
-        document.getElementById('cfgAdminPin').value = '';
-        showToast('✅ Đã đổi mã PIN Kế toán thành công!');
-    });
+    dbUpdate('settings', { adminPin: pin }).then(() => { document.getElementById('cfgAdminPin').value = ''; showToast('✅ Đã đổi mã PIN Kế toán!'); });
+}
+
+function onStaffDeptChange() {
+    const dept = document.getElementById('stDept').value;
+    document.getElementById('stPayType').value = dept === 'office' ? 'monthly' : 'daily';
 }
 
 function openEditStaffModal(id) {
     if (id && state.staff[id]) {
         const s = state.staff[id];
-        document.getElementById('editStaffTitle').textContent = `👷 Sửa: ${s.name}`;
+        document.getElementById('editStaffTitle').textContent = `👤 Sửa: ${s.name}`;
         document.getElementById('stId').value = s.id;
         document.getElementById('stName').value = s.name;
-        document.getElementById('stRate').value = s.dailyRate;
-        document.getElementById('stBhxh').value = s.bhxh;
-        document.getElementById('stPin').value = s.pin;
+        document.getElementById('stRole').value = s.role || '';
+        document.getElementById('stDept').value = s.dept || 'field';
+        document.getElementById('stPayType').value = s.payType || 'daily';
+        document.getElementById('stRate').value = s.dailyRate || 0;
+        document.getElementById('stBhxh').value = s.bhxh || 0;
+        document.getElementById('stLunchPerDay').value = s.lunchPerDay || 0;
+        document.getElementById('stLunchFixed').value = s.lunchFixed || 0;
+        document.getElementById('stPin').value = s.pin || '1111';
         document.getElementById('stActive').checked = s.active !== false;
     } else {
-        document.getElementById('editStaffTitle').textContent = '➕ Thêm Kỹ thuật viên mới';
+        document.getElementById('editStaffTitle').textContent = '➕ Thêm Nhân sự mới';
         document.getElementById('stId').value = '';
         document.getElementById('stName').value = '';
+        document.getElementById('stRole').value = 'KTV';
+        document.getElementById('stDept').value = 'field';
+        document.getElementById('stPayType').value = 'daily';
         document.getElementById('stRate').value = 500000;
         document.getElementById('stBhxh').value = 557550;
-        document.getElementById('stPin').value = '5555';
+        document.getElementById('stLunchPerDay').value = 0;
+        document.getElementById('stLunchFixed').value = 0;
+        document.getElementById('stPin').value = '1234';
         document.getElementById('stActive').checked = true;
     }
     openModal('modalEditStaff');
@@ -2731,25 +3187,29 @@ function openEditStaffModal(id) {
 function saveStaffInfo() {
     let id = document.getElementById('stId').value;
     const name = document.getElementById('stName').value.trim();
+    const role = document.getElementById('stRole').value.trim();
+    const dept = document.getElementById('stDept').value;
+    const payType = document.getElementById('stPayType').value;
     const dailyRate = Number(document.getElementById('stRate').value) || 0;
     const bhxh = Number(document.getElementById('stBhxh').value) || 0;
+    const lunchPerDay = Number(document.getElementById('stLunchPerDay').value) || 0;
+    const lunchFixed = Number(document.getElementById('stLunchFixed').value) || 0;
     const pin = document.getElementById('stPin').value.trim();
     const active = document.getElementById('stActive').checked;
 
-    if (!name || !/^\d{4}$/.test(pin)) {
-        showToast('⚠️ Nhập tên đầy đủ và mã PIN 4 chữ số');
-        return;
-    }
-    if (!id) {
-        id = 'ktv_' + Date.now();
-    }
-    const payload = { id, name, dailyRate, bhxh, pin, active };
+    if (!name || !/^\d{4}$/.test(pin)) { showToast('⚠️ Nhập tên đầy đủ và mã PIN 4 chữ số'); return; }
+    if (!id) id = (dept === 'office' ? 'vp_' : 'ktv_') + Date.now();
+
+    const prevOrder = (state.staff[id] && state.staff[id].order) || (dept === 'office' ? 9 : 50);
+    const payload = { id, name, role: role || (dept === 'office' ? 'Văn phòng' : 'KTV'), dept, payType, dailyRate, standardDays: payType === 'monthly' ? 25 : 30, bhxh, lunchPerDay, lunchFixed, pin, active, order: prevOrder };
     state.staff[id] = payload;
     dbSet(`staff/${id}`, payload).then(() => {
         closeModal('modalEditStaff');
         showToast('✅ Đã lưu thông tin nhân sự');
         populateAdminStaffSelects();
         renderAdminSettings();
+        renderOfficeMatrix();
+        renderPayrollTable();
     });
 }
 
@@ -2758,7 +3218,7 @@ function backupJson() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `SaoLuu_ChamCong_CongNghiep_${getVNDateStr(0)}.json`;
+    a.download = `SaoLuu_ChamCong_SonCongNghiep_${getVNDateStr(0)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('✅ Đã tải file sao lưu JSON');
@@ -2767,33 +3227,25 @@ function backupJson() {
 /* ==================== MODAL & UTILS ==================== */
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-}
+function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
 /* ==================== BOOTSTRAP ==================== */
 window.addEventListener('DOMContentLoaded', () => {
     initFirebase();
     renderLoginStaff();
-
-    // Auto-restore saved session on phone
     try {
         const saved = localStorage.getItem(SESSION_KEY);
         if (saved) {
             const parsed = JSON.parse(saved);
-            if (parsed && (parsed.role === 'ADMIN' || (parsed.role === 'TECH' && state.staff[parsed.id]))) {
+            if (parsed && (parsed.role === 'ADMIN' || ((parsed.role === 'STAFF' || parsed.role === 'TECH') && state.staff[parsed.id]))) {
                 currentUser = parsed;
                 enterAppView();
             }
         }
     } catch (e) {}
 
-    // Update countdown every 30 seconds
     setInterval(() => {
-        if (currentUser && currentUser.role === 'TECH') {
-            renderTechDaily();
-        }
+        if (currentUser && currentUser.role === 'STAFF') renderTechDaily();
     }, 30000);
 });
 </script>
