@@ -4251,6 +4251,7 @@ function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ 
 window.addEventListener('DOMContentLoaded', () => {
     initFirebase();
     populateVietnameseMonthSelects();
+    populateOtTimeSelects();
     renderLoginStaff();
     try {
         const saved = localStorage.getItem(SESSION_KEY);
