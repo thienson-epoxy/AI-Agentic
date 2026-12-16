@@ -348,31 +348,92 @@
         .badge-office { background: #ccfbf1; color: #115e59; }
         .badge-field { background: #dbeafe; color: #1e40af; }
 
-        /* Big Touch Buttons for Work Status (2x2 Grid) */
+        /* Compact Modern Touch Cards for Work Status (2x2 Grid) */
         .work-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 10px;
+            gap: 8px;
+            margin-bottom: 12px;
         }
         .work-opt {
-            border: 2px solid var(--border);
-            background: #fff;
-            border-radius: 14px;
-            padding: 13px 8px;
-            text-align: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 13px;
+            padding: 9px 11px;
+            text-align: left;
             cursor: pointer;
-            font-weight: 700;
-            font-size: 0.9rem;
-            transition: all 0.12s;
-            line-height: 1.3;
+            color: #334155;
+            transition: border-color 0.16s, background 0.16s, box-shadow 0.16s, transform 0.12s;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
         }
-        .work-opt small { font-weight: 600; font-size: 0.76rem; opacity: 0.88; }
-        .work-opt .big-icon { font-size: 1.45rem; display: block; margin-bottom: 4px; }
-        .work-opt.selected-full { border-color: var(--success); background: var(--success-soft); color: #065f46; }
-        .work-opt.selected-half { border-color: var(--warning); background: var(--warning-soft); color: #92400e; }
-        .work-opt.selected-standby { border-color: #0284c7; background: #e0f2fe; color: #0c4a6e; }
-        .work-opt.selected-unpaid { border-color: var(--danger); background: var(--danger-soft); color: #991b1b; }
+        .work-opt:hover { border-color: #cbd5e1; background: #ffffff; }
+        .work-opt:active { transform: scale(0.985); }
+        .work-opt .big-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: background 0.16s, border-color 0.16s;
+        }
+        .work-opt-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+        .work-opt-title { font-weight: 800; font-size: 0.87rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .work-opt small { font-weight: 600; font-size: 0.72rem; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .work-opt.selected-full,
+        .work-opt.selected-half,
+        .work-opt.selected-standby,
+        .work-opt.selected-unpaid { background: #ffffff; }
+        .work-opt.selected-full::after,
+        .work-opt.selected-half::after,
+        .work-opt.selected-standby::after,
+        .work-opt.selected-unpaid::after {
+            content: '✓';
+            position: absolute;
+            top: 6px;
+            right: 7px;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            font-size: 0.66rem;
+            font-weight: 900;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .work-opt.selected-full { border-color: #10b981; background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%); box-shadow: 0 3px 10px rgba(16, 185, 129, 0.14); }
+        .work-opt.selected-full .big-icon { background: #d1fae5; border-color: #6ee7b7; }
+        .work-opt.selected-full .work-opt-title { color: #065f46; }
+        .work-opt.selected-full small { color: #047857; }
+        .work-opt.selected-full::after { background: #10b981; }
+
+        .work-opt.selected-half { border-color: #f59e0b; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); box-shadow: 0 3px 10px rgba(245, 158, 11, 0.15); }
+        .work-opt.selected-half .big-icon { background: #fef08a; border-color: #fcd34d; }
+        .work-opt.selected-half .work-opt-title { color: #92400e; }
+        .work-opt.selected-half small { color: #b45309; }
+        .work-opt.selected-half::after { background: #f59e0b; }
+
+        .work-opt.selected-standby { border-color: #0284c7; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); box-shadow: 0 3px 10px rgba(2, 132, 199, 0.14); }
+        .work-opt.selected-standby .big-icon { background: #bae6fd; border-color: #7dd3fc; }
+        .work-opt.selected-standby .work-opt-title { color: #0c4a6e; }
+        .work-opt.selected-standby small { color: #0369a1; }
+        .work-opt.selected-standby::after { background: #0284c7; }
+
+        .work-opt.selected-unpaid { border-color: #ef4444; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); box-shadow: 0 3px 10px rgba(239, 68, 68, 0.14); }
+        .work-opt.selected-unpaid .big-icon { background: #fecaca; border-color: #fca5a5; }
+        .work-opt.selected-unpaid .work-opt-title { color: #991b1b; }
+        .work-opt.selected-unpaid small { color: #b91c1c; }
+        .work-opt.selected-unpaid::after { background: #ef4444; }
 
         /* Single-row OT selector (0.5h -> 4h on 1 row) */
         .ot-row {
@@ -985,19 +1046,31 @@
                 <div class="work-grid">
                     <button type="button" class="work-opt" id="workOptFull" onclick="setWorkType('full')">
                         <span class="big-icon">✅</span>
-                        Đủ công<br><small>(1 ngày)</small>
+                        <span class="work-opt-text">
+                            <span class="work-opt-title">Đủ công</span>
+                            <small>1 ngày công</small>
+                        </span>
                     </button>
                     <button type="button" class="work-opt" id="workOptHalf" onclick="setWorkType('half')">
                         <span class="big-icon">🌗</span>
-                        Nửa công<br><small>(0.5 ngày)</small>
+                        <span class="work-opt-text">
+                            <span class="work-opt-title">Nửa công</span>
+                            <small>0.5 ngày công</small>
+                        </span>
                     </button>
                     <button type="button" class="work-opt" id="workOptStandby" onclick="setWorkType('standby')">
                         <span class="big-icon">⏳</span>
-                        <span id="lblStandbyTitle">Nghỉ chờ việc</span><br><small id="lblStandbySub">(Hỗ trợ 120k/người)</small>
+                        <span class="work-opt-text">
+                            <span class="work-opt-title" id="lblStandbyTitle">Nghỉ chờ việc</span>
+                            <small id="lblStandbySub">Hỗ trợ 120k/người</small>
+                        </span>
                     </button>
                     <button type="button" class="work-opt" id="workOptUnpaid" onclick="setWorkType('unpaid')">
                         <span class="big-icon">❌</span>
-                        Nghỉ phép<br><small>(Không lương)</small>
+                        <span class="work-opt-text">
+                            <span class="work-opt-title">Nghỉ phép</span>
+                            <small>Không lương</small>
+                        </span>
                     </button>
                 </div>
                 <div class="rule-alert-danger" id="lblNoCheckinRule">
@@ -2365,7 +2438,7 @@ function initFirebase() {
 
         db.ref('.info/serverTimeOffset').on('value', snap => {
             serverOffsetMs = snap.val() || 0;
-            if (currentUser && currentUser.role === 'STAFF') renderTechDaily(true);
+            if (currentUser && currentUser.role === 'STAFF') updateTechDeadlineBanner();
         });
 
         db.ref('.info/connected').on('value', snap => {
@@ -2520,6 +2593,8 @@ function enterAppView() {
         const deptTxt = (st && st.dept === 'office') ? 'Văn phòng' : 'Kỹ thuật công trình';
         document.getElementById('headerSub').textContent = `${currentUser.name} (${deptTxt})`;
         document.getElementById('techHistoryMonth').value = getVNMonthStr();
+        techDailyDirty = false;
+        techDailyLoadedSig = '';
         switchTechTab('daily');
     } else {
         if (currentUser.role === 'ADMIN') currentUser.role = 'ACCOUNTANT';
@@ -2633,7 +2708,7 @@ function switchTechTab(tab) {
     document.getElementById('techTabHistory').classList.toggle('hidden', tab !== 'history');
     document.getElementById('navTechDaily').classList.toggle('active', tab === 'daily');
     document.getElementById('navTechHistory').classList.toggle('active', tab === 'history');
-    if (tab === 'daily') renderTechDaily();
+    if (tab === 'daily') renderTechDaily(true);
     else renderTechHistory();
 }
 
@@ -2641,7 +2716,7 @@ function selectTechDay(mode) {
     selectedDayMode = mode;
     document.getElementById('cardToday').classList.toggle('active', mode === 'today');
     document.getElementById('cardYesterday').classList.toggle('active', mode === 'yesterday');
-    renderTechDaily();
+    renderTechDaily(false);
 }
 
 function getSelectedTechDateStr() { return selectedDayMode === 'today' ? getVNDateStr(0) : getVNDateStr(-1); }
@@ -2663,6 +2738,46 @@ function markTechDailyDirty() {
     techDailyDirty = true;
 }
 
+function updateTechDeadlineBanner() {
+    if (!currentUser || currentUser.role !== 'STAFF') return;
+    const st = state.staff[currentUser.id] || {};
+    const isOffice = st.dept === 'office';
+    const activeDate = getSelectedTechDateStr();
+    const rec = state.attendance[`${activeDate}_${currentUser.id}`];
+    const lockedByTime = !isOffice && isDateLockedForTech(activeDate);
+    const lockedByApproved = rec && rec.status === 'approved';
+    const isLocked = lockedByTime || lockedByApproved;
+
+    const bannerEl = document.getElementById('techDeadlineBanner');
+    if (bannerEl) {
+        if (lockedByApproved) {
+            bannerEl.innerHTML = `<div class="banner banner-success">✅ <div>Ngày ${formatDateVN(activeDate)} đã được Kế toán <b>DUYỆT</b>.</div></div>`;
+        } else if (lockedByTime) {
+            bannerEl.innerHTML = `<div class="banner banner-danger">🔒 <div><b>ĐÃ QUÁ HẠN 12:00 TRƯA!</b><br>Không thể chấm công hoặc báo chi phí ngày ${formatDateVN(activeDate)}. Liên hệ Kế toán nếu có lý do đặc biệt.</div></div>`;
+        } else if (!isOffice) {
+            const remMs = getRemainingMsForDate(activeDate);
+            const remH = Math.floor(remMs / 3600000);
+            const remM = Math.floor((remMs % 3600000) / 60000);
+            bannerEl.innerHTML = selectedDayMode === 'yesterday'
+                ? `<div class="banner banner-warn banner-one-line">⏳ <div><b>Sắp hết hạn báo công hôm qua:</b> còn <b>${remH} giờ ${remM} phút</b> (đến 12:00 trưa nay)</div></div>`
+                : `<div class="banner banner-info banner-one-line">ℹ️ <div>Hạn báo công hôm nay: <b>12:00 trưa ngày mai</b> (còn ${remH} giờ ${remM} phút)</div></div>`;
+        } else {
+            bannerEl.innerHTML = '';
+        }
+    }
+
+    const btnSave = document.getElementById('btnSaveAttendance');
+    if (btnSave) {
+        btnSave.disabled = isLocked;
+        btnSave.textContent = lockedByApproved ? '✅ ĐÃ ĐƯỢC KẾ TOÁN DUYỆT' : (lockedByTime ? '🔒 ĐÃ QUÁ HẠN 12:00 TRƯA' : (rec ? '💾 CẬP NHẬT CHẤM CÔNG' : '💾 GỬI CHẤM CÔNG'));
+    }
+    const btnAddExp = document.getElementById('btnOpenAddExpense');
+    if (btnAddExp) {
+        btnAddExp.disabled = lockedByTime;
+        btnAddExp.textContent = lockedByTime ? '🔒 ĐÃ QUÁ HẠN BÁO CHI PHÍ' : '➕ THÊM KHOẢN CHI PHÍ';
+    }
+}
+
 function renderTechDaily(preserveForm = false) {
     if (!currentUser || currentUser.role !== 'STAFF') return;
     const st = state.staff[currentUser.id] || {};
@@ -2670,7 +2785,7 @@ function renderTechDaily(preserveForm = false) {
 
     // Tùy biến nhãn nút thứ 3 cho Văn phòng vs Kỹ thuật công trình
     document.getElementById('lblStandbyTitle').textContent = isOffice ? 'Nghỉ phép (P)' : 'Nghỉ chờ việc';
-    document.getElementById('lblStandbySub').textContent = isOffice ? '(Hưởng lương)' : '(Hỗ trợ 120.000đ/người)';
+    document.getElementById('lblStandbySub').textContent = isOffice ? 'Hưởng lương' : 'Hỗ trợ 120k/người';
     document.getElementById('lblSiteName').textContent = isOffice ? 'Nơi làm việc / Công trình (nếu đi CT):' : 'Tên công trình đang làm:';
     const ruleEl = document.getElementById('lblNoCheckinRule');
     if (ruleEl) {
@@ -2701,21 +2816,7 @@ function renderTechDaily(preserveForm = false) {
     const lockedByApproved = rec && rec.status === 'approved';
     const isLocked = lockedByTime || lockedByApproved;
 
-    const bannerEl = document.getElementById('techDeadlineBanner');
-    if (lockedByApproved) {
-        bannerEl.innerHTML = `<div class="banner banner-success">✅ <div>Ngày ${formatDateVN(activeDate)} đã được Kế toán <b>DUYỆT</b>.</div></div>`;
-    } else if (lockedByTime) {
-        bannerEl.innerHTML = `<div class="banner banner-danger">🔒 <div><b>ĐÃ QUÁ HẠN 12:00 TRƯA!</b><br>Không thể chấm công hoặc báo chi phí ngày ${formatDateVN(activeDate)}. Liên hệ Kế toán nếu có lý do đặc biệt.</div></div>`;
-    } else if (!isOffice) {
-        const remMs = getRemainingMsForDate(activeDate);
-        const remH = Math.floor(remMs / 3600000);
-        const remM = Math.floor((remMs % 3600000) / 60000);
-        bannerEl.innerHTML = selectedDayMode === 'yesterday'
-            ? `<div class="banner banner-warn banner-one-line">⏳ <div><b>Sắp hết hạn báo công hôm qua:</b> còn <b>${remH} giờ ${remM} phút</b> (đến 12:00 trưa nay)</div></div>`
-            : `<div class="banner banner-info banner-one-line">ℹ️ <div>Hạn báo công hôm nay: <b>12:00 trưa ngày mai</b> (còn ${remH} giờ ${remM} phút)</div></div>`;
-    } else {
-        bannerEl.innerHTML = '';
-    }
+    updateTechDeadlineBanner();
 
     document.getElementById('attStatusBadge').innerHTML = statusBadgeHtml(rec && rec.status, rec && rec.isHoliday);
     const adminNoteEl = document.getElementById('attAdminNote');
@@ -3019,7 +3120,7 @@ function submitTechExpense() {
     dbSet(`expenses/${id}`, payload).then(() => {
         closeModal('modalExpense');
         showToast('✅ Đã gửi khoản chi phí! Chờ Kế toán duyệt.');
-        renderTechDaily();
+        renderTechDaily(true);
     });
 }
 
@@ -3028,7 +3129,7 @@ function deleteTechExpense(id) {
     if (!e || e.status !== 'pending') return;
     if (!confirm('Xóa khoản chi phí đang chờ duyệt này?')) return;
     delete state.expenses[id];
-    dbRemove(`expenses/${id}`).then(() => { showToast('Đã xóa khoản chi phí'); renderTechDaily(); });
+    dbRemove(`expenses/${id}`).then(() => { showToast('Đã xóa khoản chi phí'); renderTechDaily(true); });
 }
 
 function renderTechHistory() {
@@ -4635,7 +4736,7 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
 
     setInterval(() => {
-        if (currentUser && currentUser.role === 'STAFF') renderTechDaily(true);
+        if (currentUser && currentUser.role === 'STAFF') updateTechDeadlineBanner();
     }, 30000);
 
     window.addEventListener('resize', () => {
