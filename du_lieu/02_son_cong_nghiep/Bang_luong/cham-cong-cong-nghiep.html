@@ -780,7 +780,23 @@
         .mb-2 { margin-bottom: 8px; }
         .m-val-empty { background: #ffffff !important; color: #94a3b8 !important; font-weight: 600; }
         .m-val-unpaid { background: #fee2e2 !important; color: #dc2626 !important; font-weight: 800 !important; border-color: #fca5a5 !important; }
-        .ot-time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .ot-time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .alarm-time-box { display: flex; align-items: center; justify-content: center; gap: 4px; background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 8px; transition: border-color .15s; }
+        .alarm-time-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        .alarm-num { width: 42px; text-align: center; border: none; outline: none; font-size: 1.15rem; font-weight: 800; color: var(--text); background: transparent; padding: 2px 0; }
+        .alarm-sep { font-size: 1.05rem; font-weight: 800; color: var(--primary); user-select: none; }
+        .payslip-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
+        .payslip-row:last-child { border-bottom: none; }
+        .payslip-total { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; margin-top: 8px; border-radius: 10px; background: #eff6ff; border: 1.5px solid #bfdbfe; font-weight: 800; color: var(--primary-dark); font-size: 1.02rem; }
+        .my-day-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+        .my-day-cell { border-radius: 7px; padding: 4px 2px; text-align: center; font-size: 0.72rem; border: 1px solid var(--border); background: #f8fafc; line-height: 1.25; }
+        .my-day-cell.d-full { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 700; }
+        .my-day-cell.d-half { background: #fef9c3; border-color: #fde047; color: #854d0e; font-weight: 700; }
+        .my-day-cell.d-paid { background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; font-weight: 700; }
+        .my-day-cell.d-standby { background: #ffedd5; border-color: #fdba74; color: #9a3412; font-weight: 700; }
+        .my-day-cell.d-unpaid { background: #fee2e2; border-color: #fca5a5; color: #991b1b; font-weight: 700; }
+        .my-day-cell.d-pending { background: #fef3c7; border-color: #fcd34d; color: #92400e; border-style: dashed; }
+        .admin-advance-grid.ceo-single { grid-template-columns: 1fr !important; }
         .ot-calc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: #eff6ff; color: #1e40af; font-weight: 800; font-size: 0.86rem; border: 1px solid #bfdbfe; }
         .ceo-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
         @media (max-width: 720px) { .ceo-kpi-grid { grid-template-columns: 1fr; } }
@@ -967,17 +983,25 @@
 
                 <div class="form-group" id="otSectionWrap">
                     <div class="flex-between" style="margin-bottom:6px;">
-                        <label class="field-label" style="margin:0;">Giờ tăng ca 24h (chọn Giờ BĐ – Giờ KT, làm tròn 0,5h):</label>
+                        <label class="field-label" style="margin:0;">Giờ tăng ca (ghi tay dạng 13h30, tự nhảy sang phút):</label>
                         <button type="button" class="btn btn-light btn-sm" style="padding:3px 8px;font-size:0.75rem;" onclick="clearTechOtTimes()">Xóa tăng ca</button>
                     </div>
                     <div class="ot-time-grid">
                         <div>
-                            <div class="text-muted" style="font-size:0.74rem;margin-bottom:3px;">Giờ bắt đầu TC (24h)</div>
-                            <select id="inputOtStart" class="select" onchange="onTechOtTimeChange()"></select>
+                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;margin-bottom:3px;">Bắt đầu</div>
+                            <div class="alarm-time-box">
+                                <input type="text" inputmode="numeric" maxlength="2" id="inputOtStartH" class="alarm-num" placeholder="17" autocomplete="off">
+                                <span class="alarm-sep">h</span>
+                                <input type="text" inputmode="numeric" maxlength="2" id="inputOtStartM" class="alarm-num" placeholder="30" autocomplete="off">
+                            </div>
                         </div>
                         <div>
-                            <div class="text-muted" style="font-size:0.74rem;margin-bottom:3px;">Giờ kết thúc TC (24h)</div>
-                            <select id="inputOtEnd" class="select" onchange="onTechOtTimeChange()"></select>
+                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;margin-bottom:3px;">Kết thúc</div>
+                            <div class="alarm-time-box">
+                                <input type="text" inputmode="numeric" maxlength="2" id="inputOtEndH" class="alarm-num" placeholder="20" autocomplete="off">
+                                <span class="alarm-sep">h</span>
+                                <input type="text" inputmode="numeric" maxlength="2" id="inputOtEndM" class="alarm-num" placeholder="00" autocomplete="off">
+                            </div>
                         </div>
                     </div>
                     <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -1052,6 +1076,27 @@
                 </div>
             </div>
             <div id="techPendingHint" class="text-muted" style="text-align:center;margin-bottom:12px;"></div>
+
+            <!-- Realtime Personal Attendance & Payslip Card -->
+            <div class="card" id="techMyPayslipCard" style="padding:14px;">
+                <div class="card-title" style="margin-bottom:8px;font-size:0.95rem;">
+                    <span>📊 Bảng công &amp; Lương của tôi (Realtime)</span>
+                    <span class="badge badge-approved">⚡ Trực tiếp</span>
+                </div>
+                <div id="techMyPayslipBody"></div>
+                <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+                    <div style="font-weight:700;font-size:0.84rem;margin-bottom:4px;">📅 Lịch công từng ngày trong tháng:</div>
+                    <div id="techMyDayGrid" class="my-day-grid"></div>
+                    <div class="text-muted" style="font-size:0.72rem;margin-top:6px;">
+                        <span style="color:#166534;font-weight:700;">1</span> Đủ công ·
+                        <span style="color:#854d0e;font-weight:700;">0,5</span> Nửa công ·
+                        <span style="color:#3730a3;font-weight:700;">P/L</span> Phép/Lễ ·
+                        <span style="color:#9a3412;font-weight:700;">CV</span> Chờ việc ·
+                        <span style="color:#991b1b;font-weight:700;">0</span> Nghỉ KL ·
+                        <span style="color:#92400e;font-weight:700;">Chờ</span> Chờ duyệt
+                    </div>
+                </div>
+            </div>
 
             <div class="card" id="techAdvancesCard" style="padding:14px;">
                 <div class="card-title" style="margin-bottom:8px;font-size:0.95rem;">
@@ -1188,9 +1233,9 @@
 
         <!-- ADMIN TAB 3: ADVANCES -->
         <section id="adminTabAdvance" class="hidden">
-            <div class="admin-advance-grid">
-                <div class="card">
-                    <div class="card-title" id="advFormTitle">💸 Tạo đề nghị tạm ứng (Tạo hộ / GĐ duyệt)</div>
+            <div class="admin-advance-grid" id="adminAdvanceGrid">
+                <div class="card" id="advCreateCard">
+                    <div class="card-title" id="advFormTitle">💸 Tạo đề nghị tạm ứng (Kế toán tạo hộ)</div>
                     <div class="text-muted" id="advFormHint" style="font-size:0.78rem;margin:-4px 0 10px;">
                         Luồng chuẩn: <b>Đề nghị (🟡)</b> ➔ <b>Giám đốc duyệt (🔵)</b> ➔ <b>Kế toán xác nhận đã chi (🟢)</b> mới trừ vào bảng lương.
                     </div>
@@ -1486,16 +1531,29 @@
             </div>
             <div class="form-group">
                 <div class="flex-between" style="margin-bottom:4px;">
-                    <label class="field-label" style="margin:0;">Tăng ca 24h (BĐ – KT, làm tròn 0,5h: &lt;15p xuống, ≥15p lên):</label>
+                    <label class="field-label" style="margin:0;">Tăng ca (ghi tay dạng 13h30, làm tròn 0,5h: &lt;15p xuống, ≥15p lên):</label>
                     <button type="button" class="btn btn-light btn-sm" style="padding:2px 8px;font-size:0.74rem;" onclick="clearAdminEditOtTimes()">Xóa TC</button>
                 </div>
                 <div class="ot-time-grid">
-                    <select id="editAttOtStart" class="select" onchange="onAdminEditOtTimeChange()"></select>
-                    <select id="editAttOtEnd" class="select" onchange="onAdminEditOtTimeChange()"></select>
+                    <div>
+                        <div class="text-muted" style="font-size:0.76rem;font-weight:700;margin-bottom:3px;">Bắt đầu</div>
+                        <div class="alarm-time-box">
+                            <input type="text" inputmode="numeric" maxlength="2" id="editAttOtStartH" class="alarm-num" placeholder="17" autocomplete="off">
+                            <span class="alarm-sep">h</span>
+                            <input type="text" inputmode="numeric" maxlength="2" id="editAttOtStartM" class="alarm-num" placeholder="30" autocomplete="off">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size:0.76rem;font-weight:700;margin-bottom:3px;">Kết thúc</div>
+                        <div class="alarm-time-box">
+                            <input type="text" inputmode="numeric" maxlength="2" id="editAttOtEndH" class="alarm-num" placeholder="20" autocomplete="off">
+                            <span class="alarm-sep">h</span>
+                            <input type="text" inputmode="numeric" maxlength="2" id="editAttOtEndM" class="alarm-num" placeholder="00" autocomplete="off">
+                        </div>
+                    </div>
                 </div>
                 <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                     <span class="ot-calc-pill" id="lblAdminEditOtCalc">⏱️ Tăng ca: 0 giờ</span>
-                    <input type="hidden" id="editAttOt" value="0">
                 </div>
             </div>
             <div class="form-group">
@@ -1724,41 +1782,103 @@ function logAudit(action, detail) {
     dbSet(`auditLogs/${id}`, entry).catch(() => {});
 }
 
-function populateOtTimeSelects() {
-    let opts = '<option value="">--:-- (Không TC)</option>';
-    for (let h = 0; h < 24; h++) {
-        for (let m = 0; m < 60; m += 15) {
-            const val = `${pad2(h)}:${pad2(m)}`;
-            opts += `<option value="${val}">${val}</option>`;
+function bindAlarmTimePair(hId, mId, nextFocusId, onChange) {
+    const hEl = document.getElementById(hId);
+    const mEl = document.getElementById(mId);
+    if (!hEl || !mEl) return;
+
+    hEl.addEventListener('focus', () => hEl.select());
+    mEl.addEventListener('focus', () => mEl.select());
+
+    hEl.addEventListener('input', () => {
+        let v = hEl.value.replace(/\D/g, '').slice(0, 2);
+        if (v.length === 2 && parseInt(v, 10) > 23) v = '23';
+        hEl.value = v;
+        if (v.length === 2) {
+            mEl.focus();
+            mEl.select();
         }
-    }
-    ['inputOtStart', 'inputOtEnd', 'editAttOtStart', 'editAttOtEnd'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            const cur = el.value;
-            el.innerHTML = opts;
-            if (cur) ensureOtSelectOption(el, cur);
+        onChange();
+    });
+
+    hEl.addEventListener('blur', () => {
+        if (hEl.value.length === 1) {
+            hEl.value = pad2(hEl.value);
+            onChange();
+        }
+    });
+
+    mEl.addEventListener('input', () => {
+        let v = mEl.value.replace(/\D/g, '').slice(0, 2);
+        if (v.length === 2 && parseInt(v, 10) > 59) v = '59';
+        mEl.value = v;
+        if (v.length === 2 && nextFocusId) {
+            const nxt = document.getElementById(nextFocusId);
+            if (nxt) { nxt.focus(); nxt.select(); }
+        }
+        onChange();
+    });
+
+    mEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && mEl.value === '') {
+            hEl.focus();
+        }
+    });
+
+    mEl.addEventListener('blur', () => {
+        if (mEl.value.length === 1) {
+            mEl.value = pad2(mEl.value);
+            onChange();
         }
     });
 }
 
-function ensureOtSelectOption(el, val) {
-    if (!el || !val) { if (el) el.value = ''; return; }
-    if (!Array.from(el.options).some(o => o.value === val)) {
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = val;
-        el.appendChild(opt);
+function initAlarmTimeInputs() {
+    bindAlarmTimePair('inputOtStartH', 'inputOtStartM', 'inputOtEndH', onTechOtTimeChange);
+    bindAlarmTimePair('inputOtEndH', 'inputOtEndM', null, onTechOtTimeChange);
+    bindAlarmTimePair('editAttOtStartH', 'editAttOtStartM', 'editAttOtEndH', onAdminEditOtTimeChange);
+    bindAlarmTimePair('editAttOtEndH', 'editAttOtEndM', null, onAdminEditOtTimeChange);
+}
+
+function readAlarmTime(hId, mId) {
+    const hEl = document.getElementById(hId);
+    const mEl = document.getElementById(mId);
+    const h = hEl ? hEl.value.trim() : '';
+    const m = mEl ? mEl.value.trim() : '';
+    if (!h && !m) return '';
+    if (!h || !m) return 'PARTIAL';
+    const hn = parseInt(h, 10);
+    const mn = parseInt(m, 10);
+    if (isNaN(hn) || isNaN(mn) || hn < 0 || hn > 23 || mn < 0 || mn > 59) return 'INVALID';
+    return `${pad2(hn)}:${pad2(mn)}`;
+}
+
+function setAlarmTime(hId, mId, hhmm) {
+    const hEl = document.getElementById(hId);
+    const mEl = document.getElementById(mId);
+    if (!hEl || !mEl) return;
+    const match = String(hhmm || '').match(/^(\d{1,2})[:hH](\d{2})$/);
+    if (match) {
+        hEl.value = pad2(match[1]);
+        mEl.value = pad2(match[2]);
+    } else {
+        hEl.value = '';
+        mEl.value = '';
     }
-    el.value = val;
+}
+
+function toVNTimeLabel(hhmm) {
+    return String(hhmm || '').replace(':', 'h');
 }
 
 function calcOtDetails(startHHMM, endHHMM) {
     if (!startHHMM && !endHHMM) return { valid: true, rounded: 0, rawMinutes: 0, error: '' };
-    if (!startHHMM || !endHHMM) return { valid: false, rounded: 0, rawMinutes: 0, error: 'Chưa chọn đủ giờ BĐ & KT' };
-    const m1 = String(startHHMM).match(/^(\d{1,2}):(\d{2})$/);
-    const m2 = String(endHHMM).match(/^(\d{1,2}):(\d{2})$/);
-    if (!m1 || !m2) return { valid: false, rounded: 0, rawMinutes: 0, error: 'Định dạng giờ 24h không hợp lệ' };
+    if (startHHMM === 'PARTIAL' || endHHMM === 'PARTIAL' || !startHHMM || !endHHMM) {
+        return { valid: false, rounded: 0, rawMinutes: 0, error: 'Vui lòng nhập đủ giờ và phút (VD: 13h30)' };
+    }
+    const m1 = String(startHHMM).match(/^(\d{1,2})[:hH](\d{2})$/);
+    const m2 = String(endHHMM).match(/^(\d{1,2})[:hH](\d{2})$/);
+    if (!m1 || !m2) return { valid: false, rounded: 0, rawMinutes: 0, error: 'Giờ 24h không hợp lệ (00h00 – 23h59)' };
     const startMin = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
     let endMin = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
     if (endMin <= startMin) endMin += 24 * 60; // Hỗ trợ tăng ca qua nửa đêm
@@ -1777,7 +1897,7 @@ function calcOtHoursRounded(startHHMM, endHHMM) {
 function formatOtDisplay(rec) {
     const h = Number(rec && rec.otHours || 0);
     if (h <= 0) return '';
-    if (rec && rec.otStart && rec.otEnd) return `${rec.otStart}–${rec.otEnd} (${h}h)`;
+    if (rec && rec.otStart && rec.otEnd) return `${toVNTimeLabel(rec.otStart)}–${toVNTimeLabel(rec.otEnd)} (${h}h)`;
     return `${h}h`;
 }
 
@@ -2438,13 +2558,11 @@ function renderTechDaily() {
     let wt = rec ? resolveWorkType(rec) : 'full';
     if (isOffice && wt === 'paid_leave') wt = 'standby'; // Map button 3 visually for Office
     selectedWorkType = wt;
-    selectedOtVal = isOffice ? 0 : (rec ? Number(rec.otHours || 0) : 0);
-    const otStartEl = document.getElementById('inputOtStart');
-    const otEndEl = document.getElementById('inputOtEnd');
-    if (otStartEl) otStartEl.value = (!isOffice && rec && rec.otStart) ? rec.otStart : '';
-    if (otEndEl) otEndEl.value = (!isOffice && rec && rec.otEnd) ? rec.otEnd : '';
+    setAlarmTime('inputOtStartH', 'inputOtStartM', (!isOffice && rec && rec.otStart) ? rec.otStart : '');
+    setAlarmTime('inputOtEndH', 'inputOtEndM', (!isOffice && rec && rec.otEnd) ? rec.otEnd : '');
+    selectedOtVal = (!isOffice && rec && rec.otStart && rec.otEnd) ? calcOtHoursRounded(rec.otStart, rec.otEnd) : 0;
     updateWorkButtonsUI();
-    updateTechOtCalcUI(rec);
+    updateTechOtCalcUI();
 
     document.getElementById('inputSiteName').value = rec ? (rec.siteName || '') : '';
     document.getElementById('inputAttNote').value = rec ? (rec.note || '') : '';
@@ -2540,32 +2658,37 @@ function updateWorkButtonsUI() {
 }
 
 function onTechOtTimeChange() {
-    const s = document.getElementById('inputOtStart').value;
-    const e = document.getElementById('inputOtEnd').value;
-    selectedOtVal = calcOtHoursRounded(s, e);
+    const s = readAlarmTime('inputOtStartH', 'inputOtStartM');
+    const e = readAlarmTime('inputOtEndH', 'inputOtEndM');
+    const res = calcOtDetails(s, e);
+    selectedOtVal = res.valid ? res.rounded : 0;
     updateTechOtCalcUI();
 }
 
 function clearTechOtTimes() {
-    const sEl = document.getElementById('inputOtStart');
-    const eEl = document.getElementById('inputOtEnd');
-    if (sEl) sEl.value = '';
-    if (eEl) eEl.value = '';
+    setAlarmTime('inputOtStartH', 'inputOtStartM', '');
+    setAlarmTime('inputOtEndH', 'inputOtEndM', '');
     selectedOtVal = 0;
     updateTechOtCalcUI();
 }
 
-function updateTechOtCalcUI(rec) {
+function updateTechOtCalcUI() {
     const lbl = document.getElementById('lblTechOtCalc');
     if (!lbl) return;
-    const s = document.getElementById('inputOtStart') ? document.getElementById('inputOtStart').value : '';
-    const e = document.getElementById('inputOtEnd') ? document.getElementById('inputOtEnd').value : '';
-    if (s && e) {
-        lbl.textContent = `⏱️ Tăng ca: ${s}–${e} = ${selectedOtVal} giờ`;
-    } else if (selectedOtVal > 0 && rec && !rec.otStart) {
-        lbl.textContent = `⏱️ Tăng ca (cũ): ${selectedOtVal} giờ`;
-    } else {
+    const s = readAlarmTime('inputOtStartH', 'inputOtStartM');
+    const e = readAlarmTime('inputOtEndH', 'inputOtEndM');
+    if (!s && !e) {
         lbl.textContent = '⏱️ Tăng ca: 0 giờ';
+        lbl.style.color = '#1e40af';
+        return;
+    }
+    const res = calcOtDetails(s, e);
+    if (!res.valid) {
+        lbl.textContent = `⚠️ ${res.error}`;
+        lbl.style.color = 'var(--danger)';
+    } else {
+        lbl.textContent = `⏱️ ${toVNTimeLabel(s)} – ${toVNTimeLabel(e)} ➔ ${res.rounded} giờ (${res.rawMinutes} phút)`;
+        lbl.style.color = '#065f46';
     }
 }
 
@@ -2604,13 +2727,17 @@ function saveTechAttendance() {
     const note = document.getElementById('inputAttNote').value.trim();
     const actualWorkType = (isOffice && selectedWorkType === 'standby') ? 'paid_leave' : selectedWorkType;
     const workDays = workTypeToDays(actualWorkType);
-    const otStart = (!isOffice && workDays > 0 && document.getElementById('inputOtStart')) ? document.getElementById('inputOtStart').value : '';
-    const otEnd = (!isOffice && workDays > 0 && document.getElementById('inputOtEnd')) ? document.getElementById('inputOtEnd').value : '';
-    if ((otStart && !otEnd) || (!otStart && otEnd)) {
-        showToast('⚠️ Vui lòng chọn đủ cả Giờ bắt đầu và Giờ kết thúc tăng ca!');
-        return;
+    const otStart = (!isOffice && workDays > 0) ? readAlarmTime('inputOtStartH', 'inputOtStartM') : '';
+    const otEnd = (!isOffice && workDays > 0) ? readAlarmTime('inputOtEndH', 'inputOtEndM') : '';
+    let otHours = 0;
+    if (!isOffice && workDays > 0 && (otStart || otEnd)) {
+        const otRes = calcOtDetails(otStart, otEnd);
+        if (!otRes.valid) {
+            showToast(`⚠️ ${otRes.error}`);
+            return;
+        }
+        otHours = otRes.rounded;
     }
-    const otHours = (!isOffice && workDays > 0) ? ((otStart && otEnd) ? calcOtHoursRounded(otStart, otEnd) : selectedOtVal) : 0;
 
     if (!isOffice && workDays > 0 && !siteName) {
         showToast('⚠️ Vui lòng nhập Tên công trình đang làm');
@@ -2785,6 +2912,7 @@ function renderTechHistory() {
     if (penDays > 0 || penExp > 0) hints.push(`🟡 Đang chờ duyệt: ${penDays} công · ${formatMoney(penExp)}đ chi phí`);
     if (sumAdvPending > 0) hints.push(`💸 Tạm ứng đang xử lý (chưa chi): ${formatMoney(sumAdvPending)}đ`);
     document.getElementById('techPendingHint').textContent = hints.join('  |  ');
+    renderTechPersonalPayslip(monthStr);
 
     const wrap = document.getElementById('techHistoryList');
     if (!myAtts.length && !myExps.length) {
@@ -2822,6 +2950,70 @@ function renderTechHistory() {
             </div>
         `;
     }).join('');
+}
+
+function renderTechPersonalPayslip(monthStr) {
+    const bodyEl = document.getElementById('techMyPayslipBody');
+    const gridEl = document.getElementById('techMyDayGrid');
+    if (!bodyEl || !gridEl || !currentUser || currentUser.role !== 'STAFF') return;
+
+    const rows = computeMonthlyPayroll(monthStr);
+    const r = rows.find(x => x.staff && x.staff.id === currentUser.id);
+    if (!r) {
+        bodyEl.innerHTML = '<div class="text-muted">Chưa có dữ liệu bảng lương tháng này.</div>';
+        gridEl.innerHTML = '';
+        return;
+    }
+
+    const isMonthly = r.staff.payType === 'monthly';
+    const rateLabel = `${formatMoney(r.staff.dailyRate)}đ/${isMonthly ? 'tháng' : 'ngày'}`;
+    bodyEl.innerHTML = `
+        <div class="payslip-row"><span>Lương cơ bản (Công chuẩn ${r.stdDays} ngày)</span><b>${rateLabel}</b></div>
+        <div class="payslip-row"><span>Công thực tế đã duyệt${r.totalPaidLeaveHoliday > 0 ? ` (+ ${r.totalPaidLeaveHoliday} Phép/Lễ)` : ''}</span><b>${r.totalActualWork} công</b></div>
+        <div class="payslip-row"><span>Lương thời gian</span><b>${formatMoney(r.salaryTime)} đ</b></div>
+        ${r.totalOt > 0 ? `<div class="payslip-row"><span>Tiền tăng ca (${r.totalOt} giờ)</span><b style="color:#065f46;">+${formatMoney(r.salaryOt)} đ</b></div>` : ''}
+        ${r.standbyDays > 0 ? `<div class="payslip-row"><span>Hỗ trợ chờ việc (${r.standbyDays} ngày)</span><b style="color:#065f46;">+${formatMoney(r.standbyTotal)} đ</b></div>` : ''}
+        ${r.lunchAllowance > 0 ? `<div class="payslip-row"><span>Phụ cấp ăn trưa</span><b style="color:#065f46;">+${formatMoney(r.lunchAllowance)} đ</b></div>` : ''}
+        ${r.approvedExpenses > 0 ? `<div class="payslip-row"><span>Chi phí mua ngoài (đã duyệt)</span><b style="color:#065f46;">+${formatMoney(r.approvedExpenses)} đ</b></div>` : ''}
+        ${r.bhxh > 0 ? `<div class="payslip-row"><span>Khấu trừ BHXH (10,5%)</span><b style="color:var(--danger);">-${formatMoney(r.bhxh)} đ</b></div>` : ''}
+        ${r.totalAdvance > 0 ? `<div class="payslip-row"><span>Tạm ứng đã chi</span><b style="color:var(--danger);">-${formatMoney(r.totalAdvance)} đ</b></div>` : ''}
+        <div class="payslip-total">
+            <span>💰 THỰC LĨNH TẠM TÍNH</span>
+            <span>${formatMoney(r.net)} đ</span>
+        </div>
+        <div class="text-muted" style="font-size:0.74rem;margin-top:6px;">Tự động cập nhật theo thời gian thực khi Kế toán duyệt công/chi phí hoặc xác nhận chi tạm ứng.</div>
+    `;
+
+    const [year, month] = monthStr.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const dowNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    let cells = '';
+    for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${year}-${pad2(month)}-${pad2(d)}`;
+        const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
+        const rec = state.attendance[`${ds}_${currentUser.id}`];
+        let cls = '', sym = '—';
+        if (rec) {
+            if (rec.status === 'pending') {
+                cls = 'd-pending';
+                sym = 'Chờ';
+            } else if (rec.status === 'approved') {
+                const wt = resolveWorkType(rec);
+                if (wt === 'full') { cls = 'd-full'; sym = '1'; }
+                else if (wt === 'half') { cls = 'd-half'; sym = '0,5'; }
+                else if (wt === 'paid_leave') { cls = 'd-paid'; sym = 'P'; }
+                else if (wt === 'paid_holiday') { cls = 'd-paid'; sym = 'L'; }
+                else if (wt === 'standby') { cls = 'd-standby'; sym = 'CV'; }
+                else if (wt === 'unpaid') { cls = 'd-unpaid'; sym = '0'; }
+                if (Number(rec.otHours || 0) > 0) sym += `+${rec.otHours}h`;
+            } else if (rec.status === 'rejected') {
+                cls = 'd-unpaid';
+                sym = '✖';
+            }
+        }
+        cells += `<div class="my-day-cell ${cls}" title="${formatDateVN(ds)}"><div style="font-size:0.65rem;opacity:0.75;">${d} ${dowNames[dow]}</div><div>${sym}</div></div>`;
+    }
+    gridEl.innerHTML = cells;
 }
 
 function openTechAdvanceModal() {
@@ -3468,46 +3660,31 @@ function approveAllPending() {
 }
 
 function onAdminEditOtTimeChange() {
-    const st = document.getElementById('editAttOtStart').value;
-    const en = document.getElementById('editAttOtEnd').value;
-    const res = calcOtDetails(st, en);
-    if (res.valid) {
-        document.getElementById('editAttOt').value = res.rounded;
-    } else if (!st && !en) {
-        document.getElementById('editAttOt').value = 0;
-    }
     updateAdminEditOtCalcUI();
 }
 
 function clearAdminEditOtTimes() {
-    document.getElementById('editAttOtStart').value = '';
-    document.getElementById('editAttOtEnd').value = '';
-    document.getElementById('editAttOt').value = '0';
+    setAlarmTime('editAttOtStartH', 'editAttOtStartM', '');
+    setAlarmTime('editAttOtEndH', 'editAttOtEndM', '');
     updateAdminEditOtCalcUI();
 }
 
-function updateAdminEditOtCalcUI(legacyHours) {
+function updateAdminEditOtCalcUI() {
     const lbl = document.getElementById('lblAdminEditOtCalc');
     if (!lbl) return;
-    const st = document.getElementById('editAttOtStart').value;
-    const en = document.getElementById('editAttOtEnd').value;
+    const st = readAlarmTime('editAttOtStartH', 'editAttOtStartM');
+    const en = readAlarmTime('editAttOtEndH', 'editAttOtEndM');
     if (!st && !en) {
-        const curH = Number(legacyHours !== undefined ? legacyHours : document.getElementById('editAttOt').value) || 0;
-        if (curH > 0) {
-            lbl.textContent = `⏱ Đang giữ ${curH} giờ (dữ liệu cũ) — chọn giờ BĐ & KT để đổi`;
-            lbl.style.color = '#b45309';
-        } else {
-            lbl.textContent = '⏱ 0 giờ tăng ca';
-            lbl.style.color = 'var(--muted)';
-        }
+        lbl.textContent = '⏱️ Tăng ca: 0 giờ';
+        lbl.style.color = '#1e40af';
         return;
     }
     const res = calcOtDetails(st, en);
     if (!res.valid) {
-        lbl.textContent = `⚠️ ${res.error || 'Chưa chọn đủ giờ bắt đầu & kết thúc'}`;
+        lbl.textContent = `⚠️ ${res.error}`;
         lbl.style.color = 'var(--danger)';
     } else {
-        lbl.textContent = `⏱ ${st} – ${en} ➔ ${res.rounded} giờ (thực tế ${res.rawMinutes} phút, làm tròn 0,5h)`;
+        lbl.textContent = `⏱️ ${toVNTimeLabel(st)} – ${toVNTimeLabel(en)} ➔ ${res.rounded} giờ (${res.rawMinutes} phút)`;
         lbl.style.color = '#065f46';
     }
 }
@@ -3523,10 +3700,9 @@ function openAdminEditAttModal(id) {
     document.getElementById('editAttWork').value = resolveWorkType(a);
     document.getElementById('editAttCheckIn').value = a.checkIn || '';
     document.getElementById('editAttCheckOut').value = a.checkOut || '';
-    ensureOtSelectOption(document.getElementById('editAttOtStart'), a.otStart || '');
-    ensureOtSelectOption(document.getElementById('editAttOtEnd'), a.otEnd || '');
-    document.getElementById('editAttOt').value = a.otHours || 0;
-    updateAdminEditOtCalcUI(a.otHours || 0);
+    setAlarmTime('editAttOtStartH', 'editAttOtStartM', a.otStart || '');
+    setAlarmTime('editAttOtEndH', 'editAttOtEndM', a.otEnd || '');
+    updateAdminEditOtCalcUI();
     document.getElementById('editAttHoliday').checked = !!a.isHoliday;
     document.getElementById('editAttSite').value = a.siteName || '';
     document.getElementById('editAttAdminNote').value = a.adminNote || '';
@@ -3545,10 +3721,9 @@ function openAdminManualModal() {
     document.getElementById('editAttWork').value = 'full';
     document.getElementById('editAttCheckIn').value = '';
     document.getElementById('editAttCheckOut').value = '';
-    document.getElementById('editAttOtStart').value = '';
-    document.getElementById('editAttOtEnd').value = '';
-    document.getElementById('editAttOt').value = '0';
-    updateAdminEditOtCalcUI(0);
+    setAlarmTime('editAttOtStartH', 'editAttOtStartM', '');
+    setAlarmTime('editAttOtEndH', 'editAttOtEndM', '');
+    updateAdminEditOtCalcUI();
     document.getElementById('editAttHoliday').checked = false;
     document.getElementById('editAttSite').value = '';
     document.getElementById('editAttAdminNote').value = 'Kế toán chấm bổ sung';
@@ -3570,17 +3745,13 @@ function saveAdminAtt(status) {
     const checkOut = document.getElementById('editAttCheckOut').value || '';
     const evalP = evaluateOfficePunch(checkIn, checkOut);
 
-    const otStart = document.getElementById('editAttOtStart').value || '';
-    const otEnd = document.getElementById('editAttOtEnd').value || '';
+    const otStart = workDays > 0 ? readAlarmTime('editAttOtStartH', 'editAttOtStartM') : '';
+    const otEnd = workDays > 0 ? readAlarmTime('editAttOtEndH', 'editAttOtEndM') : '';
     let otHours = 0;
-    if (workDays > 0) {
-        if (otStart || otEnd) {
-            const otRes = calcOtDetails(otStart, otEnd);
-            if (!otRes.valid) { showToast(`⚠️ ${otRes.error}`); return; }
-            otHours = otRes.rounded;
-        } else {
-            otHours = parseFloat(document.getElementById('editAttOt').value) || 0;
-        }
+    if (workDays > 0 && (otStart || otEnd)) {
+        const otRes = calcOtDetails(otStart, otEnd);
+        if (!otRes.valid) { showToast(`⚠️ ${otRes.error}`); return; }
+        otHours = otRes.rounded;
     }
 
     const payload = {
@@ -3592,8 +3763,8 @@ function saveAdminAtt(status) {
         checkIn, checkOut,
         lateMin: evalP.lateMin,
         earlyMin: evalP.earlyMin,
-        otStart: (workDays > 0 && otStart && otEnd) ? otStart : '',
-        otEnd: (workDays > 0 && otStart && otEnd) ? otEnd : '',
+        otStart: (workDays > 0 && otStart && otEnd && otHours > 0) ? otStart : '',
+        otEnd: (workDays > 0 && otStart && otEnd && otHours > 0) ? otEnd : '',
         otHours,
         isHoliday: workDays > 0 ? document.getElementById('editAttHoliday').checked : false,
         siteName: document.getElementById('editAttSite').value.trim(),
@@ -3687,10 +3858,16 @@ function saveAdvance() {
 }
 
 function renderAdminAdvances() {
+    const ceo = isCeo();
+    const createCard = document.getElementById('advCreateCard');
+    const advGrid = document.getElementById('adminAdvanceGrid');
+    if (createCard) createCard.classList.toggle('hidden', ceo);
+    if (advGrid) advGrid.classList.toggle('ceo-single', ceo);
+
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
     document.getElementById('lblAdvMonth').textContent = monthStr.split('-').reverse().join('/');
     const btnSave = document.getElementById('btnSaveAdvance');
-    if (btnSave) btnSave.textContent = isCeo() ? '✅ Tạo & Duyệt tạm ứng (Chờ KT chi)' : '📤 Tạo đề nghị tạm ứng (Chờ GĐ duyệt)';
+    if (btnSave) btnSave.textContent = '📤 Tạo đề nghị tạm ứng (Chờ GĐ duyệt)';
 
     const allMonth = Object.values(state.advances)
         .filter(a => a.date && a.date.startsWith(monthStr))
@@ -3712,8 +3889,7 @@ function renderAdminAdvances() {
         wrap.innerHTML = '<div class="text-muted" style="text-align:center;padding:12px 0;">Không có phiếu tạm ứng nào ở trạng thái này.</div>';
         return;
     }
-    const lockedForUser = isMonthLocked(monthStr) && !isCeo();
-    const ceo = isCeo();
+    const lockedForUser = isMonthLocked(monthStr) && !ceo;
 
     wrap.innerHTML = list.map(a => {
         const stAdv = resolveAdvanceStatus(a);
@@ -4251,7 +4427,7 @@ function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ 
 window.addEventListener('DOMContentLoaded', () => {
     initFirebase();
     populateVietnameseMonthSelects();
-    populateOtTimeSelects();
+    initAlarmTimeInputs();
     renderLoginStaff();
     try {
         const saved = localStorage.getItem(SESSION_KEY);
