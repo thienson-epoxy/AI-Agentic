@@ -3746,7 +3746,7 @@ function exportExcelWorkbook() {
                 else if (wt === 'paid_holiday') line.push('L');
                 else if (wt === 'unpaid') line.push(0);
                 else line.push(Number(rec.workDays));
-            } else line.push(0);
+            } else line.push('');
         }
         line.push(r.totalActualWork, r.totalPaidLeaveHoliday, r.standbyDays);
         s2.push(line);
@@ -3791,7 +3791,19 @@ function exportExcelWorkbook() {
 
 /* ==================== SETTINGS & STAFF ==================== */
 function renderAdminSettings() {
-    document.getElementById('cfgRequirePhoto').checked = !!state.settings.requireExpensePhoto;
+    const ceo = isCeo();
+    const roBanner = document.getElementById('settingsReadonlyBanner');
+    if (roBanner) roBanner.classList.toggle('hidden', ceo);
+    const secCard = document.getElementById('ceoSecurityCard');
+    if (secCard) secCard.classList.toggle('hidden', !ceo);
+    const addBtn = document.getElementById('btnAddStaff');
+    if (addBtn) addBtn.classList.toggle('hidden', !ceo);
+    const reqEl = document.getElementById('cfgRequirePhoto');
+    if (reqEl) {
+        reqEl.checked = !!state.settings.requireExpensePhoto;
+        reqEl.disabled = !ceo;
+    }
+
     const renderList = (title, list) => `
         <div class="dept-heading" style="margin-top:8px;">${title}</div>
         ${list.map(s => `
@@ -3806,10 +3818,10 @@ function renderAdminSettings() {
                         · BHXH: <b>${formatMoney(s.bhxh)}đ</b>
                         ${s.lunchPerDay > 0 ? `· Ăn trưa: <b>${formatMoney(s.lunchPerDay)}đ/ng</b>` : ''}
                         ${s.lunchFixed > 0 ? `· Ăn trưa: <b>${formatMoney(s.lunchFixed)}đ/th</b>` : ''}
-                        · PIN: <b>${escapeHtml(s.pin)}</b>
+                        · PIN: <b>${ceo ? escapeHtml(s.pin) : '••••'}</b>
                     </div>
                 </div>
-                <button class="btn btn-outline btn-sm" onclick="openEditStaffModal('${s.id}')">Sửa</button>
+                ${ceo ? `<button class="btn btn-outline btn-sm" onclick="openEditStaffModal('${s.id}')">Sửa</button>` : ''}
             </div>
         `).join('')}
     `;
@@ -3819,16 +3831,40 @@ function renderAdminSettings() {
 }
 
 function saveSettings() {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền thay đổi cài đặt!'); renderAdminSettings(); return; }
     const req = document.getElementById('cfgRequirePhoto').checked;
     state.settings.requireExpensePhoto = req;
-    dbUpdate('settings', { requireExpensePhoto: req }).then(() => showToast(req ? 'Đã bật: Bắt buộc chụp ảnh hóa đơn' : 'Đã tắt: Không bắt buộc ảnh hóa đơn'));
+    dbUpdate('settings', { requireExpensePhoto: req }).then(() => {
+        logAudit('UPDATE_SETTINGS', `Cập nhật bắt buộc ảnh hóa đơn: ${req ? 'BẬT' : 'TẮT'}`, getVNMonthStr());
+        showToast(req ? 'Đã bật: Bắt buộc chụp ảnh hóa đơn' : 'Đã tắt: Không bắt buộc ảnh hóa đơn');
+        renderCeoDashboard();
+    });
 }
 
 function updateAdminPin() {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền đổi mã PIN!'); return; }
     const pin = document.getElementById('cfgAdminPin').value.trim();
     if (!/^\d{4}$/.test(pin)) { showToast('⚠️ Mã PIN phải gồm đúng 4 chữ số'); return; }
     state.settings.adminPin = pin;
-    dbUpdate('settings', { adminPin: pin }).then(() => { document.getElementById('cfgAdminPin').value = ''; showToast('✅ Đã đổi mã PIN Kế toán!'); });
+    dbUpdate('settings', { adminPin: pin }).then(() => {
+        logAudit('UPDATE_PIN', 'Đổi mã PIN Kế toán', getVNMonthStr());
+        document.getElementById('cfgAdminPin').value = '';
+        showToast('✅ Đã đổi mã PIN Kế toán!');
+        renderCeoDashboard();
+    });
+}
+
+function updateCeoPin() {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền đổi mã PIN Giám đốc!'); return; }
+    const pin = document.getElementById('cfgCeoPin').value.trim();
+    if (!/^\d{4}$/.test(pin)) { showToast('⚠️ Mã PIN Giám đốc phải gồm đúng 4 chữ số'); return; }
+    state.settings.ceoPin = pin;
+    dbUpdate('settings', { ceoPin: pin }).then(() => {
+        logAudit('UPDATE_CEO_PIN', 'Đổi mã PIN Quản trị Giám đốc', getVNMonthStr());
+        document.getElementById('cfgCeoPin').value = '';
+        showToast('✅ Đã đổi mã PIN Giám đốc!');
+        renderCeoDashboard();
+    });
 }
 
 function onStaffDeptChange() {
@@ -3837,6 +3873,7 @@ function onStaffDeptChange() {
 }
 
 function openEditStaffModal(id) {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền thêm/sửa nhân sự & mức lương!'); return; }
     if (id && state.staff[id]) {
         const s = state.staff[id];
         document.getElementById('editStaffTitle').textContent = `👤 Sửa: ${s.name}`;
@@ -3869,7 +3906,9 @@ function openEditStaffModal(id) {
 }
 
 function saveStaffInfo() {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền chỉnh sửa nhân sự!'); return; }
     let id = document.getElementById('stId').value;
+    const isNew = !id;
     const name = document.getElementById('stName').value.trim();
     const role = document.getElementById('stRole').value.trim();
     const dept = document.getElementById('stDept').value;
@@ -3888,12 +3927,14 @@ function saveStaffInfo() {
     const payload = { id, name, role: role || (dept === 'office' ? 'Văn phòng' : 'KTV'), dept, payType, dailyRate, standardDays: payType === 'monthly' ? 25 : 30, bhxh, lunchPerDay, lunchFixed, pin, active, order: prevOrder };
     state.staff[id] = payload;
     dbSet(`staff/${id}`, payload).then(() => {
+        logAudit(isNew ? 'ADD_STAFF' : 'EDIT_STAFF', `${isNew ? 'Thêm' : 'Cập nhật'} nhân sự: ${name} — Lương CB ${formatMoney(dailyRate)}đ, BHXH ${formatMoney(bhxh)}đ`, getVNMonthStr());
         closeModal('modalEditStaff');
         showToast('✅ Đã lưu thông tin nhân sự');
         populateAdminStaffSelects();
         renderAdminSettings();
         renderOfficeMatrix();
         renderPayrollTable();
+        renderCeoDashboard();
     });
 }
 
@@ -3922,7 +3963,8 @@ window.addEventListener('DOMContentLoaded', () => {
         const saved = localStorage.getItem(SESSION_KEY);
         if (saved) {
             const parsed = JSON.parse(saved);
-            if (parsed && (parsed.role === 'ADMIN' || ((parsed.role === 'STAFF' || parsed.role === 'TECH') && state.staff[parsed.id]))) {
+            if (parsed && (parsed.role === 'CEO' || parsed.role === 'ACCOUNTANT' || parsed.role === 'ADMIN' || ((parsed.role === 'STAFF' || parsed.role === 'TECH') && state.staff[parsed.id]))) {
+                if (parsed.role === 'ADMIN') parsed.role = 'ACCOUNTANT';
                 currentUser = parsed;
                 enterAppView();
             }
@@ -3934,7 +3976,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 30000);
 
     window.addEventListener('resize', () => {
-        if (currentUser && currentUser.role === 'ADMIN') {
+        if (isManagerRole()) {
             syncTopScrollbar('officeTopScroll', 'officeTopScrollInner', 'officeTableWrap');
             syncTopScrollbar('payrollTopScroll', 'payrollTopScrollInner', 'payrollTableWrap');
         }
