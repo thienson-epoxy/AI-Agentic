@@ -967,22 +967,22 @@
 
                 <div class="form-group" id="otSectionWrap">
                     <div class="flex-between" style="margin-bottom:6px;">
-                        <label class="field-label" style="margin:0;">Giờ tăng ca (chọn Giờ bắt đầu – Giờ kết thúc, tự làm tròn 0,5h):</label>
+                        <label class="field-label" style="margin:0;">Giờ tăng ca 24h (chọn Giờ BĐ – Giờ KT, làm tròn 0,5h):</label>
                         <button type="button" class="btn btn-light btn-sm" style="padding:3px 8px;font-size:0.75rem;" onclick="clearTechOtTimes()">Xóa tăng ca</button>
                     </div>
                     <div class="ot-time-grid">
                         <div>
-                            <div class="text-muted" style="font-size:0.74rem;margin-bottom:3px;">Giờ bắt đầu TC</div>
-                            <input type="time" id="inputOtStart" class="input" oninput="onTechOtTimeChange()">
+                            <div class="text-muted" style="font-size:0.74rem;margin-bottom:3px;">Giờ bắt đầu TC (24h)</div>
+                            <select id="inputOtStart" class="select" onchange="onTechOtTimeChange()"></select>
                         </div>
                         <div>
-                            <div class="text-muted" style="font-size:0.74rem;margin-bottom:3px;">Giờ kết thúc TC</div>
-                            <input type="time" id="inputOtEnd" class="input" oninput="onTechOtTimeChange()">
+                            <div class="text-muted" style="font-size:0.74rem;margin-bottom:3px;">Giờ kết thúc TC (24h)</div>
+                            <select id="inputOtEnd" class="select" onchange="onTechOtTimeChange()"></select>
                         </div>
                     </div>
                     <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                         <span class="ot-calc-pill" id="lblTechOtCalc">⏱️ Tăng ca: 0 giờ</span>
-                        <span class="text-muted" style="font-size:0.74rem;">Làm tròn nấc 0,5 giờ (VD: 17:30–20:00 = 2,5h)</span>
+                        <span class="text-muted" style="font-size:0.74rem;">Làm tròn 0,5h (&lt;15p xuống, ≥15p lên)</span>
                     </div>
                 </div>
 
@@ -1048,15 +1048,18 @@
                 </div>
                 <div class="kpi-box" style="background:var(--danger-soft);border-color:#fecaca;">
                     <div class="kpi-num" id="techSumAdv" style="color:var(--danger);">0đ</div>
-                    <div class="kpi-lbl" style="color:#991b1b;">Tiền đã ứng</div>
+                    <div class="kpi-lbl" style="color:#991b1b;">Đã chi ứng</div>
                 </div>
             </div>
             <div id="techPendingHint" class="text-muted" style="text-align:center;margin-bottom:12px;"></div>
 
             <div class="card" id="techAdvancesCard" style="padding:14px;">
                 <div class="card-title" style="margin-bottom:8px;font-size:0.95rem;">
-                    <span>💵 Chi tiết tiền đã ứng trong tháng</span>
-                    <span id="techAdvCountBadge" class="badge badge-locked">0 lần</span>
+                    <span>💵 Tạm ứng lương trong tháng</span>
+                    <div class="flex-gap">
+                        <span id="techAdvCountBadge" class="badge badge-locked">0 phiếu</span>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openTechAdvanceModal()">💸 Đề nghị tạm ứng</button>
+                    </div>
                 </div>
                 <div id="techAdvancesList"></div>
             </div>
@@ -1187,7 +1190,10 @@
         <section id="adminTabAdvance" class="hidden">
             <div class="admin-advance-grid">
                 <div class="card">
-                    <div class="card-title">💵 Ghi nhận Tạm ứng lương (TIỀN NHẬN)</div>
+                    <div class="card-title" id="advFormTitle">💸 Tạo đề nghị tạm ứng (Tạo hộ / GĐ duyệt)</div>
+                    <div class="text-muted" id="advFormHint" style="font-size:0.78rem;margin:-4px 0 10px;">
+                        Luồng chuẩn: <b>Đề nghị (🟡)</b> ➔ <b>Giám đốc duyệt (🔵)</b> ➔ <b>Kế toán xác nhận đã chi (🟢)</b> mới trừ vào bảng lương.
+                    </div>
                     <div class="form-group">
                         <label class="field-label">Nhân sự:</label>
                         <select id="advStaffId" class="select"></select>
@@ -1201,6 +1207,7 @@
                         <label class="field-label">Số tiền tạm ứng (VNĐ):</label>
                         <input type="number" id="advAmount" class="input" placeholder="Vd: 2500000">
                         <div class="chip-group mt-2">
+                            <button type="button" class="chip" onclick="document.getElementById('advAmount').value=500000">500 nghìn</button>
                             <button type="button" class="chip" onclick="document.getElementById('advAmount').value=1000000">1 triệu</button>
                             <button type="button" class="chip" onclick="document.getElementById('advAmount').value=2000000">2 triệu</button>
                             <button type="button" class="chip" onclick="document.getElementById('advAmount').value=3000000">3 triệu</button>
@@ -1208,15 +1215,21 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="field-label">Nội dung:</label>
+                        <label class="field-label">Lý do / Nội dung:</label>
                         <input type="text" id="advNote" class="input" placeholder="Vd: Tạm ứng lương Tháng 12/2026">
                     </div>
-                    <button class="btn btn-primary btn-block" onclick="saveAdvance()">💾 Lưu khoản tạm ứng</button>
+                    <button class="btn btn-primary btn-block" id="btnSaveAdvance" onclick="saveAdvance()">📤 Tạo đề nghị tạm ứng</button>
                 </div>
 
                 <div class="card">
                     <div class="card-title">
-                        <span>Danh sách Tạm ứng tháng <span id="lblAdvMonth"></span></span>
+                        <span>📋 Phiếu Tạm ứng tháng <span id="lblAdvMonth"></span></span>
+                    </div>
+                    <div class="chip-group" style="margin-bottom:10px;" id="advFilterChips">
+                        <button type="button" class="chip active" data-st="ALL" onclick="setAdvFilter('ALL')">Tất cả</button>
+                        <button type="button" class="chip" data-st="pending" onclick="setAdvFilter('pending')">🟡 Chờ GĐ duyệt <span id="advCntPending"></span></button>
+                        <button type="button" class="chip" data-st="approved" onclick="setAdvFilter('approved')">🔵 Chờ chi <span id="advCntApproved"></span></button>
+                        <button type="button" class="chip" data-st="disbursed" onclick="setAdvFilter('disbursed')">🟢 Đã chi</button>
                     </div>
                     <div id="adminAdvanceList"></div>
                 </div>
@@ -1404,6 +1417,32 @@
         </div>
     </div>
 
+    <!-- ===================== MODAL: STAFF REQUEST ADVANCE ===================== -->
+    <div class="modal-backdrop" id="modalTechAdvance">
+        <div class="modal-sheet">
+            <div class="flex-between mb-2">
+                <h3 style="margin:0;font-size:1.1rem;">💸 Đề nghị Tạm ứng lương</h3>
+                <button class="btn btn-light btn-sm" onclick="closeModal('modalTechAdvance')">Đóng</button>
+            </div>
+            <div id="techAdvSummaryBox" class="banner banner-info" style="margin-bottom:12px;font-size:0.84rem;"></div>
+            <div class="form-group">
+                <label class="field-label">Số tiền đề nghị tạm ứng (VNĐ):</label>
+                <input type="number" inputmode="numeric" id="techAdvAmount" class="input" placeholder="Nhập số tiền, vd: 1000000">
+                <div class="chip-group mt-2">
+                    <button type="button" class="chip" onclick="document.getElementById('techAdvAmount').value=500000">500.000đ</button>
+                    <button type="button" class="chip" onclick="document.getElementById('techAdvAmount').value=1000000">1.000.000đ</button>
+                    <button type="button" class="chip" onclick="document.getElementById('techAdvAmount').value=2000000">2.000.000đ</button>
+                    <button type="button" class="chip" onclick="document.getElementById('techAdvAmount').value=3000000">3.000.000đ</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="field-label">Lý do tạm ứng:</label>
+                <input type="text" id="techAdvNote" class="input" placeholder="Vd: Ứng tiền sinh hoạt / Việc gia đình...">
+            </div>
+            <button type="button" class="btn btn-success btn-block" onclick="submitTechAdvance()">📤 GỬI ĐỀ NGHỊ TẠM ỨNG</button>
+        </div>
+    </div>
+
     <!-- ===================== MODAL: ADMIN EDIT ATTENDANCE ===================== -->
     <div class="modal-backdrop" id="modalAdminEditAtt">
         <div class="modal-sheet">
@@ -1447,12 +1486,12 @@
             </div>
             <div class="form-group">
                 <div class="flex-between" style="margin-bottom:4px;">
-                    <label class="field-label" style="margin:0;">Tăng ca (Giờ bắt đầu – Giờ kết thúc, làm tròn 0,5h):</label>
+                    <label class="field-label" style="margin:0;">Tăng ca 24h (BĐ – KT, làm tròn 0,5h: &lt;15p xuống, ≥15p lên):</label>
                     <button type="button" class="btn btn-light btn-sm" style="padding:2px 8px;font-size:0.74rem;" onclick="clearAdminEditOtTimes()">Xóa TC</button>
                 </div>
                 <div class="ot-time-grid">
-                    <input type="time" id="editAttOtStart" class="input" oninput="onAdminEditOtTimeChange()">
-                    <input type="time" id="editAttOtEnd" class="input" oninput="onAdminEditOtTimeChange()">
+                    <select id="editAttOtStart" class="select" onchange="onAdminEditOtTimeChange()"></select>
+                    <select id="editAttOtEnd" class="select" onchange="onAdminEditOtTimeChange()"></select>
                 </div>
                 <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                     <span class="ot-calc-pill" id="lblAdminEditOtCalc">⏱️ Tăng ca: 0 giờ</span>
@@ -1685,17 +1724,54 @@ function logAudit(action, detail) {
     dbSet(`auditLogs/${id}`, entry).catch(() => {});
 }
 
-function calcOtHoursRounded(startHHMM, endHHMM) {
-    if (!startHHMM || !endHHMM) return 0;
+function populateOtTimeSelects() {
+    let opts = '<option value="">--:-- (Không TC)</option>';
+    for (let h = 0; h < 24; h++) {
+        for (let m = 0; m < 60; m += 15) {
+            const val = `${pad2(h)}:${pad2(m)}`;
+            opts += `<option value="${val}">${val}</option>`;
+        }
+    }
+    ['inputOtStart', 'inputOtEnd', 'editAttOtStart', 'editAttOtEnd'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            const cur = el.value;
+            el.innerHTML = opts;
+            if (cur) ensureOtSelectOption(el, cur);
+        }
+    });
+}
+
+function ensureOtSelectOption(el, val) {
+    if (!el || !val) { if (el) el.value = ''; return; }
+    if (!Array.from(el.options).some(o => o.value === val)) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        el.appendChild(opt);
+    }
+    el.value = val;
+}
+
+function calcOtDetails(startHHMM, endHHMM) {
+    if (!startHHMM && !endHHMM) return { valid: true, rounded: 0, rawMinutes: 0, error: '' };
+    if (!startHHMM || !endHHMM) return { valid: false, rounded: 0, rawMinutes: 0, error: 'Chưa chọn đủ giờ BĐ & KT' };
     const m1 = String(startHHMM).match(/^(\d{1,2}):(\d{2})$/);
     const m2 = String(endHHMM).match(/^(\d{1,2}):(\d{2})$/);
-    if (!m1 || !m2) return 0;
+    if (!m1 || !m2) return { valid: false, rounded: 0, rawMinutes: 0, error: 'Định dạng giờ 24h không hợp lệ' };
     const startMin = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
     let endMin = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
     if (endMin <= startMin) endMin += 24 * 60; // Hỗ trợ tăng ca qua nửa đêm
-    const diffHours = (endMin - startMin) / 60;
-    if (diffHours <= 0 || diffHours > 16) return 0;
-    return Math.round(diffHours * 2) / 2; // Làm tròn nấc 0,5 giờ
+    const diffMin = endMin - startMin;
+    if (diffMin <= 0 || diffMin > 16 * 60) return { valid: false, rounded: 0, rawMinutes: diffMin, error: 'Thời gian tăng ca vượt quá 16 giờ' };
+    // Quy tắc: dưới 15 phút làm tròn xuống, từ 15 phút trở lên làm tròn lên theo nấc 0,5 giờ (30 phút)
+    const rounded = Math.floor((diffMin + 15) / 30) * 0.5;
+    return { valid: true, rounded, rawMinutes: diffMin, error: '' };
+}
+
+function calcOtHoursRounded(startHHMM, endHHMM) {
+    const res = calcOtDetails(startHHMM, endHHMM);
+    return res.valid ? res.rounded : 0;
 }
 
 function formatOtDisplay(rec) {
@@ -1703,6 +1779,18 @@ function formatOtDisplay(rec) {
     if (h <= 0) return '';
     if (rec && rec.otStart && rec.otEnd) return `${rec.otStart}–${rec.otEnd} (${h}h)`;
     return `${h}h`;
+}
+
+function resolveAdvanceStatus(adv) {
+    if (!adv) return 'disbursed';
+    return adv.status || 'disbursed'; // Dữ liệu cũ không có status mặc định là Đã chi
+}
+
+function advanceStatusBadgeHtml(status) {
+    if (status === 'pending') return '<span class="badge badge-pending">🟡 Chờ GĐ duyệt</span>';
+    if (status === 'approved') return '<span class="badge" style="background:#dbeafe;color:#1e40af;">🔵 Đã duyệt · Chờ chi</span>';
+    if (status === 'rejected') return '<span class="badge badge-rejected">🔴 Từ chối</span>';
+    return '<span class="badge badge-approved">🟢 Đã chi</span>';
 }
 
 /* ==================== HELPERS ==================== */
@@ -2658,33 +2746,44 @@ function renderTechHistory() {
         if (e.status === 'approved') appExp += Number(e.amount || 0);
         else if (e.status === 'pending') penExp += Number(e.amount || 0);
     });
-    myAdvs.forEach(adv => { sumAdv += Number(adv.amount || 0); });
+    let sumAdvPending = 0;
+    myAdvs.forEach(adv => {
+        const stAdv = resolveAdvanceStatus(adv);
+        if (stAdv === 'disbursed') sumAdv += Number(adv.amount || 0);
+        else if (stAdv === 'pending' || stAdv === 'approved') sumAdvPending += Number(adv.amount || 0);
+    });
 
     document.getElementById('techSumDays').textContent = appDays;
     document.getElementById('techSumOt').textContent = appOt + 'h';
     document.getElementById('techSumExp').textContent = formatMoney(appExp) + 'đ';
     document.getElementById('techSumAdv').textContent = formatMoney(sumAdv) + 'đ';
-    document.getElementById('techAdvCountBadge').textContent = `${myAdvs.length} lần`;
+    document.getElementById('techAdvCountBadge').textContent = `${myAdvs.length} phiếu`;
     document.getElementById('techAdvCountBadge').className = 'badge ' + (myAdvs.length > 0 ? 'badge-rejected' : 'badge-locked');
 
     const advListEl = document.getElementById('techAdvancesList');
     if (!myAdvs.length) {
-        advListEl.innerHTML = '<div class="text-muted" style="font-size:0.84rem;">Chưa có khoản tạm ứng nào trong tháng này.</div>';
+        advListEl.innerHTML = '<div class="text-muted" style="font-size:0.84rem;">Chưa có đề nghị / khoản tạm ứng nào trong tháng này.</div>';
     } else {
-        advListEl.innerHTML = myAdvs.map(adv => `
-            <div class="flex-between" style="padding:7px 0;border-bottom:1px dashed var(--border);font-size:0.9rem;">
-                <div>
-                    <div style="font-weight:700;">📅 ${formatDateDMY(adv.date)}</div>
+        advListEl.innerHTML = myAdvs.map(adv => {
+            const stAdv = resolveAdvanceStatus(adv);
+            return `
+            <div class="flex-between" style="padding:8px 0;border-bottom:1px dashed var(--border);font-size:0.9rem;gap:8px;align-items:flex-start;">
+                <div style="flex:1;">
+                    <div style="font-weight:700;">📅 ${formatDateDMY(adv.date)} ${advanceStatusBadgeHtml(stAdv)}</div>
                     <div class="text-muted" style="font-size:0.8rem;">${escapeHtml(adv.note || 'Tạm ứng lương')}</div>
+                    ${adv.rejectReason ? `<div class="text-muted" style="font-size:0.78rem;color:var(--danger);">❌ Lý do: ${escapeHtml(adv.rejectReason)}</div>` : ''}
+                    ${adv.disburseNote ? `<div class="text-muted" style="font-size:0.78rem;color:#065f46;">💵 Chi: ${escapeHtml(adv.disburseNote)}</div>` : ''}
+                    ${stAdv === 'pending' ? `<button type="button" class="btn btn-light btn-sm mt-2" style="padding:2px 8px;font-size:0.75rem;" onclick="cancelTechAdvance('${adv.id}')">Hủy đề nghị</button>` : ''}
                 </div>
-                <div style="font-weight:800;color:var(--danger);white-space:nowrap;">${formatMoney(adv.amount)} đ</div>
+                <div style="font-weight:800;color:${stAdv === 'disbursed' ? 'var(--danger)' : (stAdv === 'rejected' ? 'var(--muted)' : 'var(--primary)')};white-space:nowrap;">${formatMoney(adv.amount)} đ</div>
             </div>
-        `).join('');
+        `}).join('');
     }
 
     const hints = [];
     if (appStandby > 0) hints.push(`⏳ Chờ việc duyệt: ${appStandby} ngày (+${formatMoney(appStandby * STANDBY_ALLOWANCE)}đ)`);
     if (penDays > 0 || penExp > 0) hints.push(`🟡 Đang chờ duyệt: ${penDays} công · ${formatMoney(penExp)}đ chi phí`);
+    if (sumAdvPending > 0) hints.push(`💸 Tạm ứng đang xử lý (chưa chi): ${formatMoney(sumAdvPending)}đ`);
     document.getElementById('techPendingHint').textContent = hints.join('  |  ');
 
     const wrap = document.getElementById('techHistoryList');
@@ -2723,6 +2822,64 @@ function renderTechHistory() {
             </div>
         `;
     }).join('');
+}
+
+function openTechAdvanceModal() {
+    if (!currentUser || currentUser.role !== 'STAFF') return;
+    const todayStr = getVNDateStr(0);
+    const monthStr = todayStr.slice(0, 7);
+    if (isMonthLocked(monthStr)) { showToast('🔒 Tháng hiện tại đã khóa sổ, không thể đề nghị tạm ứng!'); return; }
+    const appDays = Object.values(state.attendance)
+        .filter(a => a.staffId === currentUser.id && a.date && a.date.startsWith(monthStr) && a.status === 'approved')
+        .reduce((s, a) => s + Number(a.workDays || 0), 0);
+    const monthAdvs = Object.values(state.advances)
+        .filter(a => a.staffId === currentUser.id && a.date && a.date.startsWith(monthStr));
+    const disbursedSum = monthAdvs.filter(a => resolveAdvanceStatus(a) === 'disbursed').reduce((s, a) => s + Number(a.amount || 0), 0);
+    const pendingSum = monthAdvs.filter(a => ['pending', 'approved'].includes(resolveAdvanceStatus(a))).reduce((s, a) => s + Number(a.amount || 0), 0);
+
+    const box = document.getElementById('techAdvSummaryBox');
+    if (box) {
+        box.innerHTML = `📊 <div><b>Tháng ${monthStr.split('-').reverse().join('/')}:</b> Đã duyệt <b>${appDays} công</b> · Đã chi ứng <b>${formatMoney(disbursedSum)}đ</b>${pendingSum > 0 ? ` · Đang chờ xử lý <b>${formatMoney(pendingSum)}đ</b>` : ''}.</div>`;
+    }
+    document.getElementById('techAdvAmount').value = '';
+    document.getElementById('techAdvNote').value = '';
+    openModal('modalTechAdvance');
+}
+
+function submitTechAdvance() {
+    if (!currentUser || currentUser.role !== 'STAFF') return;
+    const dateStr = getVNDateStr(0);
+    const monthStr = dateStr.slice(0, 7);
+    if (isMonthLocked(monthStr)) { showToast('🔒 Tháng hiện tại đã khóa sổ!'); closeModal('modalTechAdvance'); return; }
+    const amount = Number(document.getElementById('techAdvAmount').value);
+    const note = document.getElementById('techAdvNote').value.trim();
+    if (!amount || amount <= 0) { showToast('⚠️ Vui lòng nhập số tiền đề nghị hợp lệ'); return; }
+    const id = `adv_${dateStr}_${currentUser.id}_${Date.now()}`;
+    const payload = {
+        id, date: dateStr, staffId: currentUser.id, staffName: currentUser.name,
+        amount, note: note || `Đề nghị tạm ứng lương ${monthStr.split('-').reverse().join('/')}`,
+        status: 'pending', requestedBy: currentUser.name,
+        createdAt: getServerNow().getTime()
+    };
+    state.advances[id] = payload;
+    dbSet(`advances/${id}`, payload).then(() => {
+        logAudit('Đề nghị tạm ứng', `${currentUser.name} gửi đề nghị ứng ${formatMoney(amount)}đ (${payload.note})`);
+        closeModal('modalTechAdvance');
+        showToast('✅ Đã gửi đề nghị tạm ứng! Chờ Giám đốc duyệt.');
+        renderTechHistory();
+    });
+}
+
+function cancelTechAdvance(id) {
+    const adv = state.advances[id];
+    if (!adv || resolveAdvanceStatus(adv) !== 'pending') return;
+    if (!confirm('Hủy đề nghị tạm ứng đang chờ duyệt này?')) return;
+    delete state.advances[id];
+    dbRemove(`advances/${id}`).then(() => {
+        logAudit('Hủy đề nghị tạm ứng', `${currentUser.name} hủy đề nghị ứng ${formatMoney(adv.amount)}đ`);
+        showToast('Đã hủy đề nghị tạm ứng');
+        renderTechHistory();
+    });
 }
 
 /* ==================== ADMIN VIEW (DESKTOP-FIRST) ==================== */
@@ -2833,23 +2990,26 @@ function renderCeoDashboard() {
     const [y, m] = monthStr.split('-');
     const pendingAtt = Object.values(state.attendance).filter(a => a.status === 'pending').length;
     const pendingExp = Object.values(state.expenses).filter(e => e.status === 'pending').length;
+    const pendingAdvList = Object.values(state.advances).filter(a => resolveAdvanceStatus(a) === 'pending');
+    const pendingAdv = pendingAdvList.length;
+    const pendingAdvSum = pendingAdvList.reduce((s, a) => s + Number(a.amount || 0), 0);
     const unmarkedOffice = countOfficeUnmarkedUpToToday(monthStr);
-    const rows = computePayrollRows(monthStr);
-    const totalNet = rows.reduce((s, r) => s + (r.netPay || 0), 0);
+    const rows = computeMonthlyPayroll(monthStr);
+    const totalNet = rows.reduce((s, r) => s + (r.net || 0), 0);
     const locked = isMonthLocked(monthStr);
 
     const kpiEl = document.getElementById('ceoKpiGrid');
     if (kpiEl) {
         kpiEl.innerHTML = `
-            <div class="card" style="margin-bottom:0;border-left:4px solid ${(pendingAtt + pendingExp) > 0 ? '#f59e0b' : '#10b981'};">
+            <div class="card" style="margin-bottom:0;border-left:4px solid ${pendingAdv > 0 ? '#dc2626' : '#10b981'};cursor:pointer;" onclick="switchAdminTab('advance');setAdvFilter('pending');">
+                <div class="text-muted" style="font-size:0.78rem;font-weight:700;">💸 TẠM ỨNG CHỜ GIÁM ĐỐC DUYỆT</div>
+                <div style="font-size:1.5rem;font-weight:800;color:${pendingAdv > 0 ? '#dc2626' : '#065f46'};margin:4px 0;">${pendingAdv} phiếu</div>
+                <div class="text-muted" style="font-size:0.78rem;">${pendingAdv > 0 ? `Tổng ${formatMoney(pendingAdvSum)}đ · Bấm để duyệt ngay ➔` : 'Không có đề nghị chờ duyệt'}</div>
+            </div>
+            <div class="card" style="margin-bottom:0;border-left:4px solid ${(pendingAtt + pendingExp) > 0 ? '#f59e0b' : '#10b981'};cursor:pointer;" onclick="switchAdminTab('approve');">
                 <div class="text-muted" style="font-size:0.78rem;font-weight:700;">⏳ PHIẾU CHỜ KẾ TOÁN DUYỆT</div>
                 <div style="font-size:1.5rem;font-weight:800;color:${(pendingAtt + pendingExp) > 0 ? '#b45309' : '#065f46'};margin:4px 0;">${pendingAtt + pendingExp} phiếu</div>
-                <div class="text-muted" style="font-size:0.78rem;">${pendingAtt} công · ${pendingExp} chi phí</div>
-            </div>
-            <div class="card" style="margin-bottom:0;border-left:4px solid ${unmarkedOffice > 0 ? '#dc2626' : '#10b981'};">
-                <div class="text-muted" style="font-size:0.78rem;font-weight:700;">🏢 Ô CÔNG VP CHƯA CHẤM (—)</div>
-                <div style="font-size:1.5rem;font-weight:800;color:${unmarkedOffice > 0 ? '#dc2626' : '#065f46'};margin:4px 0;">${unmarkedOffice} ô</div>
-                <div class="text-muted" style="font-size:0.78rem;">Tính đến hôm nay trong T${m}/${y}</div>
+                <div class="text-muted" style="font-size:0.78rem;">${pendingAtt} công · ${pendingExp} chi phí · ${unmarkedOffice} ô VP chưa chấm (—)</div>
             </div>
             <div class="card" style="margin-bottom:0;border-left:4px solid #2563eb;">
                 <div class="text-muted" style="font-size:0.78rem;font-weight:700;">💰 TỔNG THỰC LĨNH T${m}/${y}</div>
@@ -3310,7 +3470,7 @@ function approveAllPending() {
 function onAdminEditOtTimeChange() {
     const st = document.getElementById('editAttOtStart').value;
     const en = document.getElementById('editAttOtEnd').value;
-    const res = calcOtHoursRounded(st, en);
+    const res = calcOtDetails(st, en);
     if (res.valid) {
         document.getElementById('editAttOt').value = res.rounded;
     } else if (!st && !en) {
@@ -3334,7 +3494,7 @@ function updateAdminEditOtCalcUI(legacyHours) {
     if (!st && !en) {
         const curH = Number(legacyHours !== undefined ? legacyHours : document.getElementById('editAttOt').value) || 0;
         if (curH > 0) {
-            lbl.textContent = `⏱ Đang giữ ${curH} giờ (dữ liệu cũ) — nhập giờ BĐ & KT để đổi`;
+            lbl.textContent = `⏱ Đang giữ ${curH} giờ (dữ liệu cũ) — chọn giờ BĐ & KT để đổi`;
             lbl.style.color = '#b45309';
         } else {
             lbl.textContent = '⏱ 0 giờ tăng ca';
@@ -3342,12 +3502,12 @@ function updateAdminEditOtCalcUI(legacyHours) {
         }
         return;
     }
-    const res = calcOtHoursRounded(st, en);
+    const res = calcOtDetails(st, en);
     if (!res.valid) {
-        lbl.textContent = `⚠️ ${res.error || 'Chưa đủ giờ bắt đầu & kết thúc'}`;
+        lbl.textContent = `⚠️ ${res.error || 'Chưa chọn đủ giờ bắt đầu & kết thúc'}`;
         lbl.style.color = 'var(--danger)';
     } else {
-        lbl.textContent = `⏱ ${st} – ${en} ➔ ${res.rounded} giờ (thực tế ${res.rawMinutes} phút, làm tròn nấc 0,5h)`;
+        lbl.textContent = `⏱ ${st} – ${en} ➔ ${res.rounded} giờ (thực tế ${res.rawMinutes} phút, làm tròn 0,5h)`;
         lbl.style.color = '#065f46';
     }
 }
@@ -3363,8 +3523,8 @@ function openAdminEditAttModal(id) {
     document.getElementById('editAttWork').value = resolveWorkType(a);
     document.getElementById('editAttCheckIn').value = a.checkIn || '';
     document.getElementById('editAttCheckOut').value = a.checkOut || '';
-    document.getElementById('editAttOtStart').value = a.otStart || '';
-    document.getElementById('editAttOtEnd').value = a.otEnd || '';
+    ensureOtSelectOption(document.getElementById('editAttOtStart'), a.otStart || '');
+    ensureOtSelectOption(document.getElementById('editAttOtEnd'), a.otEnd || '');
     document.getElementById('editAttOt').value = a.otHours || 0;
     updateAdminEditOtCalcUI(a.otHours || 0);
     document.getElementById('editAttHoliday').checked = !!a.isHoliday;
@@ -3415,7 +3575,7 @@ function saveAdminAtt(status) {
     let otHours = 0;
     if (workDays > 0) {
         if (otStart || otEnd) {
-            const otRes = calcOtHoursRounded(otStart, otEnd);
+            const otRes = calcOtDetails(otStart, otEnd);
             if (!otRes.valid) { showToast(`⚠️ ${otRes.error}`); return; }
             otHours = otRes.rounded;
         } else {
@@ -3484,7 +3644,17 @@ function saveAdminExp(status) {
     });
 }
 
-/* ==================== ADVANCES ==================== */
+/* ==================== ADVANCES (3-STAGE WORKFLOW: REQUEST -> CEO APPROVE -> DISBURSE) ==================== */
+let adminAdvFilter = 'ALL';
+
+function setAdvFilter(st) {
+    adminAdvFilter = st;
+    document.querySelectorAll('#advFilterChips .chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.st === st);
+    });
+    renderAdminAdvances();
+}
+
 function saveAdvance() {
     const staffId = document.getElementById('advStaffId').value;
     const dateStr = document.getElementById('advDate').value;
@@ -3494,13 +3664,22 @@ function saveAdvance() {
     if (!checkMonthEditable(dateStr)) return;
     const id = `adv_${dateStr}_${staffId}_${Date.now()}`;
     const st = state.staff[staffId];
-    const payload = { id, date: dateStr, staffId, staffName: st ? st.name : staffId, amount, note: note || `Tạm ứng lương ${dateStr.slice(0, 7)}`, createdAt: getServerNow().getTime() };
+    const now = getServerNow().getTime();
+    const initStatus = isCeo() ? 'approved' : 'pending';
+    const payload = {
+        id, date: dateStr, staffId, staffName: st ? st.name : staffId,
+        amount, note: note || `Tạm ứng lương ${dateStr.slice(0, 7)}`,
+        status: initStatus,
+        requestedBy: isCeo() ? `${currentUser.name} (GĐ tạo & duyệt)` : `${currentUser.name} (Tạo hộ)`,
+        createdAt: now,
+        ...(isCeo() ? { approvedAt: now, approvedBy: currentUser.name } : {})
+    };
     state.advances[id] = payload;
     dbSet(`advances/${id}`, payload).then(() => {
-        logAudit('ADD_ADVANCE', `Ghi tạm ứng: ${payload.staffName} (${formatDateDMY(dateStr)}) — ${formatMoney(amount)}đ`, dateStr.slice(0, 7));
+        logAudit(isCeo() ? 'CEO_CREATE_ADV' : 'REQ_ADVANCE', `${payload.requestedBy}: ${payload.staffName} (${formatDateDMY(dateStr)}) — ${formatMoney(amount)}đ`);
         document.getElementById('advAmount').value = '';
         document.getElementById('advNote').value = '';
-        showToast('✅ Đã lưu khoản tạm ứng');
+        showToast(isCeo() ? '✅ Đã tạo & duyệt tạm ứng! Chờ Kế toán xác nhận chi.' : '✅ Đã tạo đề nghị tạm ứng! Chờ Giám đốc duyệt.');
         renderAdminAdvances();
         renderPayrollTable();
         if (isCeo()) renderCeoDashboard();
@@ -3510,30 +3689,144 @@ function saveAdvance() {
 function renderAdminAdvances() {
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
     document.getElementById('lblAdvMonth').textContent = monthStr.split('-').reverse().join('/');
-    const list = Object.values(state.advances).filter(a => a.date && a.date.startsWith(monthStr)).sort((a, b) => b.date.localeCompare(a.date));
+    const btnSave = document.getElementById('btnSaveAdvance');
+    if (btnSave) btnSave.textContent = isCeo() ? '✅ Tạo & Duyệt tạm ứng (Chờ KT chi)' : '📤 Tạo đề nghị tạm ứng (Chờ GĐ duyệt)';
+
+    const allMonth = Object.values(state.advances)
+        .filter(a => a.date && a.date.startsWith(monthStr))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0) || b.date.localeCompare(a.date));
+
+    const cntPending = allMonth.filter(a => resolveAdvanceStatus(a) === 'pending').length;
+    const cntApproved = allMonth.filter(a => resolveAdvanceStatus(a) === 'approved').length;
+    const elP = document.getElementById('advCntPending');
+    const elA = document.getElementById('advCntApproved');
+    if (elP) elP.textContent = cntPending > 0 ? `(${cntPending})` : '';
+    if (elA) elA.textContent = cntApproved > 0 ? `(${cntApproved})` : '';
+
+    const list = adminAdvFilter === 'ALL'
+        ? allMonth
+        : allMonth.filter(a => resolveAdvanceStatus(a) === adminAdvFilter);
+
     const wrap = document.getElementById('adminAdvanceList');
-    if (!list.length) { wrap.innerHTML = '<div class="text-muted" style="text-align:center;">Chưa có khoản tạm ứng nào trong tháng này.</div>'; return; }
+    if (!list.length) {
+        wrap.innerHTML = '<div class="text-muted" style="text-align:center;padding:12px 0;">Không có phiếu tạm ứng nào ở trạng thái này.</div>';
+        return;
+    }
     const lockedForUser = isMonthLocked(monthStr) && !isCeo();
-    wrap.innerHTML = list.map(a => `
-        <div class="exp-item">
-            <div>
-                <div style="font-weight:700;">${escapeHtml(a.staffName)} — ${formatDateDMY(a.date)}</div>
-                <div class="text-muted">${escapeHtml(a.note)}</div>
-                <div class="exp-amount" style="color:var(--danger);">${formatMoney(a.amount)} đ</div>
+    const ceo = isCeo();
+
+    wrap.innerHTML = list.map(a => {
+        const stAdv = resolveAdvanceStatus(a);
+        const appDays = Object.values(state.attendance)
+            .filter(att => att.staffId === a.staffId && att.date && att.date.startsWith(monthStr) && att.status === 'approved')
+            .reduce((s, att) => s + Number(att.workDays || 0), 0);
+        const disbursedBefore = allMonth
+            .filter(x => x.staffId === a.staffId && resolveAdvanceStatus(x) === 'disbursed')
+            .reduce((s, x) => s + Number(x.amount || 0), 0);
+
+        let actionsHtml = '';
+        if (!lockedForUser) {
+            if (stAdv === 'pending') {
+                actionsHtml = ceo
+                    ? `<button class="btn btn-success btn-sm" onclick="approveAdvance('${a.id}')">✔ GĐ Duyệt</button>
+                       <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="rejectAdvance('${a.id}')">✖ Từ chối</button>`
+                    : `<span class="text-muted" style="font-size:0.78rem;">⏳ Chờ GĐ duyệt</span>
+                       <button class="btn btn-light btn-sm" onclick="deleteAdvance('${a.id}')">Xóa</button>`;
+            } else if (stAdv === 'approved') {
+                actionsHtml = `<button class="btn btn-primary btn-sm" onclick="disburseAdvance('${a.id}')">💵 Xác nhận Đã chi</button>` +
+                    (ceo ? ` <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="rejectAdvance('${a.id}')">✖ Hủy duyệt</button>` : '');
+            } else if (stAdv === 'disbursed') {
+                actionsHtml = ceo ? `<button class="btn btn-light btn-sm" onclick="deleteAdvance('${a.id}')">Xóa</button>` : '';
+            } else if (stAdv === 'rejected') {
+                actionsHtml = ceo ? `<button class="btn btn-light btn-sm" onclick="deleteAdvance('${a.id}')">Xóa</button>` : '';
+            }
+        }
+
+        return `
+        <div class="exp-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div class="flex-between" style="align-items:flex-start;gap:8px;">
+                <div>
+                    <div style="font-weight:700;">${escapeHtml(a.staffName)} — ${formatDateDMY(a.date)} ${advanceStatusBadgeHtml(stAdv)}</div>
+                    <div class="text-muted" style="font-size:0.82rem;">${escapeHtml(a.note || '')}</div>
+                    <div class="text-muted" style="font-size:0.76rem;margin-top:2px;">
+                        📊 Tháng này: <b>${appDays} công duyệt</b> · Đã chi ứng: <b>${formatMoney(disbursedBefore)}đ</b>
+                        ${a.requestedBy ? ` · Người đề nghị: <b>${escapeHtml(a.requestedBy)}</b>` : ''}
+                    </div>
+                    ${a.approvedBy ? `<div class="text-muted" style="font-size:0.75rem;color:#1e40af;">✔ Duyệt: ${escapeHtml(a.approvedBy)} (${formatTimeHM(a.approvedAt)})</div>` : ''}
+                    ${a.disbursedBy ? `<div class="text-muted" style="font-size:0.75rem;color:#065f46;">💵 Đã chi: ${escapeHtml(a.disbursedBy)} (${formatTimeHM(a.disbursedAt)})${a.disburseNote ? ` — ${escapeHtml(a.disburseNote)}` : ''}</div>` : ''}
+                    ${a.rejectReason ? `<div class="text-muted" style="font-size:0.76rem;color:var(--danger);">❌ Từ chối: ${escapeHtml(a.rejectReason)}</div>` : ''}
+                </div>
+                <div class="exp-amount" style="color:${stAdv === 'disbursed' ? 'var(--danger)' : 'var(--primary-dark)'};white-space:nowrap;">${formatMoney(a.amount)} đ</div>
             </div>
-            ${lockedForUser ? '' : `<button class="btn btn-light btn-sm" onclick="deleteAdvance('${a.id}')">Xóa</button>`}
+            ${actionsHtml ? `<div class="flex-gap">${actionsHtml}</div>` : ''}
         </div>
-    `).join('');
+    `}).join('');
+}
+
+function approveAdvance(id) {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền duyệt đề nghị tạm ứng!'); return; }
+    const adv = state.advances[id];
+    if (!adv || !checkMonthEditable(adv.date)) return;
+    const upd = { status: 'approved', approvedAt: getServerNow().getTime(), approvedBy: currentUser.name, rejectReason: '' };
+    Object.assign(adv, upd);
+    dbUpdate(`advances/${id}`, upd).then(() => {
+        logAudit('APPROVE_ADVANCE', `GĐ duyệt tạm ứng: ${adv.staffName} (${formatDateDMY(adv.date)}) — ${formatMoney(adv.amount)}đ`);
+        showToast('✅ Đã duyệt tạm ứng! Kế toán có thể tiến hành chi.');
+        renderAdminAdvances();
+        renderCeoDashboard();
+    });
+}
+
+function rejectAdvance(id) {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền từ chối đề nghị tạm ứng!'); return; }
+    const adv = state.advances[id];
+    if (!adv || !checkMonthEditable(adv.date)) return;
+    const reason = prompt('Nhập lý do từ chối tạm ứng:');
+    if (reason === null) return;
+    const upd = { status: 'rejected', rejectReason: reason || 'Không duyệt', approvedAt: getServerNow().getTime(), approvedBy: currentUser.name };
+    Object.assign(adv, upd);
+    dbUpdate(`advances/${id}`, upd).then(() => {
+        logAudit('REJECT_ADVANCE', `GĐ từ chối tạm ứng: ${adv.staffName} (${formatDateDMY(adv.date)}) — ${formatMoney(adv.amount)}đ (${upd.rejectReason})`);
+        showToast('Đã từ chối đề nghị tạm ứng');
+        renderAdminAdvances();
+        renderCeoDashboard();
+    });
+}
+
+function disburseAdvance(id) {
+    const adv = state.advances[id];
+    if (!adv || !checkMonthEditable(adv.date)) return;
+    if (resolveAdvanceStatus(adv) !== 'approved') { showToast('⚠️ Phiếu chưa được Giám đốc duyệt!'); return; }
+    const note = prompt(`Xác nhận ĐÃ CHI ${formatMoney(adv.amount)}đ cho ${adv.staffName}?\n(Nhập ghi chú CK / Tiền mặt nếu cần):`, 'Đã chuyển khoản');
+    if (note === null) return;
+    const upd = {
+        status: 'disbursed',
+        disbursedAt: getServerNow().getTime(),
+        disbursedBy: currentUser.name,
+        disburseNote: note.trim()
+    };
+    Object.assign(adv, upd);
+    dbUpdate(`advances/${id}`, upd).then(() => {
+        logAudit('DISBURSE_ADVANCE', `Xác nhận ĐÃ CHI tạm ứng: ${adv.staffName} (${formatDateDMY(adv.date)}) — ${formatMoney(adv.amount)}đ (${upd.disburseNote})`);
+        showToast('✅ Đã xác nhận CHI tạm ứng & cập nhật vào bảng lương!');
+        renderAdminAdvances();
+        renderPayrollTable();
+        if (isCeo()) renderCeoDashboard();
+    });
 }
 
 function deleteAdvance(id) {
     const adv = state.advances[id];
     if (!adv || !checkMonthEditable(adv.date)) return;
-    if (!confirm('Xóa khoản tạm ứng này?')) return;
+    if (resolveAdvanceStatus(adv) === 'disbursed' && !isCeo()) {
+        showToast('⛔ Chỉ Giám đốc mới được xóa khoản tạm ứng đã chi!');
+        return;
+    }
+    if (!confirm('Xóa phiếu tạm ứng này?')) return;
     delete state.advances[id];
     dbRemove(`advances/${id}`).then(() => {
-        logAudit('DELETE_ADVANCE', `Xóa tạm ứng: ${adv.staffName} (${formatDateDMY(adv.date)}) — ${formatMoney(adv.amount)}đ`, (adv.date || '').slice(0, 7));
-        showToast('Đã xóa khoản tạm ứng');
+        logAudit('DELETE_ADVANCE', `Xóa tạm ứng: ${adv.staffName} (${formatDateDMY(adv.date)}) — ${formatMoney(adv.amount)}đ`);
+        showToast('Đã xóa phiếu tạm ứng');
         renderAdminAdvances();
         renderPayrollTable();
         if (isCeo()) renderCeoDashboard();
@@ -3573,7 +3866,7 @@ function computeMonthlyPayroll(monthStr) {
         });
 
         Object.values(state.advances).forEach(adv => {
-            if (adv.staffId === s.id && adv.date && adv.date.startsWith(monthStr)) {
+            if (adv.staffId === s.id && adv.date && adv.date.startsWith(monthStr) && resolveAdvanceStatus(adv) === 'disbursed') {
                 totalAdvance += Number(adv.amount || 0);
             }
         });
@@ -3777,7 +4070,7 @@ function exportExcelWorkbook() {
         s4.push([`${r.staff.name.toUpperCase()} (${r.staff.dept === 'office' ? 'Văn phòng' : 'Kỹ thuật'})`]);
         s4.push(['NGÀY', 'LOẠI / TÊN CHI TIÊU', 'TIỀN CHI (Đã duyệt)', 'TIỀN NHẬN (Tạm ứng)', 'GHI CHÚ']);
         const exps = Object.values(state.expenses).filter(e => e.staffId === r.staff.id && e.date.startsWith(monthStr) && e.status === 'approved').sort((a, b) => a.date.localeCompare(b.date));
-        const advs = Object.values(state.advances).filter(a => a.staffId === r.staff.id && a.date.startsWith(monthStr)).sort((a, b) => a.date.localeCompare(b.date));
+        const advs = Object.values(state.advances).filter(a => a.staffId === r.staff.id && a.date.startsWith(monthStr) && resolveAdvanceStatus(a) === 'disbursed').sort((a, b) => a.date.localeCompare(b.date));
         exps.forEach(e => s4.push([formatDateDMY(e.date), `${e.category}: ${e.description}`, Number(e.amount), '', e.adminNote || '']));
         advs.forEach(a => s4.push([formatDateDMY(a.date), a.note, '', Number(a.amount), 'Tạm ứng']));
         s4.push(['Tổng', '', r.approvedExpenses, r.totalAdvance, `Chênh lệch: ${formatMoney(r.approvedExpenses - r.totalAdvance)}đ`]);
