@@ -1280,10 +1280,13 @@
 
         <!-- ADMIN TAB 5: SETTINGS -->
         <section id="adminTabSettings" class="hidden">
+            <div id="settingsReadonlyBanner" class="banner banner-info hidden" style="margin-bottom:12px;">
+                🔒 <div><b>Chế độ chỉ xem (Kế toán):</b> Để đảm bảo minh bạch, chỉ tài khoản <b>Giám đốc (CEO)</b> mới được thêm/sửa nhân sự, mức lương cơ bản, BHXH và mã PIN.</div>
+            </div>
             <div class="admin-settings-grid">
                 <div>
-                    <div class="card">
-                        <div class="card-title">⚙️ Quy định chấm công & Bảo mật</div>
+                    <div class="card" id="ceoSecurityCard">
+                        <div class="card-title">⚙️ Quy định chấm công &amp; Bảo mật (Chỉ Giám đốc)</div>
                         <div class="flex-between" style="padding:8px 0;">
                             <div>
                                 <div style="font-weight:700;">Bắt buộc chụp ảnh hóa đơn khi báo chi phí</div>
@@ -1296,7 +1299,14 @@
                             <label class="field-label">Đổi mã PIN Kế toán (4 số):</label>
                             <div class="flex-gap">
                                 <input type="password" maxlength="4" id="cfgAdminPin" class="input" style="max-width:160px;" placeholder="4 số mới">
-                                <button class="btn btn-primary btn-sm" onclick="updateAdminPin()">Cập nhật PIN</button>
+                                <button class="btn btn-primary btn-sm" onclick="updateAdminPin()">Cập nhật PIN KT</button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="field-label">Đổi mã PIN Giám đốc / Quản trị (4 số, mặc định 8888):</label>
+                            <div class="flex-gap">
+                                <input type="password" maxlength="4" id="cfgCeoPin" class="input" style="max-width:160px;" placeholder="4 số mới">
+                                <button class="btn btn-outline btn-sm" onclick="updateCeoPin()">Cập nhật PIN CEO</button>
                             </div>
                         </div>
                     </div>
@@ -1310,8 +1320,8 @@
 
                 <div class="card">
                     <div class="card-title">
-                        <span>👥 Danh sách Nhân sự (Văn phòng & Kỹ thuật)</span>
-                        <button class="btn btn-primary btn-sm" onclick="openEditStaffModal(null)">➕ Thêm nhân sự</button>
+                        <span>👥 Danh sách Nhân sự (Văn phòng &amp; Kỹ thuật)</span>
+                        <button class="btn btn-primary btn-sm" id="btnAddStaff" onclick="openEditStaffModal(null)">➕ Thêm nhân sự</button>
                     </div>
                     <div id="adminStaffList"></div>
                 </div>
@@ -1320,6 +1330,10 @@
 
         <!-- ADMIN MOBILE BOTTOM NAV (ONLY ON < 900PX) -->
         <nav class="bottom-nav admin-bottom-nav">
+            <button class="nav-item hidden" id="navAdmCeo" onclick="switchAdminTab('ceo')">
+                <span class="nav-icon">🛡️</span>
+                <span>Giám sát</span>
+            </button>
             <button class="nav-item active" id="navAdmApprove" onclick="switchAdminTab('approve')">
                 <span class="nav-icon">✅</span>
                 <span>Duyệt</span>
@@ -1339,7 +1353,7 @@
             </button>
             <button class="nav-item" id="navAdmSettings" onclick="switchAdminTab('settings')">
                 <span class="nav-icon">⚙️</span>
-                <span>Cài đặt</span>
+                <span>Nhân sự</span>
             </button>
         </nav>
     </main>
@@ -1418,7 +1432,7 @@
                     <option value="standby">⏳ Nghỉ chờ việc (Hỗ trợ 120.000đ — KTV)</option>
                     <option value="paid_leave">🟣 Nghỉ phép hưởng lương (P — Văn phòng)</option>
                     <option value="paid_holiday">🔵 Nghỉ lễ hưởng lương (L — Văn phòng)</option>
-                    <option value="unpaid">❌ Nghỉ phép (Không lương)</option>
+                    <option value="unpaid">❌ Nghỉ không lương (0)</option>
                 </select>
             </div>
             <div class="form-row-2">
@@ -1432,8 +1446,18 @@
                 </div>
             </div>
             <div class="form-group">
-                <label class="field-label">Giờ tăng ca:</label>
-                <input type="number" step="0.5" min="0" max="16" id="editAttOt" class="input">
+                <div class="flex-between" style="margin-bottom:4px;">
+                    <label class="field-label" style="margin:0;">Tăng ca (Giờ bắt đầu – Giờ kết thúc, làm tròn 0,5h):</label>
+                    <button type="button" class="btn btn-light btn-sm" style="padding:2px 8px;font-size:0.74rem;" onclick="clearAdminEditOtTimes()">Xóa TC</button>
+                </div>
+                <div class="ot-time-grid">
+                    <input type="time" id="editAttOtStart" class="input" oninput="onAdminEditOtTimeChange()">
+                    <input type="time" id="editAttOtEnd" class="input" oninput="onAdminEditOtTimeChange()">
+                </div>
+                <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <span class="ot-calc-pill" id="lblAdminEditOtCalc">⏱️ Tăng ca: 0 giờ</span>
+                    <input type="hidden" id="editAttOt" value="0">
+                </div>
             </div>
             <div class="form-group">
                 <label style="display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;">
@@ -1597,8 +1621,10 @@ const DEFAULT_STAFF = {
 
 const DEFAULT_SETTINGS = {
     adminPin: '9999',
+    ceoPin: '8888',
     requireExpensePhoto: false,
-    officeStdDaysByMonth: {} // e.g. { '2026-12': 24 }
+    officeStdDaysByMonth: {}, // e.g. { '2026-12': 24 }
+    lockedMonths: {}          // e.g. { '2026-11': { lockedAt, lockedBy } }
 };
 
 let db = null;
@@ -1611,7 +1637,8 @@ let state = {
     attendance: {},
     expenses: {},
     advances: {},
-    bonuses: {}
+    bonuses: {},
+    auditLogs: {}
 };
 
 let currentUser = null;
@@ -1629,6 +1656,54 @@ let selectedExpCat = 'Đổ xăng';
 // Admin UI State
 let adminFilterMode = 'pending';
 let activeAdminTab = 'approve';
+
+/* ==================== RBAC, OT ROUNDING & AUDIT HELPERS ==================== */
+function isCeo() { return !!(currentUser && currentUser.role === 'CEO'); }
+function isManagerRole() { return !!(currentUser && (currentUser.role === 'CEO' || currentUser.role === 'ACCOUNTANT' || currentUser.role === 'ADMIN')); }
+
+function isMonthLocked(monthStr) {
+    return !!(monthStr && state.settings && state.settings.lockedMonths && state.settings.lockedMonths[monthStr]);
+}
+
+function checkMonthEditable(dateOrMonthStr) {
+    const mStr = String(dateOrMonthStr || '').slice(0, 7);
+    if (!mStr) return true;
+    if (isMonthLocked(mStr) && !isCeo()) {
+        showToast(`🔒 Tháng ${mStr.slice(5,7)}/${mStr.slice(0,4)} đã được Giám đốc KHÓA SỔ! Không thể chỉnh sửa.`);
+        return false;
+    }
+    return true;
+}
+
+function logAudit(action, detail) {
+    const actor = currentUser ? `${currentUser.name} (${currentUser.role === 'CEO' ? 'Giám đốc' : (currentUser.role === 'STAFF' ? 'Nhân sự' : 'Kế toán')})` : 'Hệ thống';
+    const ts = getServerNow().getTime();
+    const id = `log_${ts}_${Math.random().toString(36).slice(2, 6)}`;
+    const entry = { id, ts, actor, role: currentUser ? currentUser.role : '', action, detail };
+    if (!state.auditLogs) state.auditLogs = {};
+    state.auditLogs[id] = entry;
+    dbSet(`auditLogs/${id}`, entry).catch(() => {});
+}
+
+function calcOtHoursRounded(startHHMM, endHHMM) {
+    if (!startHHMM || !endHHMM) return 0;
+    const m1 = String(startHHMM).match(/^(\d{1,2}):(\d{2})$/);
+    const m2 = String(endHHMM).match(/^(\d{1,2}):(\d{2})$/);
+    if (!m1 || !m2) return 0;
+    const startMin = parseInt(m1[1], 10) * 60 + parseInt(m1[2], 10);
+    let endMin = parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
+    if (endMin <= startMin) endMin += 24 * 60; // Hỗ trợ tăng ca qua nửa đêm
+    const diffHours = (endMin - startMin) / 60;
+    if (diffHours <= 0 || diffHours > 16) return 0;
+    return Math.round(diffHours * 2) / 2; // Làm tròn nấc 0,5 giờ
+}
+
+function formatOtDisplay(rec) {
+    const h = Number(rec && rec.otHours || 0);
+    if (h <= 0) return '';
+    if (rec && rec.otStart && rec.otEnd) return `${rec.otStart}–${rec.otEnd} (${h}h)`;
+    return `${h}h`;
+}
 
 /* ==================== HELPERS ==================== */
 function normalizeStaffRecord(id, rec) {
@@ -1941,6 +2016,7 @@ function initFirebase() {
             state.expenses = val.expenses || {};
             state.advances = val.advances || {};
             state.bonuses = val.bonuses || {};
+            state.auditLogs = val.auditLogs || {};
             saveLocalCache();
             refreshActiveView();
         }, err => {
@@ -2008,11 +2084,20 @@ function updatePinDots() {
 
 function verifyPin() {
     if (!pendingLogin) return;
-    if (pendingLogin.id === 'ADMIN') {
-        if (enteredPin === (state.settings.adminPin || '9999')) {
-            completeLogin({ role: 'ADMIN', id: 'ADMIN', name: 'Kế toán / Quản trị' });
+    if (pendingLogin.id === 'CEO') {
+        const ceoExpected = String((state.settings && state.settings.ceoPin) || '8888');
+        if (enteredPin === ceoExpected) {
+            completeLogin({ role: 'CEO', id: 'CEO', name: 'Giám đốc' });
         } else {
-            document.getElementById('pinError').textContent = 'Sai mã PIN quản trị!';
+            document.getElementById('pinError').textContent = 'Sai mã PIN Giám đốc!';
+            enteredPin = ''; updatePinDots();
+        }
+    } else if (pendingLogin.id === 'ACCOUNTANT' || pendingLogin.id === 'ADMIN') {
+        const ktExpected = String((state.settings && state.settings.adminPin) || '9999');
+        if (enteredPin === ktExpected) {
+            completeLogin({ role: 'ACCOUNTANT', id: 'ACCOUNTANT', name: 'Kế toán' });
+        } else {
+            document.getElementById('pinError').textContent = 'Sai mã PIN Kế toán!';
             enteredPin = ''; updatePinDots();
         }
     } else {
@@ -2066,16 +2151,24 @@ function enterAppView() {
         document.getElementById('techHistoryMonth').value = getVNMonthStr();
         switchTechTab('daily');
     } else {
+        if (currentUser.role === 'ADMIN') currentUser.role = 'ACCOUNTANT';
+        const ceoMode = isCeo();
         document.body.classList.add('desktop-admin');
         document.getElementById('headerRow').classList.add('wide');
         document.getElementById('adminTopNav').classList.remove('hidden');
         document.getElementById('viewTech').classList.add('hidden');
         document.getElementById('viewAdmin').classList.remove('hidden');
-        document.getElementById('headerSub').textContent = 'Cổng Kế toán / Quản trị — Duyệt công & Bảng lương';
+        document.getElementById('topAdmCeo').classList.toggle('hidden', !ceoMode);
+        document.getElementById('navAdmCeo').classList.toggle('hidden', !ceoMode);
+        document.getElementById('btnToggleMonthLock').classList.toggle('hidden', !ceoMode);
+        document.getElementById('headerSub').textContent = ceoMode
+            ? '👑 Cổng Quản trị Giám đốc — Giám sát, Khóa sổ & Nhân sự'
+            : '📊 Cổng Kế toán — Duyệt công, Công VP & Bảng lương';
         document.getElementById('adminMonthFilter').value = getVNMonthStr();
         setVNDatePicker('advDate', getVNDateStr(0));
         populateAdminStaffSelects();
-        switchAdminTab(activeAdminTab || 'approve');
+        const defaultTab = ceoMode ? 'ceo' : 'approve';
+        switchAdminTab((activeAdminTab === 'ceo' && !ceoMode) ? 'approve' : (activeAdminTab || defaultTab));
     }
 }
 
@@ -2090,6 +2183,8 @@ function refreshActiveView() {
         renderTechHistory();
     } else {
         populateAdminStaffSelects();
+        renderMonthLockUI();
+        if (isCeo()) renderCeoDashboard();
         renderAdminApprovals();
         renderOfficeMatrix();
         renderAdminAdvances();
@@ -2256,8 +2351,12 @@ function renderTechDaily() {
     if (isOffice && wt === 'paid_leave') wt = 'standby'; // Map button 3 visually for Office
     selectedWorkType = wt;
     selectedOtVal = isOffice ? 0 : (rec ? Number(rec.otHours || 0) : 0);
+    const otStartEl = document.getElementById('inputOtStart');
+    const otEndEl = document.getElementById('inputOtEnd');
+    if (otStartEl) otStartEl.value = (!isOffice && rec && rec.otStart) ? rec.otStart : '';
+    if (otEndEl) otEndEl.value = (!isOffice && rec && rec.otEnd) ? rec.otEnd : '';
     updateWorkButtonsUI();
-    updateOtChipsUI();
+    updateTechOtCalcUI(rec);
 
     document.getElementById('inputSiteName').value = rec ? (rec.siteName || '') : '';
     document.getElementById('inputAttNote').value = rec ? (rec.note || '') : '';
@@ -2336,11 +2435,9 @@ function officePunch(type) {
 function setWorkType(wt) {
     selectedWorkType = wt;
     if (wt === 'standby' || wt === 'unpaid') {
-        selectedOtVal = 0;
-        document.getElementById('inputOtCustom').value = '';
+        clearTechOtTimes();
     }
     updateWorkButtonsUI();
-    updateOtChipsUI();
 }
 
 function updateWorkButtonsUI() {
@@ -2354,24 +2451,34 @@ function updateWorkButtonsUI() {
     document.getElementById('otSectionWrap').classList.toggle('hidden', !showOt);
 }
 
-function toggleOtVal(v) {
-    const num = Number(v);
-    selectedOtVal = (selectedOtVal === num) ? 0 : num;
-    document.getElementById('inputOtCustom').value = selectedOtVal > 4 ? selectedOtVal : '';
-    updateOtChipsUI();
+function onTechOtTimeChange() {
+    const s = document.getElementById('inputOtStart').value;
+    const e = document.getElementById('inputOtEnd').value;
+    selectedOtVal = calcOtHoursRounded(s, e);
+    updateTechOtCalcUI();
 }
 
-function onOtCustomInput() {
-    const raw = document.getElementById('inputOtCustom').value.trim();
-    if (raw === '') { selectedOtVal = 0; updateOtChipsUI(); return; }
-    const val = parseFloat(raw);
-    if (!isNaN(val) && val >= 0) { selectedOtVal = val; updateOtChipsUI(); }
+function clearTechOtTimes() {
+    const sEl = document.getElementById('inputOtStart');
+    const eEl = document.getElementById('inputOtEnd');
+    if (sEl) sEl.value = '';
+    if (eEl) eEl.value = '';
+    selectedOtVal = 0;
+    updateTechOtCalcUI();
 }
 
-function updateOtChipsUI() {
-    document.querySelectorAll('#otChips .ot-chip').forEach(btn => {
-        btn.classList.toggle('active', selectedOtVal > 0 && Number(btn.dataset.ot) === selectedOtVal);
-    });
+function updateTechOtCalcUI(rec) {
+    const lbl = document.getElementById('lblTechOtCalc');
+    if (!lbl) return;
+    const s = document.getElementById('inputOtStart') ? document.getElementById('inputOtStart').value : '';
+    const e = document.getElementById('inputOtEnd') ? document.getElementById('inputOtEnd').value : '';
+    if (s && e) {
+        lbl.textContent = `⏱️ Tăng ca: ${s}–${e} = ${selectedOtVal} giờ`;
+    } else if (selectedOtVal > 0 && rec && !rec.otStart) {
+        lbl.textContent = `⏱️ Tăng ca (cũ): ${selectedOtVal} giờ`;
+    } else {
+        lbl.textContent = '⏱️ Tăng ca: 0 giờ';
+    }
 }
 
 function renderRecentSites() {
@@ -2389,6 +2496,10 @@ function saveTechAttendance() {
     const st = state.staff[currentUser.id] || {};
     const isOffice = st.dept === 'office';
     const dateStr = getSelectedTechDateStr();
+    if (isMonthLocked(dateStr.slice(0, 7))) {
+        showToast('🔒 Tháng này đã được Giám đốc khóa sổ!');
+        return;
+    }
     if (!isOffice && isDateLockedForTech(dateStr)) {
         showToast('⛔ Đã quá hạn 12:00 trưa ngày hôm sau!');
         renderTechDaily();
@@ -2405,6 +2516,13 @@ function saveTechAttendance() {
     const note = document.getElementById('inputAttNote').value.trim();
     const actualWorkType = (isOffice && selectedWorkType === 'standby') ? 'paid_leave' : selectedWorkType;
     const workDays = workTypeToDays(actualWorkType);
+    const otStart = (!isOffice && workDays > 0 && document.getElementById('inputOtStart')) ? document.getElementById('inputOtStart').value : '';
+    const otEnd = (!isOffice && workDays > 0 && document.getElementById('inputOtEnd')) ? document.getElementById('inputOtEnd').value : '';
+    if ((otStart && !otEnd) || (!otStart && otEnd)) {
+        showToast('⚠️ Vui lòng chọn đủ cả Giờ bắt đầu và Giờ kết thúc tăng ca!');
+        return;
+    }
+    const otHours = (!isOffice && workDays > 0) ? ((otStart && otEnd) ? calcOtHoursRounded(otStart, otEnd) : selectedOtVal) : 0;
 
     if (!isOffice && workDays > 0 && !siteName) {
         showToast('⚠️ Vui lòng nhập Tên công trình đang làm');
@@ -2421,7 +2539,9 @@ function saveTechAttendance() {
         workType: actualWorkType,
         workDays,
         standbyAllowance: (!isOffice && actualWorkType === 'standby') ? STANDBY_ALLOWANCE : 0,
-        otHours: workDays > 0 ? selectedOtVal : 0,
+        otStart: otHours > 0 ? otStart : '',
+        otEnd: otHours > 0 ? otEnd : '',
+        otHours,
         isHoliday: false,
         siteName: siteName || (isOffice ? 'Văn phòng' : ''),
         note,
@@ -2584,7 +2704,7 @@ function renderTechHistory() {
                 </div>
                 ${a ? `
                     <div class="mt-2" style="font-size:0.92rem;">
-                        <b>${workTypeLabel(a)}</b>${Number(a.otHours || 0) > 0 ? ` · Tăng ca: <b>${a.otHours}h</b>` : ''}
+                        <b>${workTypeLabel(a)}</b>${Number(a.otHours || 0) > 0 ? ` · Tăng ca: <b>${formatOtDisplay(a)}</b>` : ''}
                         ${a.siteName ? ` · ${escapeHtml(a.siteName)}` : ''}
                     </div>
                     ${(a.checkIn || a.checkOut) ? `<div class="mt-2" style="font-size:0.84rem;">${evaluateOfficePunch(a.checkIn, a.checkOut).inlineSummary}</div>` : ''}
@@ -2607,19 +2727,155 @@ function renderTechHistory() {
 
 /* ==================== ADMIN VIEW (DESKTOP-FIRST) ==================== */
 function switchAdminTab(tab) {
+    if (tab === 'ceo' && !isCeo()) tab = 'approve';
     activeAdminTab = tab;
-    const tabs = ['approve', 'office', 'advance', 'payroll', 'settings'];
+    const tabs = ['ceo', 'approve', 'office', 'advance', 'payroll', 'settings'];
     tabs.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById(`adminTab${cap}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`navAdm${cap}`).classList.toggle('active', t === tab);
-        document.getElementById(`topAdm${cap}`).classList.toggle('active', t === tab);
+        const sec = document.getElementById(`adminTab${cap}`);
+        const nav = document.getElementById(`navAdm${cap}`);
+        const top = document.getElementById(`topAdm${cap}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        if (nav) nav.classList.toggle('active', t === tab);
+        if (top) top.classList.toggle('active', t === tab);
     });
+    renderMonthLockUI();
+    if (tab === 'ceo') renderCeoDashboard();
     if (tab === 'approve') renderAdminApprovals();
     if (tab === 'office') renderOfficeMatrix();
     if (tab === 'advance') renderAdminAdvances();
     if (tab === 'payroll') renderPayrollTable();
     if (tab === 'settings') renderAdminSettings();
+}
+
+function countOfficeUnmarkedUpToToday(monthStr) {
+    const [year, month] = monthStr.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const todayStr = getVNDateStr(0);
+    const firstTwoSats = getFirstTwoSaturdays(year, month);
+    const officeStaff = getSortedStaff('office', false);
+    let unmarked = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${year}-${pad2(month)}-${pad2(d)}`;
+        if (ds > todayStr) break;
+        const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
+        if (dow === 0) continue;
+        if (dow === 6 && !firstTwoSats.includes(d)) continue;
+        officeStaff.forEach(s => {
+            if (!state.attendance[`${ds}_${s.id}`]) unmarked++;
+        });
+    }
+    return unmarked;
+}
+
+function renderMonthLockUI() {
+    const monthStr = (document.getElementById('adminMonthFilter') && document.getElementById('adminMonthFilter').value) || getVNMonthStr();
+    const locked = isMonthLocked(monthStr);
+    const lockInfo = locked ? state.settings.lockedMonths[monthStr] : null;
+    const banner = document.getElementById('monthLockBanner');
+    const btnLock = document.getElementById('btnToggleMonthLock');
+    const [y, m] = monthStr.split('-');
+
+    if (btnLock && isCeo()) {
+        btnLock.classList.remove('hidden');
+        btnLock.textContent = locked ? `🔓 Mở khóa T${m}/${y}` : `🔒 Khóa sổ T${m}/${y}`;
+        btnLock.className = locked ? 'btn btn-danger btn-sm' : 'btn btn-outline btn-sm';
+    }
+    if (banner) {
+        if (locked) {
+            const dt = lockInfo && lockInfo.lockedAt ? new Date(lockInfo.lockedAt).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+            banner.className = 'banner banner-danger';
+            banner.style.marginBottom = '12px';
+            banner.innerHTML = `🔒 <div><b>Tháng ${m}/${y} đã được Giám đốc KHÓA SỔ</b> ${dt ? `(lúc ${dt})` : ''}. ${isCeo() ? 'Chỉ Giám đốc có quyền mở khóa nếu cần điều chỉnh.' : 'Kế toán chỉ được xem & xuất Excel, không thể chỉnh sửa.'}</div>`;
+        } else {
+            banner.className = 'hidden';
+            banner.innerHTML = '';
+        }
+    }
+    const disableForKt = locked && !isCeo();
+    ['btnAdminManualAdd', 'btnApproveAllPending', 'btnAutoFillOffice'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disableForKt;
+    });
+}
+
+function toggleLockCurrentMonth() {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền Khóa/Mở khóa sổ tháng!'); return; }
+    const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    const [y, m] = monthStr.split('-');
+    const locked = isMonthLocked(monthStr);
+    if (!confirm(locked
+        ? `Mở khóa sổ Tháng ${m}/${y} để cho phép chỉnh sửa lại?`
+        : `Xác nhận KHÓA SỔ Tháng ${m}/${y}?\nSau khi khóa, Kế toán và Nhân sự chỉ được xem & xuất Excel, không thể sửa dữ liệu tháng này.`)) return;
+
+    if (!state.settings.lockedMonths) state.settings.lockedMonths = {};
+    if (locked) {
+        delete state.settings.lockedMonths[monthStr];
+        dbRemove(`settings/lockedMonths/${monthStr}`).then(() => {
+            logAudit('Mở khóa sổ tháng', `Mở khóa sổ Tháng ${m}/${y}`);
+            showToast(`🔓 Đã mở khóa sổ Tháng ${m}/${y}`);
+            refreshActiveView();
+        });
+    } else {
+        const lockObj = { lockedAt: getServerNow().getTime(), lockedBy: currentUser.name };
+        state.settings.lockedMonths[monthStr] = lockObj;
+        dbSet(`settings/lockedMonths/${monthStr}`, lockObj).then(() => {
+            logAudit('Khóa sổ tháng', `Chốt khóa sổ Tháng ${m}/${y}`);
+            showToast(`🔒 Đã chốt khóa sổ Tháng ${m}/${y}!`);
+            refreshActiveView();
+        });
+    }
+}
+
+function renderCeoDashboard() {
+    if (!isCeo()) return;
+    const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    const [y, m] = monthStr.split('-');
+    const pendingAtt = Object.values(state.attendance).filter(a => a.status === 'pending').length;
+    const pendingExp = Object.values(state.expenses).filter(e => e.status === 'pending').length;
+    const unmarkedOffice = countOfficeUnmarkedUpToToday(monthStr);
+    const rows = computePayrollRows(monthStr);
+    const totalNet = rows.reduce((s, r) => s + (r.netPay || 0), 0);
+    const locked = isMonthLocked(monthStr);
+
+    const kpiEl = document.getElementById('ceoKpiGrid');
+    if (kpiEl) {
+        kpiEl.innerHTML = `
+            <div class="card" style="margin-bottom:0;border-left:4px solid ${(pendingAtt + pendingExp) > 0 ? '#f59e0b' : '#10b981'};">
+                <div class="text-muted" style="font-size:0.78rem;font-weight:700;">⏳ PHIẾU CHỜ KẾ TOÁN DUYỆT</div>
+                <div style="font-size:1.5rem;font-weight:800;color:${(pendingAtt + pendingExp) > 0 ? '#b45309' : '#065f46'};margin:4px 0;">${pendingAtt + pendingExp} phiếu</div>
+                <div class="text-muted" style="font-size:0.78rem;">${pendingAtt} công · ${pendingExp} chi phí</div>
+            </div>
+            <div class="card" style="margin-bottom:0;border-left:4px solid ${unmarkedOffice > 0 ? '#dc2626' : '#10b981'};">
+                <div class="text-muted" style="font-size:0.78rem;font-weight:700;">🏢 Ô CÔNG VP CHƯA CHẤM (—)</div>
+                <div style="font-size:1.5rem;font-weight:800;color:${unmarkedOffice > 0 ? '#dc2626' : '#065f46'};margin:4px 0;">${unmarkedOffice} ô</div>
+                <div class="text-muted" style="font-size:0.78rem;">Tính đến hôm nay trong T${m}/${y}</div>
+            </div>
+            <div class="card" style="margin-bottom:0;border-left:4px solid #2563eb;">
+                <div class="text-muted" style="font-size:0.78rem;font-weight:700;">💰 TỔNG THỰC LĨNH T${m}/${y}</div>
+                <div style="font-size:1.4rem;font-weight:800;color:#1e40af;margin:4px 0;">${formatMoney(totalNet)}đ</div>
+                <div class="text-muted" style="font-size:0.78rem;">Trạng thái: <b>${locked ? '🔒 Đã khóa sổ' : '🟢 Đang mở'}</b></div>
+            </div>
+        `;
+    }
+
+    const logs = Object.values(state.auditLogs || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 60);
+    const listEl = document.getElementById('ceoAuditList');
+    if (listEl) {
+        listEl.innerHTML = logs.length === 0
+            ? '<div class="text-muted" style="padding:16px;text-align:center;">Chưa có nhật ký thao tác nào.</div>'
+            : logs.map(l => {
+                const tStr = l.ts ? new Date(l.ts).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                const roleBadge = l.role === 'CEO' ? 'background:#fef3c7;color:#92400e;' : 'background:#eff6ff;color:#1e40af;';
+                return `<div class="audit-row">
+                    <div>
+                        <span class="badge" style="${roleBadge}margin-right:6px;">${escapeHtml(l.actor || '')}</span>
+                        <b>${escapeHtml(l.action || '')}</b>: ${escapeHtml(l.detail || '')}
+                    </div>
+                    <span class="text-muted" style="white-space:nowrap;font-size:0.75rem;">${tStr}</span>
+                </div>`;
+            }).join('');
+    }
 }
 
 function populateAdminStaffSelects() {
@@ -2645,6 +2901,8 @@ function setAdminFilter(mode) {
 }
 
 function onAdminMonthChange() {
+    renderMonthLockUI();
+    if (isCeo()) renderCeoDashboard();
     renderAdminApprovals();
     renderOfficeMatrix();
     renderAdminAdvances();
@@ -2698,7 +2956,7 @@ function renderAdminApprovals() {
                 </div>
                 <div class="mt-2" style="display:flex;gap:12px;align-items:flex-start;">
                     <div style="flex:1;font-size:0.9rem;">
-                        <div><b>${workTypeLabel(a)}</b>${Number(a.otHours || 0) > 0 ? ` · Tăng ca: <b>${a.otHours}h</b>` : ''}${(st && st.dept === 'office' && isSaturdayDate(a.date)) ? ' <span class="badge badge-office">Thứ 7</span>' : ''}</div>
+                        <div><b>${workTypeLabel(a)}</b>${Number(a.otHours || 0) > 0 ? ` · Tăng ca: <b>${formatOtDisplay(a)}</b>` : ''}${(st && st.dept === 'office' && isSaturdayDate(a.date)) ? ' <span class="badge badge-office">Thứ 7</span>' : ''}</div>
                         ${(a.checkIn || a.checkOut) ? `<div style="margin:4px 0;font-size:0.84rem;">${evaluateOfficePunch(a.checkIn, a.checkOut).inlineSummary}</div>` : ''}
                         <div>Nơi làm việc / CT: <b>${escapeHtml(a.siteName || '—')}</b></div>
                         ${a.note ? `<div class="text-muted">Ghi chú: ${escapeHtml(a.note)}</div>` : ''}
@@ -2803,6 +3061,26 @@ function renderOfficeMatrix() {
     document.getElementById('lblOfficeMonth').textContent = `${pad2(month)}/${year}`;
     document.getElementById('officeStdDaysInput').value = getOfficeStandardDays(monthStr);
 
+    const lockedForUser = isMonthLocked(monthStr) && !isCeo();
+    const stdInput = document.getElementById('officeStdDaysInput');
+    if (stdInput) stdInput.disabled = lockedForUser;
+    const autoBtn = document.getElementById('btnAutoFillOffice');
+    if (autoBtn) autoBtn.disabled = lockedForUser;
+
+    const unmarkedCount = countOfficeUnmarkedUpToToday(monthStr);
+    const badgeEl = document.getElementById('officeUnmarkedBadge');
+    if (badgeEl) {
+        if (unmarkedCount > 0) {
+            badgeEl.textContent = `⚠️ Còn ${unmarkedCount} ô chưa chấm (—) đến hôm nay`;
+            badgeEl.className = 'badge badge-pending';
+            badgeEl.classList.remove('hidden');
+        } else {
+            badgeEl.textContent = '✅ Đã chấm đủ đến hôm nay';
+            badgeEl.className = 'badge badge-approved';
+            badgeEl.classList.remove('hidden');
+        }
+    }
+
     const officeStaff = getSortedStaff('office', false);
     const dowNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
     const firstTwoSats = getFirstTwoSaturdays(year, month);
@@ -2815,37 +3093,39 @@ function renderOfficeMatrix() {
         const lblDow = isFirstSat ? 'T7*' : dowNames[dow];
         thead += `<th class="${cls}">${d}<br><small style="font-weight:600;">${lblDow}</small></th>`;
     }
-    thead += '<th>Đi làm</th><th>T7 (2 đầu)</th><th>Phép/Lễ</th><th>Tổng</th></tr></thead>';
+    thead += '<th>Đi làm</th><th>T7 (2 đầu)</th><th>Phép/Lễ</th><th>Nghỉ KL (0)</th><th>Tổng</th></tr></thead>';
 
     let tbody = '<tbody>';
     officeStaff.forEach(s => {
-        let workSum = 0, paidLeaveSum = 0, satSum = 0;
+        let workSum = 0, paidLeaveSum = 0, satSum = 0, unpaidSum = 0;
         let row = `<tr><td class="sticky-col" style="text-align:left;padding-left:10px;background:#fff;"><b>${escapeHtml(s.name)}</b><br><span class="text-muted" style="font-size:0.72rem;">${escapeHtml(s.role)}</span></td>`;
         for (let d = 1; d <= daysInMonth; d++) {
             const ds = `${year}-${pad2(month)}-${pad2(d)}`;
             const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
             const rec = state.attendance[`${ds}_${s.id}`];
-            let wt = 'unpaid';
-            let valCls = 'm-val-0';
+            let wt = '';
+            let valCls = 'm-val-empty';
             if (rec && rec.status === 'approved') {
                 wt = resolveWorkType(rec);
                 if (wt === 'full') { valCls = 'm-val-1'; workSum += 1; if (dow === 6) satSum += 1; }
                 else if (wt === 'half') { valCls = 'm-val-05'; workSum += 0.5; if (dow === 6) satSum += 0.5; }
                 else if (wt === 'paid_leave') { valCls = 'm-val-P'; paidLeaveSum += 1; }
                 else if (wt === 'paid_holiday') { valCls = 'm-val-L'; paidLeaveSum += 1; }
+                else if (wt === 'unpaid') { valCls = 'm-val-unpaid'; unpaidSum += 1; }
             }
-            row += `<td class="${dow === 0 && wt === 'unpaid' ? 'sun' : ''}">
-                <select class="m-select ${valCls}" onchange="onOfficeSelectChange('${s.id}','${ds}',this.value)">
-                    <option value="unpaid" ${wt === 'unpaid' ? 'selected' : ''}>—</option>
+            row += `<td class="${dow === 0 && wt === '' ? 'sun' : ''}">
+                <select class="m-select ${valCls}" ${lockedForUser ? 'disabled' : ''} onchange="onOfficeSelectChange('${s.id}','${ds}',this.value)">
+                    <option value="" ${wt === '' ? 'selected' : ''}>—</option>
                     <option value="full" ${wt === 'full' ? 'selected' : ''}>1</option>
                     <option value="half" ${wt === 'half' ? 'selected' : ''}>0,5</option>
                     <option value="paid_leave" ${wt === 'paid_leave' ? 'selected' : ''}>P</option>
                     <option value="paid_holiday" ${wt === 'paid_holiday' ? 'selected' : ''}>L</option>
+                    <option value="unpaid" ${wt === 'unpaid' ? 'selected' : ''}>0</option>
                 </select>
             </td>`;
         }
         const satColor = satSum === OFFICE_SAT_QUOTA ? '#065f46' : (satSum > OFFICE_SAT_QUOTA ? '#1d4ed8' : '#b45309');
-        row += `<td><b>${workSum}</b></td><td style="font-weight:800;color:${satColor};">${satSum}/${OFFICE_SAT_QUOTA}</td><td>${paidLeaveSum}</td><td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum + paidLeaveSum}</td></tr>`;
+        row += `<td><b>${workSum}</b></td><td style="font-weight:800;color:${satColor};">${satSum}/${OFFICE_SAT_QUOTA}</td><td>${paidLeaveSum}</td><td style="font-weight:800;color:${unpaidSum > 0 ? '#dc2626' : '#94a3b8'};">${unpaidSum}</td><td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum + paidLeaveSum}</td></tr>`;
         tbody += row;
     });
     tbody += '</tbody>';
@@ -2854,16 +3134,29 @@ function renderOfficeMatrix() {
 }
 
 function onOfficeSelectChange(staffId, dateStr, nextWt) {
+    if (!checkMonthEditable(dateStr)) { renderOfficeMatrix(); return; }
     const key = `${dateStr}_${staffId}`;
     const existing = state.attendance[key];
     const st = state.staff[staffId];
+    const staffName = st ? st.name : staffId;
+
+    if (nextWt === '') {
+        delete state.attendance[key];
+        dbRemove(`attendance/${key}`).then(() => {
+            logAudit('OFFICE_UNMARK', `Đưa về Chưa chấm (—): ${staffName} ngày ${formatDateDMY(dateStr)}`, dateStr.slice(0, 7));
+            renderOfficeMatrix();
+            renderPayrollTable();
+            if (isCeo()) renderCeoDashboard();
+        });
+        return;
+    }
 
     const payload = {
         ...(existing || {}),
         id: key,
         date: dateStr,
         staffId,
-        staffName: st ? st.name : staffId,
+        staffName,
         workType: nextWt,
         workDays: workTypeToDays(nextWt),
         standbyAllowance: 0,
@@ -2875,19 +3168,23 @@ function onOfficeSelectChange(staffId, dateStr, nextWt) {
         approvedAt: getServerNow().getTime()
     };
     state.attendance[key] = payload;
+    const wtMap = { full: '1 (Đủ công)', half: '0,5 (Nửa công)', paid_leave: 'P (Nghỉ phép)', paid_holiday: 'L (Nghỉ lễ)', unpaid: '0 (Nghỉ không lương)' };
     dbSet(`attendance/${key}`, payload).then(() => {
+        logAudit('OFFICE_MARK', `Chấm công VP: ${staffName} (${formatDateDMY(dateStr)}) ➔ ${wtMap[nextWt] || nextWt}`, dateStr.slice(0, 7));
         renderOfficeMatrix();
         renderPayrollTable();
+        if (isCeo()) renderCeoDashboard();
     });
 }
 
 function autoFillOfficeMonth() {
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    if (!checkMonthEditable(monthStr)) return;
     const [year, month] = monthStr.split('-').map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
     const firstTwoSats = getFirstTwoSaturdays(year, month);
     const officeStaff = getSortedStaff('office', false);
-    if (!confirm(`Chấm đủ công (1) cho Thứ 2 – Thứ 6 và 2 ngày Thứ 7 đầu tiên (ngày ${firstTwoSats.join(' & ')}) trong Tháng ${pad2(month)}/${year} cho ${officeStaff.length} nhân sự Văn phòng? (Không ghi đè các ngày đã chấm)`)) return;
+    if (!confirm(`Chấm đủ công (1) cho Thứ 2 – Thứ 6 và 2 ngày Thứ 7 đầu tiên (ngày ${firstTwoSats.join(' & ')}) trong Tháng ${pad2(month)}/${year} cho ${officeStaff.length} nhân sự Văn phòng? (Không ghi đè các ngày đã chấm, kể cả ngày đã đánh dấu 0 - Nghỉ không lương)`)) return;
 
     const updates = {};
     const now = getServerNow().getTime();
@@ -2899,7 +3196,7 @@ function autoFillOfficeMonth() {
             if (dow === 6 && !firstTwoSats.includes(d)) continue; // Chỉ chấm đúng 2 ngày Thứ 7 đầu tiên trong tháng
             const ds = `${year}-${pad2(month)}-${pad2(d)}`;
             const key = `${ds}_${s.id}`;
-            if (state.attendance[key]) continue;
+            if (state.attendance[key]) continue; // Giữ nguyên mọi ô đã chấm (1, 0.5, P, L, 0)
             const rec = {
                 id: key, date: ds, staffId: s.id, staffName: s.name,
                 workType: 'full', workDays: 1, standbyAllowance: 0, otHours: 0,
@@ -2914,18 +3211,22 @@ function autoFillOfficeMonth() {
     if (!count) { showToast('Tất cả các ngày làm việc theo quy định đã có dữ liệu'); return; }
     saveLocalCache();
     (db ? db.ref(`${DB_ROOT}/attendance`).update(updates) : Promise.resolve()).then(() => {
+        logAudit('OFFICE_AUTOFILL', `Chấm nhanh ${count} ô công VP tháng ${pad2(month)}/${year}`, monthStr);
         showToast(`✅ Đã chấm nhanh ${count} ngày công (T2–T6 + 2 Thứ 7 đầu tháng)!`);
         renderOfficeMatrix();
         renderPayrollTable();
+        if (isCeo()) renderCeoDashboard();
     });
 }
 
 function saveOfficeStdDays() {
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    if (!checkMonthEditable(monthStr)) return;
     const val = Number(document.getElementById('officeStdDaysInput').value) || 25;
     if (!state.settings.officeStdDaysByMonth) state.settings.officeStdDaysByMonth = {};
     state.settings.officeStdDaysByMonth[monthStr] = val;
     dbUpdate('settings/officeStdDaysByMonth', { [monthStr]: val }).then(() => {
+        logAudit('OFFICE_STD_DAYS', `Cập nhật công chuẩn VP tháng ${monthStr}: ${val} ngày`, monthStr);
         showToast(`✅ Đã lưu công chuẩn tháng ${monthStr}: ${val} ngày`);
         renderPayrollTable();
     });
@@ -2934,50 +3235,126 @@ function saveOfficeStdDays() {
 /* ==================== ADMIN ACTIONS ==================== */
 function quickApproveAtt(id, isHoliday) {
     const a = state.attendance[id];
-    if (!a) return;
+    if (!a || !checkMonthEditable(a.date)) return;
     const upd = { status: 'approved', isHoliday: !!isHoliday, approvedAt: getServerNow().getTime() };
     Object.assign(a, upd);
-    dbUpdate(`attendance/${id}`, upd).then(() => { showToast(isHoliday ? '✅ Đã duyệt Lễ (×200%/×300%)' : '✅ Đã duyệt chấm công'); renderAdminApprovals(); });
+    dbUpdate(`attendance/${id}`, upd).then(() => {
+        logAudit('APPROVE_ATT', `Duyệt công${isHoliday ? ' (Lễ)' : ''}: ${a.staffName || a.staffId} (${formatDateDMY(a.date)})`, (a.date || '').slice(0, 7));
+        showToast(isHoliday ? '✅ Đã duyệt Lễ (×200%/×300%)' : '✅ Đã duyệt chấm công');
+        renderAdminApprovals();
+        if (isCeo()) renderCeoDashboard();
+    });
 }
 
 function quickRejectAtt(id) {
+    const a = state.attendance[id];
+    if (!a || !checkMonthEditable(a.date)) return;
     const reason = prompt('Nhập lý do từ chối chấm công:');
     if (reason === null) return;
     const upd = { status: 'rejected', adminNote: reason || 'Không hợp lệ', approvedAt: getServerNow().getTime() };
-    Object.assign(state.attendance[id], upd);
-    dbUpdate(`attendance/${id}`, upd).then(() => { showToast('Đã từ chối phiếu chấm công'); renderAdminApprovals(); });
+    Object.assign(a, upd);
+    dbUpdate(`attendance/${id}`, upd).then(() => {
+        logAudit('REJECT_ATT', `Từ chối công: ${a.staffName || a.staffId} (${formatDateDMY(a.date)}) — ${upd.adminNote}`, (a.date || '').slice(0, 7));
+        showToast('Đã từ chối phiếu chấm công');
+        renderAdminApprovals();
+        if (isCeo()) renderCeoDashboard();
+    });
 }
 
 function quickApproveExp(id) {
+    const e = state.expenses[id];
+    if (!e || !checkMonthEditable(e.date)) return;
     const upd = { status: 'approved', approvedAt: getServerNow().getTime() };
-    Object.assign(state.expenses[id], upd);
-    dbUpdate(`expenses/${id}`, upd).then(() => { showToast('✅ Đã duyệt chi phí'); renderAdminApprovals(); });
+    Object.assign(e, upd);
+    dbUpdate(`expenses/${id}`, upd).then(() => {
+        logAudit('APPROVE_EXP', `Duyệt chi phí: ${e.staffName || e.staffId} (${formatDateDMY(e.date)}) — ${formatMoney(e.amount)}đ`, (e.date || '').slice(0, 7));
+        showToast('✅ Đã duyệt chi phí');
+        renderAdminApprovals();
+        if (isCeo()) renderCeoDashboard();
+    });
 }
 
 function quickRejectExp(id) {
+    const e = state.expenses[id];
+    if (!e || !checkMonthEditable(e.date)) return;
     const reason = prompt('Nhập lý do từ chối khoản chi:');
     if (reason === null) return;
     const upd = { status: 'rejected', adminNote: reason || 'Không đủ chứng từ', approvedAt: getServerNow().getTime() };
-    Object.assign(state.expenses[id], upd);
-    dbUpdate(`expenses/${id}`, upd).then(() => { showToast('Đã từ chối khoản chi phí'); renderAdminApprovals(); });
+    Object.assign(e, upd);
+    dbUpdate(`expenses/${id}`, upd).then(() => {
+        logAudit('REJECT_EXP', `Từ chối chi phí: ${e.staffName || e.staffId} (${formatDateDMY(e.date)}) — ${upd.adminNote}`, (e.date || '').slice(0, 7));
+        showToast('Đã từ chối khoản chi phí');
+        renderAdminApprovals();
+        if (isCeo()) renderCeoDashboard();
+    });
 }
 
 function approveAllPending() {
-    const pAtts = Object.values(state.attendance).filter(a => a.status === 'pending');
-    const pExps = Object.values(state.expenses).filter(e => e.status === 'pending');
+    const pAtts = Object.values(state.attendance).filter(a => a.status === 'pending' && (isCeo() || !isMonthLocked((a.date || '').slice(0, 7))));
+    const pExps = Object.values(state.expenses).filter(e => e.status === 'pending' && (isCeo() || !isMonthLocked((e.date || '').slice(0, 7))));
     const total = pAtts.length + pExps.length;
-    if (!total) { showToast('Không có mục nào đang chờ duyệt'); return; }
+    if (!total) { showToast('Không có mục nào đang chờ duyệt (hoặc tháng đã khóa sổ)'); return; }
     if (!confirm(`Xác nhận duyệt nhanh toàn bộ ${pAtts.length} chấm công và ${pExps.length} khoản chi phí đang chờ?`)) return;
     const now = getServerNow().getTime();
     const promises = [];
     pAtts.forEach(a => { a.status = 'approved'; a.approvedAt = now; promises.push(dbUpdate(`attendance/${a.id}`, { status: 'approved', approvedAt: now })); });
     pExps.forEach(e => { e.status = 'approved'; e.approvedAt = now; promises.push(dbUpdate(`expenses/${e.id}`, { status: 'approved', approvedAt: now })); });
-    Promise.all(promises).then(() => { showToast(`✅ Đã duyệt xong ${total} mục!`); renderAdminApprovals(); });
+    Promise.all(promises).then(() => {
+        logAudit('APPROVE_ALL', `Duyệt nhanh ${pAtts.length} chấm công & ${pExps.length} khoản chi phí`, document.getElementById('adminMonthFilter').value || getVNMonthStr());
+        showToast(`✅ Đã duyệt xong ${total} mục!`);
+        renderAdminApprovals();
+        if (isCeo()) renderCeoDashboard();
+    });
+}
+
+function onAdminEditOtTimeChange() {
+    const st = document.getElementById('editAttOtStart').value;
+    const en = document.getElementById('editAttOtEnd').value;
+    const res = calcOtHoursRounded(st, en);
+    if (res.valid) {
+        document.getElementById('editAttOt').value = res.rounded;
+    } else if (!st && !en) {
+        document.getElementById('editAttOt').value = 0;
+    }
+    updateAdminEditOtCalcUI();
+}
+
+function clearAdminEditOtTimes() {
+    document.getElementById('editAttOtStart').value = '';
+    document.getElementById('editAttOtEnd').value = '';
+    document.getElementById('editAttOt').value = '0';
+    updateAdminEditOtCalcUI();
+}
+
+function updateAdminEditOtCalcUI(legacyHours) {
+    const lbl = document.getElementById('lblAdminEditOtCalc');
+    if (!lbl) return;
+    const st = document.getElementById('editAttOtStart').value;
+    const en = document.getElementById('editAttOtEnd').value;
+    if (!st && !en) {
+        const curH = Number(legacyHours !== undefined ? legacyHours : document.getElementById('editAttOt').value) || 0;
+        if (curH > 0) {
+            lbl.textContent = `⏱ Đang giữ ${curH} giờ (dữ liệu cũ) — nhập giờ BĐ & KT để đổi`;
+            lbl.style.color = '#b45309';
+        } else {
+            lbl.textContent = '⏱ 0 giờ tăng ca';
+            lbl.style.color = 'var(--muted)';
+        }
+        return;
+    }
+    const res = calcOtHoursRounded(st, en);
+    if (!res.valid) {
+        lbl.textContent = `⚠️ ${res.error || 'Chưa đủ giờ bắt đầu & kết thúc'}`;
+        lbl.style.color = 'var(--danger)';
+    } else {
+        lbl.textContent = `⏱ ${st} – ${en} ➔ ${res.rounded} giờ (thực tế ${res.rawMinutes} phút, làm tròn nấc 0,5h)`;
+        lbl.style.color = '#065f46';
+    }
 }
 
 function openAdminEditAttModal(id) {
     const a = state.attendance[id];
-    if (!a) return;
+    if (!a || !checkMonthEditable(a.date)) return;
     document.getElementById('adminEditAttTitle').textContent = `✏️ Sửa công: ${a.staffName} (${formatDateVN(a.date)})`;
     document.getElementById('manualStaffWrap').style.display = 'none';
     document.getElementById('manualDateWrap').style.display = 'none';
@@ -2986,7 +3363,10 @@ function openAdminEditAttModal(id) {
     document.getElementById('editAttWork').value = resolveWorkType(a);
     document.getElementById('editAttCheckIn').value = a.checkIn || '';
     document.getElementById('editAttCheckOut').value = a.checkOut || '';
+    document.getElementById('editAttOtStart').value = a.otStart || '';
+    document.getElementById('editAttOtEnd').value = a.otEnd || '';
     document.getElementById('editAttOt').value = a.otHours || 0;
+    updateAdminEditOtCalcUI(a.otHours || 0);
     document.getElementById('editAttHoliday').checked = !!a.isHoliday;
     document.getElementById('editAttSite').value = a.siteName || '';
     document.getElementById('editAttAdminNote').value = a.adminNote || '';
@@ -2994,6 +3374,8 @@ function openAdminEditAttModal(id) {
 }
 
 function openAdminManualModal() {
+    const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    if (!checkMonthEditable(monthStr)) return;
     document.getElementById('adminEditAttTitle').textContent = '➕ Kế toán chấm hộ / Bổ sung';
     document.getElementById('manualStaffWrap').style.display = 'block';
     document.getElementById('manualDateWrap').style.display = 'block';
@@ -3003,7 +3385,10 @@ function openAdminManualModal() {
     document.getElementById('editAttWork').value = 'full';
     document.getElementById('editAttCheckIn').value = '';
     document.getElementById('editAttCheckOut').value = '';
+    document.getElementById('editAttOtStart').value = '';
+    document.getElementById('editAttOtEnd').value = '';
     document.getElementById('editAttOt').value = '0';
+    updateAdminEditOtCalcUI(0);
     document.getElementById('editAttHoliday').checked = false;
     document.getElementById('editAttSite').value = '';
     document.getElementById('editAttAdminNote').value = 'Kế toán chấm bổ sung';
@@ -3014,6 +3399,7 @@ function saveAdminAtt(status) {
     let staffId = document.getElementById('editAttStaffId').value || document.getElementById('manualStaffSelect').value;
     let dateStr = document.getElementById('editAttDate').value || document.getElementById('manualDateInput').value;
     if (!staffId || !dateStr) { showToast('Vui lòng chọn nhân sự và ngày'); return; }
+    if (!checkMonthEditable(dateStr)) return;
 
     const key = `${dateStr}_${staffId}`;
     const existing = state.attendance[key] || {};
@@ -3024,6 +3410,19 @@ function saveAdminAtt(status) {
     const checkOut = document.getElementById('editAttCheckOut').value || '';
     const evalP = evaluateOfficePunch(checkIn, checkOut);
 
+    const otStart = document.getElementById('editAttOtStart').value || '';
+    const otEnd = document.getElementById('editAttOtEnd').value || '';
+    let otHours = 0;
+    if (workDays > 0) {
+        if (otStart || otEnd) {
+            const otRes = calcOtHoursRounded(otStart, otEnd);
+            if (!otRes.valid) { showToast(`⚠️ ${otRes.error}`); return; }
+            otHours = otRes.rounded;
+        } else {
+            otHours = parseFloat(document.getElementById('editAttOt').value) || 0;
+        }
+    }
+
     const payload = {
         ...existing,
         id: key, date: dateStr, staffId,
@@ -3033,7 +3432,9 @@ function saveAdminAtt(status) {
         checkIn, checkOut,
         lateMin: evalP.lateMin,
         earlyMin: evalP.earlyMin,
-        otHours: workDays > 0 ? (parseFloat(document.getElementById('editAttOt').value) || 0) : 0,
+        otStart: (workDays > 0 && otStart && otEnd) ? otStart : '',
+        otEnd: (workDays > 0 && otStart && otEnd) ? otEnd : '',
+        otHours,
         isHoliday: workDays > 0 ? document.getElementById('editAttHoliday').checked : false,
         siteName: document.getElementById('editAttSite').value.trim(),
         adminNote: document.getElementById('editAttAdminNote').value.trim(),
@@ -3044,16 +3445,18 @@ function saveAdminAtt(status) {
 
     state.attendance[key] = payload;
     dbSet(`attendance/${key}`, payload).then(() => {
+        logAudit('EDIT_ATT', `Cập nhật công (${status}): ${payload.staffName} (${formatDateDMY(dateStr)}) — ${workTypeLabel(payload)}${otHours > 0 ? `, TC ${formatOtDisplay(payload)}` : ''}`, dateStr.slice(0, 7));
         closeModal('modalAdminEditAtt');
         showToast('✅ Đã lưu & cập nhật chấm công');
         renderAdminApprovals();
         renderOfficeMatrix();
+        if (isCeo()) renderCeoDashboard();
     });
 }
 
 function openAdminEditExpModal(id) {
     const e = state.expenses[id];
-    if (!e) return;
+    if (!e || !checkMonthEditable(e.date)) return;
     document.getElementById('editExpId').value = id;
     document.getElementById('editExpDesc').value = e.description || e.category;
     document.getElementById('editExpAmount').value = e.amount || 0;
@@ -3064,7 +3467,7 @@ function openAdminEditExpModal(id) {
 function saveAdminExp(status) {
     const id = document.getElementById('editExpId').value;
     const e = state.expenses[id];
-    if (!e) return;
+    if (!e || !checkMonthEditable(e.date)) return;
     const upd = {
         description: document.getElementById('editExpDesc').value.trim(),
         amount: Number(document.getElementById('editExpAmount').value) || 0,
@@ -3072,7 +3475,13 @@ function saveAdminExp(status) {
         status, approvedAt: getServerNow().getTime()
     };
     Object.assign(e, upd);
-    dbUpdate(`expenses/${id}`, upd).then(() => { closeModal('modalAdminEditExp'); showToast('✅ Đã cập nhật khoản chi phí'); renderAdminApprovals(); });
+    dbUpdate(`expenses/${id}`, upd).then(() => {
+        logAudit('EDIT_EXP', `Cập nhật chi phí (${status}): ${e.staffName || e.staffId} (${formatDateDMY(e.date)}) — ${formatMoney(upd.amount)}đ`, (e.date || '').slice(0, 7));
+        closeModal('modalAdminEditExp');
+        showToast('✅ Đã cập nhật khoản chi phí');
+        renderAdminApprovals();
+        if (isCeo()) renderCeoDashboard();
+    });
 }
 
 /* ==================== ADVANCES ==================== */
@@ -3082,15 +3491,19 @@ function saveAdvance() {
     const amount = Number(document.getElementById('advAmount').value);
     const note = document.getElementById('advNote').value.trim();
     if (!staffId || !dateStr || !amount || amount <= 0) { showToast('⚠️ Vui lòng nhập đầy đủ nhân sự, ngày và số tiền'); return; }
+    if (!checkMonthEditable(dateStr)) return;
     const id = `adv_${dateStr}_${staffId}_${Date.now()}`;
     const st = state.staff[staffId];
     const payload = { id, date: dateStr, staffId, staffName: st ? st.name : staffId, amount, note: note || `Tạm ứng lương ${dateStr.slice(0, 7)}`, createdAt: getServerNow().getTime() };
     state.advances[id] = payload;
     dbSet(`advances/${id}`, payload).then(() => {
+        logAudit('ADD_ADVANCE', `Ghi tạm ứng: ${payload.staffName} (${formatDateDMY(dateStr)}) — ${formatMoney(amount)}đ`, dateStr.slice(0, 7));
         document.getElementById('advAmount').value = '';
         document.getElementById('advNote').value = '';
         showToast('✅ Đã lưu khoản tạm ứng');
         renderAdminAdvances();
+        renderPayrollTable();
+        if (isCeo()) renderCeoDashboard();
     });
 }
 
@@ -3100,6 +3513,7 @@ function renderAdminAdvances() {
     const list = Object.values(state.advances).filter(a => a.date && a.date.startsWith(monthStr)).sort((a, b) => b.date.localeCompare(a.date));
     const wrap = document.getElementById('adminAdvanceList');
     if (!list.length) { wrap.innerHTML = '<div class="text-muted" style="text-align:center;">Chưa có khoản tạm ứng nào trong tháng này.</div>'; return; }
+    const lockedForUser = isMonthLocked(monthStr) && !isCeo();
     wrap.innerHTML = list.map(a => `
         <div class="exp-item">
             <div>
@@ -3107,15 +3521,23 @@ function renderAdminAdvances() {
                 <div class="text-muted">${escapeHtml(a.note)}</div>
                 <div class="exp-amount" style="color:var(--danger);">${formatMoney(a.amount)} đ</div>
             </div>
-            <button class="btn btn-light btn-sm" onclick="deleteAdvance('${a.id}')">Xóa</button>
+            ${lockedForUser ? '' : `<button class="btn btn-light btn-sm" onclick="deleteAdvance('${a.id}')">Xóa</button>`}
         </div>
     `).join('');
 }
 
 function deleteAdvance(id) {
+    const adv = state.advances[id];
+    if (!adv || !checkMonthEditable(adv.date)) return;
     if (!confirm('Xóa khoản tạm ứng này?')) return;
     delete state.advances[id];
-    dbRemove(`advances/${id}`).then(() => { showToast('Đã xóa khoản tạm ứng'); renderAdminAdvances(); });
+    dbRemove(`advances/${id}`).then(() => {
+        logAudit('DELETE_ADVANCE', `Xóa tạm ứng: ${adv.staffName} (${formatDateDMY(adv.date)}) — ${formatMoney(adv.amount)}đ`, (adv.date || '').slice(0, 7));
+        showToast('Đã xóa khoản tạm ứng');
+        renderAdminAdvances();
+        renderPayrollTable();
+        if (isCeo()) renderCeoDashboard();
+    });
 }
 
 /* ==================== PAYROLL CALCULATION & EXCEL EXPORT ==================== */
