@@ -326,6 +326,8 @@
         .banner-danger { background: var(--danger-soft); border: 1px solid #fca5a5; color: #991b1b; }
         .banner-success { background: var(--success-soft); border: 1px solid #6ee7b7; color: #065f46; }
         .banner-info { background: var(--primary-soft); border: 1px solid #bfdbfe; color: #1e40af; }
+        .banner-one-line { align-items: center; padding: 9px 12px; gap: 7px; font-size: clamp(0.72rem, 2.65vw, 0.88rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .banner-one-line > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
         /* Badges */
         .badge {
@@ -1000,7 +1002,7 @@
                 </div>
                 <div class="rule-alert-danger" id="lblNoCheckinRule">
                     <span class="rule-alert-icon">⚠️</span>
-                    <span><b>LƯU Ý QUAN TRỌNG:</b> <strong>Không chấm công = Nghỉ không lương</strong>, không hỗ trợ phí sinh hoạt. Kỹ thuật vui lòng chấm công đầy đủ mỗi ngày!</span>
+                    <span><b>LƯU Ý QUAN TRỌNG:</b> <strong>Không chấm công = Nghỉ không lương</strong>, không hỗ trợ phí sinh hoạt.</span>
                 </div>
 
                 <div class="form-group" id="otSectionWrap">
@@ -2363,7 +2365,7 @@ function initFirebase() {
 
         db.ref('.info/serverTimeOffset').on('value', snap => {
             serverOffsetMs = snap.val() || 0;
-            if (currentUser && currentUser.role === 'STAFF') renderTechDaily();
+            if (currentUser && currentUser.role === 'STAFF') renderTechDaily(true);
         });
 
         db.ref('.info/connected').on('value', snap => {
@@ -2548,7 +2550,7 @@ function refreshActiveView() {
             currentUser.name = state.staff[currentUser.id].name;
             currentUser.dept = state.staff[currentUser.id].dept;
         }
-        renderTechDaily();
+        renderTechDaily(true);
         renderTechHistory();
     } else {
         populateAdminStaffSelects();
@@ -2654,7 +2656,14 @@ function statusBadgeHtml(status, isHoliday) {
     return html;
 }
 
-function renderTechDaily() {
+let techDailyDirty = false;
+let techDailyLoadedSig = '';
+
+function markTechDailyDirty() {
+    techDailyDirty = true;
+}
+
+function renderTechDaily(preserveForm = false) {
     if (!currentUser || currentUser.role !== 'STAFF') return;
     const st = state.staff[currentUser.id] || {};
     const isOffice = st.dept === 'office';
@@ -2668,7 +2677,7 @@ function renderTechDaily() {
         ruleEl.className = isOffice ? 'rule-alert-info' : 'rule-alert-danger';
         ruleEl.innerHTML = isOffice
             ? '<span class="rule-alert-icon">ℹ️</span><span>Quy định Văn phòng: làm từ Thứ 2 – Thứ 6 và <b>2 ngày Thứ 7 đầu tiên trong tháng</b>.</span>'
-            : '<span class="rule-alert-icon">⚠️</span><span><b>LƯU Ý QUAN TRỌNG:</b> <strong>Không chấm công = Nghỉ không lương</strong>, không hỗ trợ phí sinh hoạt. Kỹ thuật vui lòng chấm công đầy đủ mỗi ngày!</span>';
+            : '<span class="rule-alert-icon">⚠️</span><span><b>LƯU Ý QUAN TRỌNG:</b> <strong>Không chấm công = Nghỉ không lương</strong>, không hỗ trợ phí sinh hoạt.</span>';
     }
 
     const todayStr = getVNDateStr(0);
@@ -2702,8 +2711,8 @@ function renderTechDaily() {
         const remH = Math.floor(remMs / 3600000);
         const remM = Math.floor((remMs % 3600000) / 60000);
         bannerEl.innerHTML = selectedDayMode === 'yesterday'
-            ? `<div class="banner banner-warn">⏳ <div><b>Sắp hết hạn báo công hôm qua!</b> Còn <b>${remH} giờ ${remM} phút</b> (đến 12:00 trưa hôm nay).</div></div>`
-            : `<div class="banner banner-info">ℹ️ <div>Hạn báo công ngày hôm nay: <b>12:00 trưa ngày mai</b> (còn ${remH} giờ ${remM} phút).</div></div>`;
+            ? `<div class="banner banner-warn banner-one-line">⏳ <div><b>Sắp hết hạn báo công hôm qua:</b> còn <b>${remH} giờ ${remM} phút</b> (đến 12:00 trưa nay)</div></div>`
+            : `<div class="banner banner-info banner-one-line">ℹ️ <div>Hạn báo công hôm nay: <b>12:00 trưa ngày mai</b> (còn ${remH} giờ ${remM} phút)</div></div>`;
     } else {
         bannerEl.innerHTML = '';
     }
@@ -2720,26 +2729,33 @@ function renderTechDaily() {
     // Hiện tại tạm ẩn khung chấm công theo giờ (Vào/Ra) theo yêu cầu Boss
     document.getElementById('officeClockPanel').classList.add('hidden');
 
-    let wt = rec ? resolveWorkType(rec) : 'full';
-    if (isOffice && wt === 'paid_leave') wt = 'standby'; // Map button 3 visually for Office
-    selectedWorkType = wt;
-    setAlarmTime('inputOtStartH', 'inputOtStartM', (!isOffice && rec && rec.otStart) ? rec.otStart : '');
-    setAlarmTime('inputOtEndH', 'inputOtEndM', (!isOffice && rec && rec.otEnd) ? rec.otEnd : '');
-    selectedOtVal = (!isOffice && rec && rec.otStart && rec.otEnd) ? calcOtHoursRounded(rec.otStart, rec.otEnd) : 0;
-    updateWorkButtonsUI();
-    updateTechOtCalcUI();
+    const recSig = `${currentUser.id}|${activeDate}|${rec ? (rec.submittedAt || rec.updatedAt || rec.status || '1') : '0'}`;
+    const shouldHydrateForm = !preserveForm || lockedByApproved || (!techDailyDirty && recSig !== techDailyLoadedSig);
 
-    document.getElementById('inputSiteName').value = rec ? (rec.siteName || '') : '';
-    document.getElementById('inputAttNote').value = rec ? (rec.note || '') : '';
+    if (shouldHydrateForm) {
+        let wt = rec ? resolveWorkType(rec) : 'full';
+        if (isOffice && wt === 'paid_leave') wt = 'standby'; // Map button 3 visually for Office
+        selectedWorkType = wt;
+        setAlarmTime('inputOtStartH', 'inputOtStartM', (!isOffice && rec && rec.otStart) ? rec.otStart : '');
+        setAlarmTime('inputOtEndH', 'inputOtEndM', (!isOffice && rec && rec.otEnd) ? rec.otEnd : '');
+        selectedOtVal = (!isOffice && rec && rec.otStart && rec.otEnd) ? calcOtHoursRounded(rec.otStart, rec.otEnd) : 0;
+        updateWorkButtonsUI();
+        updateTechOtCalcUI();
 
-    if (rec && rec.photo) {
-        attPhotoDataUrl = rec.photo;
-        document.getElementById('attPhotoPreview').src = rec.photo;
-        document.getElementById('attPhotoPreview').classList.remove('hidden');
-        document.getElementById('attPhotoPrompt').textContent = '✅ Đã có ảnh';
-        document.getElementById('btnRemoveAttPhoto').classList.toggle('hidden', isLocked);
-    } else {
-        clearPhoto('att');
+        document.getElementById('inputSiteName').value = rec ? (rec.siteName || '') : '';
+        document.getElementById('inputAttNote').value = rec ? (rec.note || '') : '';
+
+        if (rec && rec.photo) {
+            attPhotoDataUrl = rec.photo;
+            document.getElementById('attPhotoPreview').src = rec.photo;
+            document.getElementById('attPhotoPreview').classList.remove('hidden');
+            document.getElementById('attPhotoPrompt').textContent = '✅ Đã có ảnh';
+            document.getElementById('btnRemoveAttPhoto').classList.toggle('hidden', isLocked);
+        } else {
+            clearPhoto('att');
+        }
+        techDailyDirty = false;
+        techDailyLoadedSig = recSig;
     }
 
     renderRecentSites();
@@ -2804,6 +2820,7 @@ function officePunch(type) {
 }
 
 function setWorkType(wt) {
+    markTechDailyDirty();
     selectedWorkType = wt;
     if (wt === 'standby' || wt === 'unpaid') {
         clearTechOtTimes();
@@ -2823,6 +2840,7 @@ function updateWorkButtonsUI() {
 }
 
 function onTechOtTimeChange() {
+    markTechDailyDirty();
     const s = readAlarmTime('inputOtStartH', 'inputOtStartM');
     const e = readAlarmTime('inputOtEndH', 'inputOtEndM');
     const res = calcOtDetails(s, e);
@@ -2831,6 +2849,7 @@ function onTechOtTimeChange() {
 }
 
 function clearTechOtTimes() {
+    markTechDailyDirty();
     setAlarmTime('inputOtStartH', 'inputOtStartM', '');
     setAlarmTime('inputOtEndH', 'inputOtEndM', '');
     selectedOtVal = 0;
@@ -2864,7 +2883,7 @@ function renderRecentSites() {
         .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0))
         .forEach(a => { if (!sites.includes(a.siteName) && sites.length < 4) sites.push(a.siteName); });
     document.getElementById('recentSitesChips').innerHTML = sites.map(s =>
-        `<button type="button" class="chip" style="padding:6px 10px;font-size:0.8rem;" onclick="document.getElementById('inputSiteName').value='${escapeHtml(s)}'">📍 ${escapeHtml(s)}</button>`
+        `<button type="button" class="chip" style="padding:6px 10px;font-size:0.8rem;" onclick="markTechDailyDirty();document.getElementById('inputSiteName').value='${escapeHtml(s)}'">📍 ${escapeHtml(s)}</button>`
     ).join('');
 }
 
@@ -4593,6 +4612,15 @@ window.addEventListener('DOMContentLoaded', () => {
     initFirebase();
     populateVietnameseMonthSelects();
     initAlarmTimeInputs();
+    ['inputSiteName', 'inputAttNote'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', markTechDailyDirty);
+    });
+    const attPhotoEl = document.getElementById('attPhotoInput');
+    if (attPhotoEl) attPhotoEl.addEventListener('change', markTechDailyDirty);
+    const btnRemAttPhoto = document.getElementById('btnRemoveAttPhoto');
+    if (btnRemAttPhoto) btnRemAttPhoto.addEventListener('click', markTechDailyDirty);
+
     renderLoginStaff();
     try {
         const saved = localStorage.getItem(SESSION_KEY);
@@ -4607,7 +4635,7 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
 
     setInterval(() => {
-        if (currentUser && currentUser.role === 'STAFF') renderTechDaily();
+        if (currentUser && currentUser.role === 'STAFF') renderTechDaily(true);
     }, 30000);
 
     window.addEventListener('resize', () => {
