@@ -1,0 +1,56 @@
+# SESSION HANDOFF — CHẤM CÔNG & BẢNG LƯƠNG SƠN CÔNG NGHIỆP (THIÊN SƠN EPOXY)
+
+> **Cập nhật lúc**: 16/12/2026  
+> **File chính**: `D:\AI agent antigravity GG\AI AGENTIC\du_lieu\02_son_cong_nghiep\Bang_luong\cham-cong-cong-nghiep.html`  
+> **Firebase RTDB**: Project `thiensonepoxy-4045b` · Node gốc `son_cong_nghiep/cham_cong_v1`  
+> **Trạng thái kiểm thử**: Đã kiểm tra chạy thực tế bằng Edge Headless — **0 lỗi JS syntax/runtime**.
+
+---
+
+## 1. CÁC HẠNG MỤC ĐÃ HOÀN THÀNH TRONG `cham-cong-cong-nghiep.html`
+
+### A. Chấm công Văn phòng: Tách rõ `0` (Nghỉ không lương) vs `—` (Chưa chấm)
+- `—` (`value=""`): Chưa chấm, xóa bản ghi khỏi Firebase; khi bấm **Chấm nhanh cả tháng** chỉ điền vào ô `—`.
+- `0` (`value="unpaid"`): Nghỉ không lương (ô nền đỏ `.m-val-unpaid`), lưu trên Firebase, **không bị ghi đè** khi chấm nhanh.
+- Thêm cột **`Nghỉ KL (0)`**, huy hiệu cảnh báo **`⚠️ Còn X ô chưa chấm (—) đến hôm nay`**, và tách rõ ô trống vs `0` khi xuất Excel.
+
+### B. Phân quyền 3 cấp (`STAFF` / `ACCOUNTANT` / `CEO`) & Bảo mật Nhân sự/Cài đặt
+- **Màn hình đăng nhập**: Tách 2 nút quản trị:
+  - **📊 Cổng Kế toán (`ACCOUNTANT`)**: Giữ nguyên PIN Kế toán hiện tại (mặc định `9999`, tương thích ngược role `ADMIN`).
+  - **👑 Cổng Quản trị Giám đốc (`CEO`)**: PIN riêng (mặc định **`8888`**, đổi được tại `⚙️ Nhân sự & Cài đặt`).
+- **Tab `🛡️ Giám sát (CEO)`** *(chỉ CEO)*:
+  - 3 thẻ KPI bấm nhảy nhanh: **💸 Tạm ứng chờ GĐ duyệt**, **⏳ Phiếu chờ Kế toán duyệt + ô VP chưa chấm (`—`)**, **💰 Tổng thực lĩnh tháng & trạng thái khóa sổ**.
+  - **Nhật ký thao tác (Audit Log)** lưu tại `auditLogs/` trên Firebase cho mọi thao tác duyệt/sửa/tạm ứng/nhân sự/khóa sổ.
+- **🔒 Khóa sổ tháng / 🔓 Mở khóa** *(chỉ CEO)*: Lưu tại `settings/lockedMonths/{YYYY-MM}`; tháng đã khóa sẽ chặn Kế toán & Nhân viên chỉnh sửa.
+- **Tab `⚙️ Nhân sự & Cài đặt`**:
+  - **CEO**: Toàn quyền thêm/sửa nhân sự, lương CB, BHXH, ăn trưa, quy định ảnh hóa đơn, đổi PIN KT & PIN CEO.
+  - **Kế toán**: **Chỉ xem (Read-only)** — ẩn mã PIN (`••••`), ẩn nút Thêm/Sửa và khóa checkbox cài đặt.
+
+### C. Tăng ca nhập tay kiểu hẹn giờ (`13h30`) — Bỏ giờ tăng ca cũ
+- Nhãn **`Bắt đầu`** và **`Kết thúc`** ở cả Cổng Nhân viên (`inputOtStartH/M`, `inputOtEndH/M`) và Popup Sửa/Chấm hộ (`editAttOtStartH/M`, `editAttOtEndH/M`).
+- Nhập 2 số giờ (`00–23`) ➔ tự nhảy sang phút (`00–59`) ➔ tự nhảy sang giờ Kết thúc; Backspace trên ô phút trống tự lùi về ô giờ.
+- Làm tròn nấc `0,5 giờ` theo đúng quy tắc: **`< 15 phút` làm tròn xuống, `≥ 15 phút` làm tròn lên** (`Math.floor((diffMin + 15) / 30) * 0.5`), hỗ trợ tăng ca qua đêm (tối đa 16h). Đã bỏ hoàn toàn phần hiển thị/lưu giờ tăng ca cũ.
+
+### D. Quy trình Tạm ứng 3 bước (Phương án A — Chặt dòng tiền)
+- **Bước 1 (`pending` — `🟡 Chờ GĐ duyệt`)**:
+  - Nhân viên tự bấm **`💸 Đề nghị tạm ứng`** ngay tại Tab Lịch sử (có tóm tắt công đã duyệt & tổng đã ứng; được Hủy khi đang `pending`).
+  - Kế toán có khung **`💸 Tạo đề nghị tạm ứng (Kế toán tạo hộ)`** trên Tab Tạm ứng.
+  - **Cổng CEO**: Đã **ẩn hoàn toàn** khung Tạo đề nghị tạm ứng (`#advCreateCard`), danh sách phiếu mở rộng toàn màn hình.
+- **Bước 2 (`approved` — `🔵 Đã duyệt · Chờ chi`)**: Chỉ **CEO** được bấm `✔ GĐ Duyệt` / `✖ Từ chối` (trên mỗi phiếu có sẵn số công đã duyệt & tổng đã chi ứng tháng đó).
+- **Bước 3 (`disbursed` — `🟢 Đã chi`)**: Kế toán (hoặc CEO) bấm `💵 Xác nhận Đã chi` (có ghi chú CK/tiền mặt).
+- **Bảng lương (`computeMonthlyPayroll`) & Xuất Excel (Sheet 4)**: Chỉ trừ các khoản ở trạng thái `disbursed` *(dữ liệu cũ không có `status` mặc định được tính là `disbursed` nhờ `resolveAdvanceStatus()`)*.
+
+### E. Bảng công & Lương cá nhân (Realtime) cho từng nhân sự
+- Tại **Cổng Nhân viên ➔ Tab Lịch sử**, thêm thẻ **`📊 Bảng công & Lương của tôi (Realtime)`** (`renderTechPersonalPayslip`) dùng chung công thức `computeMonthlyPayroll()` + **Lịch công từng ngày trong tháng** (`#techMyDayGrid`), tự động cập nhật trực tiếp khi Firebase thay đổi.
+
+---
+
+## 2. GHI CHÚ HỆ THỐNG SƠN DÂN DỤNG (ĐÃ HOÀN TẤT TRƯỚC ĐÓ TRONG CÙNG PHIÊN)
+- Thư mục: `D:\AI agent antigravity GG\SƠN DÂN DỤNG\BÁO GIÁ THI CÔNG\` (đã đóng gói `Web_ThienSon_Epoxy.zip`, PASS 7/7 cổng).
+
+---
+
+## 3. LỆNH GỢI Ý ĐỂ MỞ PHIÊN CHAT MỚI (TIẾT KIỆM TOKEN)
+```text
+Đọc file "D:\AI agent antigravity GG\AI AGENTIC\du_lieu\02_son_cong_nghiep\Bang_luong\SESSION_HANDOFF.md" để nắm bối cảnh, sau đó thực hiện: [nhập yêu cầu mới của Sếp]
+```
