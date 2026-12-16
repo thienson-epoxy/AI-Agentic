@@ -26,10 +26,11 @@
   - **CEO**: Toàn quyền thêm/sửa nhân sự, lương CB, BHXH, ăn trưa, quy định ảnh hóa đơn, đổi PIN KT & PIN CEO.
   - **Kế toán**: **Chỉ xem (Read-only)** — ẩn mã PIN (`••••`), ẩn nút Thêm/Sửa và khóa checkbox cài đặt.
 
-### C. Tăng ca nhập tay kiểu hẹn giờ (`13h30`) — Bỏ giờ tăng ca cũ
+### C. Tăng ca nhập tay kiểu hẹn giờ (`13h30`) & Cảnh báo chấm công nổi bật
 - Nhãn **`Bắt đầu`** và **`Kết thúc`** ở cả Cổng Nhân viên (`inputOtStartH/M`, `inputOtEndH/M`) và Popup Sửa/Chấm hộ (`editAttOtStartH/M`, `editAttOtEndH/M`).
-- Nhập 2 số giờ (`00–23`) ➔ tự nhảy sang phút (`00–59`) ➔ tự nhảy sang giờ Kết thúc; Backspace trên ô phút trống tự lùi về ô giờ.
+- **Cải thiện thao tác & giao diện hiện đại**: Chạm bất kỳ đâu trong ô đều focus đúng vị trí, bôi đen tự động khi chạm (chống mất chọn khi nhả chuột/chạm), bỏ khóa `maxlength="2"` để gõ đè số mới hoặc dán `1730` mượt mà; nút **`✕` xóa nhanh** từng ô và nút **`✕ Xóa tăng ca`**; bấm Backspace xuyên suốt giữa các ô (từ Kết thúc lùi về Bắt đầu); phân biệt rõ chữ gợi ý mờ vs số đã nhập.
 - Làm tròn nấc `0,5 giờ` theo đúng quy tắc: **`< 15 phút` làm tròn xuống, `≥ 15 phút` làm tròn lên** (`Math.floor((diffMin + 15) / 30) * 0.5`), hỗ trợ tăng ca qua đêm (tối đa 16h). Đã bỏ hoàn toàn phần hiển thị/lưu giờ tăng ca cũ.
+- **Khung cảnh báo nổi bật** (`.rule-alert-danger` nền đỏ-cam, viền trái đỏ đậm, chữ in đậm gạch chân): **`⚠️ LƯU Ý QUAN TRỌNG: Không chấm công = Nghỉ không lương, không hỗ trợ phí sinh hoạt`** giúp Kỹ thuật dễ nhìn và thực hiện đúng.
 
 ### D. Quy trình Tạm ứng 3 bước (Phương án A — Chặt dòng tiền)
 - **Bước 1 (`pending` — `🟡 Chờ GĐ duyệt`)**:
