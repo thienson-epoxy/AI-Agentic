@@ -1042,6 +1042,13 @@
             .container-narrow { padding: 10px; }
             .card { padding: 12px; border-radius: 14px; margin-bottom: 10px; }
             .card-title { font-size: 0.92rem; margin-bottom: 10px; gap: 6px; }
+            .sec-heading { gap: 6px; padding-bottom: 8px; margin-bottom: 10px; }
+            .sec-heading-left { gap: 7px; flex: 1; min-width: 0; }
+            .sec-icon { width: 26px; height: 26px; border-radius: 8px; }
+            .sec-icon svg { width: 15px; height: 15px; }
+            .sec-title { font-size: clamp(0.76rem, 3.45vw, 0.92rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .sec-heading .badge { font-size: 0.67rem; padding: 2px 7px; white-space: nowrap; flex-shrink: 0; }
+            #attStatusBadge { flex-shrink: 0; }
             .day-switcher { gap: 8px; margin-bottom: 10px; }
             .day-card { padding: 9px 10px; border-radius: 13px; }
             .day-card-date { font-size: 0.94rem; margin: 2px 0 4px; }
@@ -1321,7 +1328,6 @@
                 <div class="form-group" id="siteSectionWrap">
                     <label class="field-label" id="lblSiteName">Tên công trình đang làm:</label>
                     <input type="text" id="inputSiteName" class="input" placeholder="Vd: Nhà máy Bắc Ninh, Hải Dương...">
-                    <div class="chip-group mt-2" id="recentSitesChips"></div>
                 </div>
 
                 <div class="form-group">
@@ -3227,14 +3233,8 @@ function updateTechOtCalcUI() {
 }
 
 function renderRecentSites() {
-    const sites = [];
-    Object.values(state.attendance)
-        .filter(a => a.staffId === currentUser.id && a.siteName)
-        .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0))
-        .forEach(a => { if (!sites.includes(a.siteName) && sites.length < 4) sites.push(a.siteName); });
-    document.getElementById('recentSitesChips').innerHTML = sites.map(s =>
-        `<button type="button" class="chip" style="padding:6px 10px;font-size:0.8rem;" onclick="markTechDailyDirty();document.getElementById('inputSiteName').value='${escapeHtml(s)}'">📍 ${escapeHtml(s)}</button>`
-    ).join('');
+    const el = document.getElementById('recentSitesChips');
+    if (!el) return;
 }
 
 function saveTechAttendance() {
