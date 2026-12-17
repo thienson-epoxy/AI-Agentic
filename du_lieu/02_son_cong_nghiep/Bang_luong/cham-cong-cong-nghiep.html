@@ -1022,6 +1022,12 @@
         .sec-title-teal { color: #115e59; }
         .sec-title-amber { color: #92400e; }
         .sec-date { color: #2563eb; font-weight: 800; }
+        .photo-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .photo-pick-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 10px; border-radius: 12px; border: 1.5px dashed #94a3b8; background: #f8fafc; color: #1e293b; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+        .photo-pick-btn:hover { border-color: var(--primary); background: #eff6ff; color: var(--primary-dark); }
+        .photo-pick-btn:active { transform: scale(0.98); }
+        .photo-pick-btn.cam { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+        .photo-pick-btn.gal { border-color: #6ee7b7; background: #ecfdf5; color: #047857; }
         button, input, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
         /* Mobile UI/UX Optimization (<= 520px) */
@@ -1337,11 +1343,14 @@
 
                 <div class="form-group">
                     <label class="field-label">Ảnh tại công trình (không bắt buộc — tự nén nhẹ):</label>
-                    <div class="photo-box" onclick="triggerPhoto('attPhotoInput')">
-                        <input type="file" id="attPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'att')">
-                        <div id="attPhotoPrompt">📷 Chạm để chụp / chọn ảnh công trình</div>
-                        <img id="attPhotoPreview" class="photo-preview hidden" alt="Ảnh công trình">
+                    <input type="file" id="attPhotoCamInput" accept="image/*" capture="environment" class="hidden" onchange="markTechDailyDirty();handlePhotoUpload(this, 'att')">
+                    <input type="file" id="attPhotoInput" accept="image/*" class="hidden" onchange="markTechDailyDirty();handlePhotoUpload(this, 'att')">
+                    <div class="photo-actions-grid">
+                        <button type="button" class="photo-pick-btn cam" onclick="triggerPhoto('attPhotoCamInput')">📷 Chụp ảnh</button>
+                        <button type="button" class="photo-pick-btn gal" onclick="triggerPhoto('attPhotoInput')">🖼️ Bộ sưu tập</button>
                     </div>
+                    <div id="attPhotoPrompt" class="text-muted" style="font-size:0.76rem;margin-top:5px;text-align:center;"></div>
+                    <img id="attPhotoPreview" class="photo-preview hidden" alt="Ảnh công trình">
                     <button type="button" id="btnRemoveAttPhoto" class="btn btn-light btn-sm mt-2 hidden" onclick="clearPhoto('att')">Xóa ảnh này</button>
                 </div>
 
@@ -1793,11 +1802,14 @@
             </div>
             <div class="form-group">
                 <label class="field-label">Ảnh hóa đơn / chứng từ <span id="lblPhotoReq" class="text-muted">(Khuyến khích chụp rõ)</span>:</label>
-                <div class="photo-box" onclick="triggerPhoto('expPhotoInput')">
-                    <input type="file" id="expPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
-                    <div id="expPhotoPrompt">📷 Chạm để chụp ảnh hóa đơn</div>
-                    <img id="expPhotoPreview" class="photo-preview hidden" alt="Ảnh hóa đơn">
+                <input type="file" id="expPhotoCamInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
+                <input type="file" id="expPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
+                <div class="photo-actions-grid">
+                    <button type="button" class="photo-pick-btn cam" onclick="triggerPhoto('expPhotoCamInput')">📷 Chụp ảnh</button>
+                    <button type="button" class="photo-pick-btn gal" onclick="triggerPhoto('expPhotoInput')">🖼️ Bộ sưu tập</button>
                 </div>
+                <div id="expPhotoPrompt" class="text-muted" style="font-size:0.76rem;margin-top:5px;text-align:center;"></div>
+                <img id="expPhotoPreview" class="photo-preview hidden" alt="Ảnh hóa đơn">
                 <button type="button" id="btnRemoveExpPhoto" class="btn btn-light btn-sm mt-2 hidden" onclick="clearPhoto('exp')">Xóa ảnh</button>
             </div>
             <button type="button" class="btn btn-success btn-block" onclick="submitTechExpense()">💾 GỬI KHOẢN CHI PHÍ</button>
@@ -2911,13 +2923,13 @@ function handlePhotoUpload(input, target) {
                 attPhotoDataUrl = compressed;
                 document.getElementById('attPhotoPreview').src = compressed;
                 document.getElementById('attPhotoPreview').classList.remove('hidden');
-                document.getElementById('attPhotoPrompt').textContent = '✅ Đã chọn ảnh (Chạm để đổi)';
+                document.getElementById('attPhotoPrompt').textContent = '✅ Đã chọn ảnh (Chạm nút trên để đổi)';
                 document.getElementById('btnRemoveAttPhoto').classList.remove('hidden');
             } else {
                 expPhotoDataUrl = compressed;
                 document.getElementById('expPhotoPreview').src = compressed;
                 document.getElementById('expPhotoPreview').classList.remove('hidden');
-                document.getElementById('expPhotoPrompt').textContent = '✅ Đã chụp ảnh hóa đơn (Chạm để đổi)';
+                document.getElementById('expPhotoPrompt').textContent = '✅ Đã chọn ảnh hóa đơn (Chạm nút trên để đổi)';
                 document.getElementById('btnRemoveExpPhoto').classList.remove('hidden');
             }
         };
@@ -2929,15 +2941,21 @@ function handlePhotoUpload(input, target) {
 function clearPhoto(target) {
     if (target === 'att') {
         attPhotoDataUrl = '';
-        document.getElementById('attPhotoInput').value = '';
+        const elGal = document.getElementById('attPhotoInput');
+        const elCam = document.getElementById('attPhotoCamInput');
+        if (elGal) elGal.value = '';
+        if (elCam) elCam.value = '';
         document.getElementById('attPhotoPreview').classList.add('hidden');
-        document.getElementById('attPhotoPrompt').textContent = '📷 Chạm để chụp / chọn ảnh công trình';
+        document.getElementById('attPhotoPrompt').textContent = '';
         document.getElementById('btnRemoveAttPhoto').classList.add('hidden');
     } else {
         expPhotoDataUrl = '';
-        document.getElementById('expPhotoInput').value = '';
+        const elGal = document.getElementById('expPhotoInput');
+        const elCam = document.getElementById('expPhotoCamInput');
+        if (elGal) elGal.value = '';
+        if (elCam) elCam.value = '';
         document.getElementById('expPhotoPreview').classList.add('hidden');
-        document.getElementById('expPhotoPrompt').textContent = '📷 Chạm để chụp ảnh hóa đơn';
+        document.getElementById('expPhotoPrompt').textContent = '';
         document.getElementById('btnRemoveExpPhoto').classList.add('hidden');
     }
 }
