@@ -982,7 +982,7 @@
         .ot-clear-all-btn:hover { background: #ffe4e6; border-color: #fda4af; }
         .payslip-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
         .payslip-row:last-child { border-bottom: none; }
-        .payslip-total { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; margin-top: 8px; border-radius: 10px; background: #eff6ff; border: 1.5px solid #bfdbfe; font-weight: 800; color: var(--primary-dark); font-size: 1.02rem; }
+        .payslip-total { display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 8px; padding: 10px 12px; margin-top: 8px; border-radius: 10px; background: #eff6ff; border: 1.5px solid #bfdbfe; font-weight: 800; color: var(--primary-dark); font-size: clamp(0.92rem, 3.6vw, 1.02rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
         .my-day-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
         .my-day-cell { border-radius: 7px; padding: 4px 2px; text-align: center; font-size: 0.72rem; border: 1px solid var(--border); background: #f8fafc; line-height: 1.25; }
         .my-day-cell.d-full { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 700; }
@@ -3433,7 +3433,7 @@ function renderTechPersonalPayslip(monthStr) {
     const isMonthly = r.staff.payType === 'monthly';
     const rateLabel = `${formatMoney(r.staff.dailyRate)}đ/${isMonthly ? 'tháng' : 'ngày'}`;
     bodyEl.innerHTML = `
-        <div class="payslip-row"><span>Lương cơ bản (Công chuẩn ${r.stdDays} ngày)</span><b>${rateLabel}</b></div>
+        <div class="payslip-row"><span>Lương cơ bản</span><b>${rateLabel}</b></div>
         <div class="payslip-row"><span>Công thực tế đã duyệt${r.totalPaidLeaveHoliday > 0 ? ` (+ ${r.totalPaidLeaveHoliday} Phép/Lễ)` : ''}</span><b>${r.totalActualWork} công</b></div>
         <div class="payslip-row"><span>Lương thời gian</span><b>${formatMoney(r.salaryTime)} đ</b></div>
         ${r.totalOt > 0 ? `<div class="payslip-row"><span>Tiền tăng ca (${r.totalOt} giờ)</span><b style="color:#065f46;">+${formatMoney(r.salaryOt)} đ</b></div>` : ''}
@@ -3443,7 +3443,7 @@ function renderTechPersonalPayslip(monthStr) {
         ${r.bhxh > 0 ? `<div class="payslip-row"><span>Khấu trừ BHXH (10,5%)</span><b style="color:var(--danger);">-${formatMoney(r.bhxh)} đ</b></div>` : ''}
         ${r.totalAdvance > 0 ? `<div class="payslip-row"><span>Tạm ứng đã chi</span><b style="color:var(--danger);">-${formatMoney(r.totalAdvance)} đ</b></div>` : ''}
         <div class="payslip-total">
-            <span>💰 THỰC LĨNH TẠM TÍNH</span>
+            <span>💰 THỰC LĨNH</span>
             <span>${formatMoney(r.net)} đ</span>
         </div>
         <div class="text-muted" style="font-size:0.74rem;margin-top:6px;">Tự động cập nhật theo thời gian thực khi Kế toán duyệt công/chi phí hoặc xác nhận chi tạm ứng.</div>
