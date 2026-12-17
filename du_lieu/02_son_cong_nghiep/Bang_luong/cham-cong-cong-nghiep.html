@@ -773,7 +773,28 @@
         .m-val-05 { background: #fef3c7; color: #92400e; }
         .m-val-P { background: #ede9fe; color: #5b21b6; }
         .m-val-L { background: #dbeafe; color: #1e40af; }
+        .m-val-CV { background: #e0f2fe; color: #0369a1; }
         .m-val-0 { background: #f8fafc; color: #94a3b8; }
+        .m-field-btn {
+            min-width: 38px;
+            min-height: 32px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 2px 3px;
+            font-size: 0.77rem;
+            font-weight: 800;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.1;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.12s, border-color 0.12s;
+        }
+        .m-field-btn:hover { transform: scale(1.06); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14); border-color: #93c5fd; }
+        .m-field-btn.is-pending { border: 1.5px dashed #d97706 !important; background: #fffbeb !important; color: #92400e !important; }
+        .m-field-btn.is-rejected { border: 1px solid #fca5a5 !important; background: #fef2f2 !important; color: #991b1b !important; text-decoration: line-through; opacity: 0.78; }
+        .m-field-ot { font-size: 0.63rem; font-weight: 800; color: #1d4ed8; margin-top: 1px; }
 
         /* Office Check-in / Check-out Panel */
         .office-clock-box {
