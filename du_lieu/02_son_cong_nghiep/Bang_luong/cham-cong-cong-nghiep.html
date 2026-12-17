@@ -952,25 +952,32 @@
         .rule-alert-danger strong { text-decoration: underline; text-decoration-color: rgba(220, 38, 38, 0.45); text-underline-offset: 2px; }
         .rule-alert-info { display: flex; align-items: flex-start; gap: 9px; padding: 10px 13px; margin-bottom: 14px; border-radius: 11px; background: #eff6ff; border: 1.5px solid #bfdbfe; border-left: 5px solid #2563eb; color: #1e40af; font-size: 0.85rem; line-height: 1.45; font-weight: 600; }
         .rule-alert-info .rule-alert-icon { font-size: 1.05rem; line-height: 1.25; flex-shrink: 0; }
-        .ot-time-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .ot-time-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.85fr); gap: 8px; align-items: end; }
         .ot-time-grid > div { min-width: 0; }
-        .ot-time-label { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 5px; }
+        .ot-time-label { display: flex; align-items: center; gap: 4px; font-size: 0.76rem; font-weight: 700; color: #475569; margin-bottom: 5px; white-space: nowrap; }
         .ot-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
         .ot-dot-start { background: #10b981; }
         .ot-dot-end { background: #f59e0b; }
-        .alarm-time-box { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; min-height: 50px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 6px 28px 6px 12px; cursor: text; transition: border-color .16s, background .16s, box-shadow .16s, transform .14s; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+        .ot-dot-total { background: #2563eb; }
+        .alarm-time-box { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; min-height: 50px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 6px 24px 6px 8px; cursor: text; transition: border-color .16s, background .16s, box-shadow .16s, transform .14s; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
         .alarm-time-box:hover { border-color: #94a3b8; background: #ffffff; }
         .alarm-time-box.has-value { background: #ffffff; border-color: #93c5fd; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08); }
         .alarm-time-box:focus-within { background: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.16); transform: translateY(-1px); }
-        .alarm-num { width: 42px; min-width: 0; height: 36px; text-align: center; border: none; outline: none; border-radius: 8px; font-size: 1.24rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #0f172a; background: transparent; padding: 0; transition: background .15s, color .15s; caret-color: var(--primary); }
+        .alarm-num { width: 40px; min-width: 0; height: 36px; text-align: center; border: none; outline: none; border-radius: 8px; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #0f172a; background: transparent; padding: 0; transition: background .15s, color .15s; caret-color: var(--primary); }
         .alarm-num::placeholder { color: #cbd5e1; font-weight: 700; opacity: 1; }
         .alarm-num:focus { background: #eff6ff; color: var(--primary-dark); }
-        .alarm-sep { font-size: 1rem; font-weight: 800; color: #94a3b8; user-select: none; padding: 0 1px; transition: color .15s; flex-shrink: 0; }
+        .alarm-sep { font-size: 0.96rem; font-weight: 800; color: #94a3b8; user-select: none; padding: 0 1px; transition: color .15s; flex-shrink: 0; }
         .alarm-time-box.has-value .alarm-sep, .alarm-time-box:focus-within .alarm-sep { color: var(--primary); }
-        .alarm-clear-btn { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; border: none; background: #e2e8f0; color: #475569; font-size: 0.74rem; font-weight: 800; display: none; align-items: center; justify-content: center; cursor: pointer; padding: 0; line-height: 1; transition: background .15s, color .15s, transform .12s; }
+        .alarm-clear-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%; border: none; background: #e2e8f0; color: #475569; font-size: 0.7rem; font-weight: 800; display: none; align-items: center; justify-content: center; cursor: pointer; padding: 0; line-height: 1; transition: background .15s, color .15s, transform .12s; }
         .alarm-time-box.has-value .alarm-clear-btn { display: inline-flex; }
         .alarm-clear-btn:hover { background: #fee2e2; color: #dc2626; transform: translateY(-50%) scale(1.08); }
         .alarm-clear-btn:active { transform: translateY(-50%) scale(0.94); }
+        .ot-result-box { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; padding: 4px 6px; border-radius: 13px; background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #475569; text-align: center; line-height: 1.15; transition: all .16s ease; }
+        .ot-result-box.is-active { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #34d399; color: #065f46; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.14); }
+        .ot-result-box.is-error { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+        .ot-result-val { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ot-result-sub { font-size: 0.67rem; font-weight: 600; opacity: 0.85; margin-top: 1px; white-space: nowrap; }
+        .ot-error-hint { margin-top: 6px; font-size: 0.76rem; font-weight: 700; color: var(--danger); }
         .ot-clear-all-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid #fecaca; background: #fff1f2; color: #be123c; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all .15s; white-space: nowrap; }
         .ot-clear-all-btn:hover { background: #ffe4e6; border-color: #fda4af; }
         .payslip-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
@@ -1016,12 +1023,15 @@
             .work-opt-title { font-size: 0.82rem; }
             .work-opt small { font-size: 0.68rem; }
             .rule-alert-danger { padding: 9px 10px; font-size: 0.8rem; gap: 7px; }
-            .ot-time-grid { gap: 8px; }
-            .alarm-time-box { min-height: 45px; padding: 4px 24px 4px 8px; border-radius: 11px; gap: 1px; }
-            .alarm-num { width: 36px; height: 33px; font-size: 1.12rem; border-radius: 7px; }
-            .alarm-sep { font-size: 0.92rem; }
-            .alarm-clear-btn { right: 5px; width: 20px; height: 20px; font-size: 0.68rem; }
-            .ot-calc-pill { font-size: 0.78rem; padding: 5px 9px; }
+            .ot-time-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.82fr); gap: 6px; }
+            .ot-time-label { font-size: 0.72rem; margin-bottom: 4px; }
+            .alarm-time-box { min-height: 45px; padding: 4px 18px 4px 4px; border-radius: 11px; gap: 0; }
+            .alarm-num { width: 31px; height: 32px; font-size: 1.04rem; border-radius: 6px; }
+            .alarm-sep { font-size: 0.85rem; padding: 0; }
+            .alarm-clear-btn { right: 3px; width: 17px; height: 17px; font-size: 0.62rem; }
+            .ot-result-box { min-height: 45px; border-radius: 11px; padding: 3px 4px; }
+            .ot-result-val { font-size: 0.94rem; }
+            .ot-result-sub { font-size: 0.61rem; }
         }
     </style>
 </head>
@@ -1219,9 +1229,6 @@
                 </div>
 
                 <div class="form-group" id="otSectionWrap">
-                    <div class="flex-between" style="margin-bottom:8px;">
-                        <label class="field-label" style="margin:0;">Giờ tăng ca:</label>
-                    </div>
                     <div class="ot-time-grid">
                         <div>
                             <div class="ot-time-label"><span class="ot-dot ot-dot-start"></span> Bắt đầu</div>
@@ -1241,11 +1248,14 @@
                                 <button type="button" class="alarm-clear-btn" tabindex="-1" title="Xóa giờ kết thúc" aria-label="Xóa giờ kết thúc">✕</button>
                             </div>
                         </div>
+                        <div>
+                            <div class="ot-time-label"><span class="ot-dot ot-dot-total"></span> Tăng ca</div>
+                            <div class="ot-result-box" id="lblTechOtCalc">
+                                <span class="ot-result-val">0 giờ</span>
+                            </div>
+                        </div>
                     </div>
-                    <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                        <span class="ot-calc-pill" id="lblTechOtCalc">⏱️ Tăng ca: 0 giờ</span>
-                        <span class="text-muted" style="font-size:0.74rem;">Làm tròn 0,5h (&lt;15p xuống, ≥15p lên)</span>
-                    </div>
+                    <div class="ot-error-hint hidden" id="lblTechOtErr"></div>
                 </div>
 
                 <div class="form-group" id="siteSectionWrap">
@@ -1791,10 +1801,6 @@
                 </div>
             </div>
             <div class="form-group">
-                <div class="flex-between" style="margin-bottom:6px;">
-                    <label class="field-label" style="margin:0;">Tăng ca <span class="text-muted" style="font-weight:500;">(vd: 17h30, làm tròn 0,5h)</span>:</label>
-                    <button type="button" class="ot-clear-all-btn" onclick="clearAdminEditOtTimes()">✕ Xóa TC</button>
-                </div>
                 <div class="ot-time-grid">
                     <div>
                         <div class="ot-time-label"><span class="ot-dot ot-dot-start"></span> Bắt đầu</div>
@@ -1814,10 +1820,14 @@
                             <button type="button" class="alarm-clear-btn" tabindex="-1" title="Xóa giờ kết thúc" aria-label="Xóa giờ kết thúc">✕</button>
                         </div>
                     </div>
+                    <div>
+                        <div class="ot-time-label"><span class="ot-dot ot-dot-total"></span> Tăng ca</div>
+                        <div class="ot-result-box" id="lblAdminEditOtCalc">
+                            <span class="ot-result-val">0 giờ</span>
+                        </div>
+                    </div>
                 </div>
-                <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                    <span class="ot-calc-pill" id="lblAdminEditOtCalc">⏱️ Tăng ca: 0 giờ</span>
-                </div>
+                <div class="ot-error-hint hidden" id="lblAdminEditOtErr"></div>
             </div>
             <div class="form-group">
                 <label style="display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;">
@@ -2269,10 +2279,14 @@ function toVNTimeLabel(hhmm) {
     return String(hhmm || '').replace(':', 'h');
 }
 
+function formatOtNum(h) {
+    return Math.round(Number(h || 0) * 100) / 100;
+}
+
 function calcOtDetails(startHHMM, endHHMM) {
     if (!startHHMM && !endHHMM) return { valid: true, rounded: 0, rawMinutes: 0, error: '' };
     if (startHHMM === 'PARTIAL' || endHHMM === 'PARTIAL' || !startHHMM || !endHHMM) {
-        return { valid: false, rounded: 0, rawMinutes: 0, error: 'Vui lòng nhập đủ giờ và phút (VD: 13h30)' };
+        return { valid: false, rounded: 0, rawMinutes: 0, error: 'Vui lòng nhập đủ giờ và phút (VD: 17h30)' };
     }
     const m1 = String(startHHMM).match(/^(\d{1,2})[:hH](\d{2})$/);
     const m2 = String(endHHMM).match(/^(\d{1,2})[:hH](\d{2})$/);
@@ -2282,9 +2296,9 @@ function calcOtDetails(startHHMM, endHHMM) {
     if (endMin <= startMin) endMin += 24 * 60; // Hỗ trợ tăng ca qua nửa đêm
     const diffMin = endMin - startMin;
     if (diffMin <= 0 || diffMin > 16 * 60) return { valid: false, rounded: 0, rawMinutes: diffMin, error: 'Thời gian tăng ca vượt quá 16 giờ' };
-    // Quy tắc: dưới 15 phút làm tròn xuống, từ 15 phút trở lên làm tròn lên theo nấc 0,5 giờ (30 phút)
-    const rounded = Math.floor((diffMin + 15) / 30) * 0.5;
-    return { valid: true, rounded, rawMinutes: diffMin, error: '' };
+    // Tính đúng số giờ thực tế (không làm tròn nấc 0,5h)
+    const exactHours = Math.round((diffMin / 60) * 100) / 100;
+    return { valid: true, rounded: exactHours, rawMinutes: diffMin, error: '' };
 }
 
 function calcOtHoursRounded(startHHMM, endHHMM) {
@@ -2293,7 +2307,7 @@ function calcOtHoursRounded(startHHMM, endHHMM) {
 }
 
 function formatOtDisplay(rec) {
-    const h = Number(rec && rec.otHours || 0);
+    const h = formatOtNum(rec && rec.otHours || 0);
     if (h <= 0) return '';
     if (rec && rec.otStart && rec.otEnd) return `${toVNTimeLabel(rec.otStart)}–${toVNTimeLabel(rec.otEnd)} (${h}h)`;
     return `${h}h`;
@@ -3120,22 +3134,26 @@ function clearTechOtTimes() {
 }
 
 function updateTechOtCalcUI() {
-    const lbl = document.getElementById('lblTechOtCalc');
-    if (!lbl) return;
+    const box = document.getElementById('lblTechOtCalc');
+    const errEl = document.getElementById('lblTechOtErr');
+    if (!box) return;
     const s = readAlarmTime('inputOtStartH', 'inputOtStartM');
     const e = readAlarmTime('inputOtEndH', 'inputOtEndM');
     if (!s && !e) {
-        lbl.textContent = '⏱️ Tăng ca: 0 giờ';
-        lbl.style.color = '#1e40af';
+        box.className = 'ot-result-box';
+        box.innerHTML = '<span class="ot-result-val">0 giờ</span>';
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
         return;
     }
     const res = calcOtDetails(s, e);
     if (!res.valid) {
-        lbl.textContent = `⚠️ ${res.error}`;
-        lbl.style.color = 'var(--danger)';
+        box.className = 'ot-result-box is-error';
+        box.innerHTML = '<span class="ot-result-val">—</span><span class="ot-result-sub">Chưa đủ</span>';
+        if (errEl) { errEl.textContent = `⚠️ ${res.error}`; errEl.classList.remove('hidden'); }
     } else {
-        lbl.textContent = `⏱️ ${toVNTimeLabel(s)} – ${toVNTimeLabel(e)} ➔ ${res.rounded} giờ (${res.rawMinutes} phút)`;
-        lbl.style.color = '#065f46';
+        box.className = 'ot-result-box is-active';
+        box.innerHTML = `<span class="ot-result-val">${res.rounded} giờ</span><span class="ot-result-sub">${res.rawMinutes} phút</span>`;
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
     }
 }
 
@@ -4051,7 +4069,7 @@ function renderFieldMatrix() {
             </td>`;
         }
         row += `<td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum}</td>`
-             + `<td style="font-weight:700;color:${otSum > 0 ? '#1d4ed8' : '#94a3b8'};">${otSum > 0 ? otSum + 'h' : '0'}</td>`
+             + `<td style="font-weight:700;color:${otSum > 0 ? '#1d4ed8' : '#94a3b8'};">${otSum > 0 ? formatOtNum(otSum) + 'h' : '0'}</td>`
              + `<td style="font-weight:700;color:${standbySum > 0 ? '#0369a1' : '#94a3b8'};">${standbySum}</td>`
              + `<td style="font-weight:800;color:${unpaidSum > 0 ? '#dc2626' : '#94a3b8'};">${unpaidSum}</td>`
              + `<td style="font-weight:800;color:${pendingSum > 0 ? '#b45309' : '#94a3b8'};">${pendingSum}</td></tr>`;
@@ -4260,22 +4278,26 @@ function clearAdminEditOtTimes() {
 }
 
 function updateAdminEditOtCalcUI() {
-    const lbl = document.getElementById('lblAdminEditOtCalc');
-    if (!lbl) return;
+    const box = document.getElementById('lblAdminEditOtCalc');
+    const errEl = document.getElementById('lblAdminEditOtErr');
+    if (!box) return;
     const st = readAlarmTime('editAttOtStartH', 'editAttOtStartM');
     const en = readAlarmTime('editAttOtEndH', 'editAttOtEndM');
     if (!st && !en) {
-        lbl.textContent = '⏱️ Tăng ca: 0 giờ';
-        lbl.style.color = '#1e40af';
+        box.className = 'ot-result-box';
+        box.innerHTML = '<span class="ot-result-val">0 giờ</span>';
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
         return;
     }
     const res = calcOtDetails(st, en);
     if (!res.valid) {
-        lbl.textContent = `⚠️ ${res.error}`;
-        lbl.style.color = 'var(--danger)';
+        box.className = 'ot-result-box is-error';
+        box.innerHTML = '<span class="ot-result-val">—</span><span class="ot-result-sub">Chưa đủ</span>';
+        if (errEl) { errEl.textContent = `⚠️ ${res.error}`; errEl.classList.remove('hidden'); }
     } else {
-        lbl.textContent = `⏱️ ${toVNTimeLabel(st)} – ${toVNTimeLabel(en)} ➔ ${res.rounded} giờ (${res.rawMinutes} phút)`;
-        lbl.style.color = '#065f46';
+        box.className = 'ot-result-box is-active';
+        box.innerHTML = `<span class="ot-result-val">${res.rounded} giờ</span><span class="ot-result-sub">${res.rawMinutes} phút</span>`;
+        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
     }
 }
 
@@ -4672,7 +4694,7 @@ function computeMonthlyPayroll(monthStr) {
             totalActualWork: normalDays + holidayWorkDays,
             totalPaidLeaveHoliday: paidLeaveDays + paidHolidayDays,
             standbyDays, standbyTotal,
-            normalOt, holidayOt, totalOt: normalOt + holidayOt,
+            normalOt: formatOtNum(normalOt), holidayOt: formatOtNum(holidayOt), totalOt: formatOtNum(normalOt + holidayOt),
             salaryTime, salaryOt, lunchAllowance, approvedExpenses, bhxh, totalAdvance, gross, net
         };
     });
