@@ -1338,7 +1338,7 @@
                 <div class="form-group">
                     <label class="field-label">Ảnh tại công trình (không bắt buộc — tự nén nhẹ):</label>
                     <div class="photo-box" onclick="triggerPhoto('attPhotoInput')">
-                        <input type="file" id="attPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(this, 'att')">
+                        <input type="file" id="attPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'att')">
                         <div id="attPhotoPrompt">📷 Chạm để chụp / chọn ảnh công trình</div>
                         <img id="attPhotoPreview" class="photo-preview hidden" alt="Ảnh công trình">
                     </div>
@@ -1794,7 +1794,7 @@
             <div class="form-group">
                 <label class="field-label">Ảnh hóa đơn / chứng từ <span id="lblPhotoReq" class="text-muted">(Khuyến khích chụp rõ)</span>:</label>
                 <div class="photo-box" onclick="triggerPhoto('expPhotoInput')">
-                    <input type="file" id="expPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
+                    <input type="file" id="expPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
                     <div id="expPhotoPrompt">📷 Chạm để chụp ảnh hóa đơn</div>
                     <img id="expPhotoPreview" class="photo-preview hidden" alt="Ảnh hóa đơn">
                 </div>
