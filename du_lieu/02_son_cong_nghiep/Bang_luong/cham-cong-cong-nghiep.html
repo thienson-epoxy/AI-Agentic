@@ -977,7 +977,7 @@
                 ✅ Duyệt hằng ngày <span class="top-tab-badge hidden" id="topPendingCount">0</span>
             </button>
             <button class="top-tab-btn" id="topAdmOffice" onclick="switchAdminTab('office')">
-                🏢 Chấm công Văn phòng
+                📅 Bảng chấm công tháng
             </button>
             <button class="top-tab-btn" id="topAdmAdvance" onclick="switchAdminTab('advance')">
                 💵 Tạm ứng
@@ -1291,12 +1291,12 @@
                 <div class="flex-gap">
                     <span style="font-weight:800;color:var(--primary-dark);">📅 Kỳ lương đang xem:</span>
                     <select id="adminMonthFilter" class="select" style="width:auto;padding:7px 14px;font-weight:700;" onchange="onAdminMonthChange()"></select>
-                    <select id="adminDeptFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="renderAdminApprovals()">
+                    <select id="adminDeptFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="onAdminFilterChange()">
                         <option value="ALL">Tất cả bộ phận</option>
                         <option value="field">👷 Kỹ thuật công trình</option>
                         <option value="office">🏢 Bộ phận Văn phòng</option>
                     </select>
-                    <select id="adminStaffFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="renderAdminApprovals()">
+                    <select id="adminStaffFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="onAdminFilterChange()">
                         <option value="ALL">Tất cả nhân sự</option>
                     </select>
                 </div>
@@ -1345,12 +1345,12 @@
             </div>
         </section>
 
-        <!-- ADMIN TAB 2: OFFICE ATTENDANCE MATRIX (DESKTOP-FIRST) -->
+        <!-- ADMIN TAB 2: MONTHLY ATTENDANCE MATRICES (OFFICE + FIELD) -->
         <section id="adminTabOffice" class="hidden">
-            <div class="card">
+            <div class="card" id="officeMatrixCard">
                 <div class="card-title">
                     <div>
-                        <span>🏢 Bảng chấm công Bộ phận Văn phòng — Tháng <span id="lblOfficeMonth"></span></span>
+                        <span>🏢 I. Bảng chấm công Bộ phận Văn phòng — Tháng <span id="lblOfficeMonth"></span></span>
                         <div class="text-muted" style="font-weight:500;margin-top:2px;">Quy định: Làm từ Thứ 2 – Thứ 6 và <b>2 ngày Thứ 7 đầu tiên trong tháng (T7*)</b> · Phân biệt rõ <b style="color:#dc2626;">0</b> (Nghỉ không lương) và <b>—</b> (Chưa chấm).</div>
                     </div>
                     <div class="flex-gap">
@@ -1367,22 +1367,45 @@
                 </div>
 
                 <div class="legend-box">
-                    <div class="legend-box-title">📌 Chú thích ký hiệu chấm công &amp; chữ viết tắt:</div>
+                    <div class="legend-box-title">📌 Chú thích ký hiệu chấm công Văn phòng:</div>
                     <div>
-                        <b>1</b>: Đủ công (1 ngày làm việc) &nbsp;|&nbsp;
-                        <b>0,5</b>: Nửa công (0,5 ngày) &nbsp;|&nbsp;
+                        <b>1</b>: Đủ công &nbsp;|&nbsp;
+                        <b>0,5</b>: Nửa công &nbsp;|&nbsp;
                         <b>P</b>: Nghỉ phép hưởng lương &nbsp;|&nbsp;
                         <b>L</b>: Nghỉ lễ hưởng lương &nbsp;|&nbsp;
                         <b style="color:#dc2626;">0</b>: Nghỉ không lương &nbsp;|&nbsp;
-                        <b>—</b>: Chưa chấm
+                        <b>—</b>: Chưa chấm &nbsp;|&nbsp;
+                        <b>T7*</b>: 2 ngày Thứ 7 đầu tiên trong tháng
                     </div>
+                </div>
+            </div>
+
+            <div class="card" id="fieldMatrixCard">
+                <div class="card-title">
                     <div>
-                        <b>T2–T6</b>: Thứ 2 đến Thứ 6 &nbsp;|&nbsp;
-                        <b>T7*</b>: 2 ngày Thứ 7 đầu tiên trong tháng (ngày làm việc theo quy định) &nbsp;|&nbsp;
-                        <b>T7</b>: Các ngày Thứ 7 nghỉ &nbsp;|&nbsp;
-                        <b>CN</b>: Chủ nhật &nbsp;|&nbsp;
-                        <b>KTVP</b>: Kỹ thuật Văn phòng &nbsp;|&nbsp;
-                        <b>NVKD</b>: Nhân viên Kinh doanh
+                        <span>👷 II. Bảng chấm công Bộ phận Kỹ thuật công trình — Tháng <span id="lblFieldMonth"></span></span>
+                        <div class="text-muted" style="font-weight:500;margin-top:2px;">Theo dõi công ngày, giờ tăng ca (<b>+Xh</b>), nghỉ chờ việc (<b>CV</b>) và phiếu chờ duyệt (<b>⏳</b>) · Bấm vào bất kỳ ô ngày nào để <b>Sửa</b> hoặc <b>Chấm hộ</b> trực tiếp.</div>
+                    </div>
+                    <div class="flex-gap">
+                        <span id="fieldPendingMatrixBadge" class="badge badge-pending hidden"></span>
+                    </div>
+                </div>
+
+                <div class="top-scroll-wrap" id="fieldTopScroll"><div class="top-scroll-inner" id="fieldTopScrollInner"></div></div>
+                <div class="table-wrap" id="fieldTableWrap">
+                    <table class="matrix-table" id="fieldMatrixTable"></table>
+                </div>
+
+                <div class="legend-box">
+                    <div class="legend-box-title">📌 Chú thích ký hiệu chấm công Kỹ thuật:</div>
+                    <div>
+                        <b style="color:#166534;">1</b>: Đủ công (đã duyệt) &nbsp;|&nbsp;
+                        <b style="color:#92400e;">0,5</b>: Nửa công &nbsp;|&nbsp;
+                        <b style="color:#1d4ed8;">+Xh</b>: Số giờ tăng ca &nbsp;|&nbsp;
+                        <b style="color:#0369a1;">CV</b>: Nghỉ chờ việc (hỗ trợ 120.000đ) &nbsp;|&nbsp;
+                        <b style="color:#dc2626;">0</b>: Nghỉ không lương &nbsp;|&nbsp;
+                        <b style="color:#b45309;">⏳ (viền nét đứt)</b>: Đang chờ Kế toán duyệt (chưa cộng vào lương) &nbsp;|&nbsp;
+                        <b>—</b>: Chưa chấm
                     </div>
                 </div>
             </div>
@@ -1555,8 +1578,8 @@
                 <span class="nav-badge hidden" id="badgePendingCount">0</span>
             </button>
             <button class="nav-item" id="navAdmOffice" onclick="switchAdminTab('office')">
-                <span class="nav-icon">🏢</span>
-                <span>Công VP</span>
+                <span class="nav-icon">📅</span>
+                <span>Bảng công</span>
             </button>
             <button class="nav-item" id="navAdmAdvance" onclick="switchAdminTab('advance')">
                 <span class="nav-icon">💵</span>
@@ -3748,13 +3771,21 @@ function getFirstTwoSaturdays(year, month) {
     return sats;
 }
 
-/* ==================== OFFICE ATTENDANCE MATRIX ==================== */
+/* ==================== MONTHLY ATTENDANCE MATRICES (OFFICE + FIELD) ==================== */
+function onAdminFilterChange() {
+    renderAdminApprovals();
+    renderOfficeMatrix();
+}
+
 function renderOfficeMatrix() {
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
     const [year, month] = monthStr.split('-').map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
     document.getElementById('lblOfficeMonth').textContent = `${pad2(month)}/${year}`;
     document.getElementById('officeStdDaysInput').value = getOfficeStandardDays(monthStr);
+
+    const deptFilter = document.getElementById('adminDeptFilter') ? document.getElementById('adminDeptFilter').value : 'ALL';
+    const staffFilter = document.getElementById('adminStaffFilter') ? document.getElementById('adminStaffFilter').value : 'ALL';
 
     const lockedForUser = isMonthLocked(monthStr) && !isCeo();
     const stdInput = document.getElementById('officeStdDaysInput');
@@ -3776,56 +3807,175 @@ function renderOfficeMatrix() {
         }
     }
 
-    const officeStaff = getSortedStaff('office', false);
-    const dowNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-    const firstTwoSats = getFirstTwoSaturdays(year, month);
+    let officeStaff = getSortedStaff('office', false);
+    if (staffFilter !== 'ALL') officeStaff = officeStaff.filter(s => s.id === staffFilter);
 
-    let thead = '<thead><tr><th class="sticky-col" style="text-align:left;min-width:170px;padding-left:10px;">Nhân sự Văn phòng</th>';
+    const showOffice = (deptFilter === 'ALL' || deptFilter === 'office') && officeStaff.length > 0;
+    const officeCard = document.getElementById('officeMatrixCard');
+    if (officeCard) officeCard.classList.toggle('hidden', !showOffice);
+
+    if (showOffice) {
+        const dowNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+        const firstTwoSats = getFirstTwoSaturdays(year, month);
+
+        let thead = '<thead><tr><th class="sticky-col" style="text-align:left;min-width:170px;padding-left:10px;">Nhân sự Văn phòng</th>';
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
+            const isFirstSat = (dow === 6 && firstTwoSats.includes(d));
+            const cls = dow === 0 ? 'sun' : (isFirstSat ? 'sat-work' : (dow === 6 ? 'sat-off' : ''));
+            const lblDow = isFirstSat ? 'T7*' : dowNames[dow];
+            thead += `<th class="${cls}">${d}<br><small style="font-weight:600;">${lblDow}</small></th>`;
+        }
+        thead += '<th>Đi làm</th><th>T7 (2 đầu)</th><th>Phép/Lễ</th><th>Nghỉ KL (0)</th><th>Tổng</th></tr></thead>';
+
+        let tbody = '<tbody>';
+        officeStaff.forEach(s => {
+            let workSum = 0, paidLeaveSum = 0, satSum = 0, unpaidSum = 0;
+            let row = `<tr><td class="sticky-col" style="text-align:left;padding-left:10px;background:#fff;"><b>${escapeHtml(s.name)}</b><br><span class="text-muted" style="font-size:0.72rem;">${escapeHtml(s.role)}</span></td>`;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const ds = `${year}-${pad2(month)}-${pad2(d)}`;
+                const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
+                const rec = state.attendance[`${ds}_${s.id}`];
+                let wt = '';
+                let valCls = 'm-val-empty';
+                if (rec && rec.status === 'approved') {
+                    wt = resolveWorkType(rec);
+                    if (wt === 'full') { valCls = 'm-val-1'; workSum += 1; if (dow === 6) satSum += 1; }
+                    else if (wt === 'half') { valCls = 'm-val-05'; workSum += 0.5; if (dow === 6) satSum += 0.5; }
+                    else if (wt === 'paid_leave') { valCls = 'm-val-P'; paidLeaveSum += 1; }
+                    else if (wt === 'paid_holiday') { valCls = 'm-val-L'; paidLeaveSum += 1; }
+                    else if (wt === 'unpaid') { valCls = 'm-val-unpaid'; unpaidSum += 1; }
+                }
+                row += `<td class="${dow === 0 && wt === '' ? 'sun' : ''}">
+                    <select class="m-select ${valCls}" ${lockedForUser ? 'disabled' : ''} onchange="onOfficeSelectChange('${s.id}','${ds}',this.value)">
+                        <option value="" ${wt === '' ? 'selected' : ''}>—</option>
+                        <option value="full" ${wt === 'full' ? 'selected' : ''}>1</option>
+                        <option value="half" ${wt === 'half' ? 'selected' : ''}>0,5</option>
+                        <option value="paid_leave" ${wt === 'paid_leave' ? 'selected' : ''}>P</option>
+                        <option value="paid_holiday" ${wt === 'paid_holiday' ? 'selected' : ''}>L</option>
+                        <option value="unpaid" ${wt === 'unpaid' ? 'selected' : ''}>0</option>
+                    </select>
+                </td>`;
+            }
+            const satColor = satSum === OFFICE_SAT_QUOTA ? '#065f46' : (satSum > OFFICE_SAT_QUOTA ? '#1d4ed8' : '#b45309');
+            row += `<td><b>${workSum}</b></td><td style="font-weight:800;color:${satColor};">${satSum}/${OFFICE_SAT_QUOTA}</td><td>${paidLeaveSum}</td><td style="font-weight:800;color:${unpaidSum > 0 ? '#dc2626' : '#94a3b8'};">${unpaidSum}</td><td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum + paidLeaveSum}</td></tr>`;
+            tbody += row;
+        });
+        tbody += '</tbody>';
+        document.getElementById('officeMatrixTable').innerHTML = thead + tbody;
+        syncTopScrollbar('officeTopScroll', 'officeTopScrollInner', 'officeTableWrap');
+    }
+
+    renderFieldMatrix();
+}
+
+function renderFieldMatrix() {
+    const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
+    const [year, month] = monthStr.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const lblEl = document.getElementById('lblFieldMonth');
+    if (lblEl) lblEl.textContent = `${pad2(month)}/${year}`;
+
+    const deptFilter = document.getElementById('adminDeptFilter') ? document.getElementById('adminDeptFilter').value : 'ALL';
+    const staffFilter = document.getElementById('adminStaffFilter') ? document.getElementById('adminStaffFilter').value : 'ALL';
+
+    let fieldStaff = getSortedStaff('field', false);
+    if (staffFilter !== 'ALL') fieldStaff = fieldStaff.filter(s => s.id === staffFilter);
+
+    const showField = (deptFilter === 'ALL' || deptFilter === 'field') && fieldStaff.length > 0;
+    const fieldCard = document.getElementById('fieldMatrixCard');
+    if (fieldCard) fieldCard.classList.toggle('hidden', !showField);
+    if (!showField) return;
+
+    const dowNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    let thead = '<thead><tr><th class="sticky-col" style="text-align:left;min-width:170px;padding-left:10px;">Nhân sự Kỹ thuật</th>';
     for (let d = 1; d <= daysInMonth; d++) {
         const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
-        const isFirstSat = (dow === 6 && firstTwoSats.includes(d));
-        const cls = dow === 0 ? 'sun' : (isFirstSat ? 'sat-work' : (dow === 6 ? 'sat-off' : ''));
-        const lblDow = isFirstSat ? 'T7*' : dowNames[dow];
-        thead += `<th class="${cls}">${d}<br><small style="font-weight:600;">${lblDow}</small></th>`;
+        const cls = dow === 0 ? 'sun' : (dow === 6 ? 'sat-off' : '');
+        thead += `<th class="${cls}">${d}<br><small style="font-weight:600;">${dowNames[dow]}</small></th>`;
     }
-    thead += '<th>Đi làm</th><th>T7 (2 đầu)</th><th>Phép/Lễ</th><th>Nghỉ KL (0)</th><th>Tổng</th></tr></thead>';
+    thead += '<th>Đi làm</th><th>Giờ TC</th><th>Chờ việc</th><th>Nghỉ KL</th><th>Chờ duyệt</th></tr></thead>';
 
+    let totalPendingAll = 0;
     let tbody = '<tbody>';
-    officeStaff.forEach(s => {
-        let workSum = 0, paidLeaveSum = 0, satSum = 0, unpaidSum = 0;
+    fieldStaff.forEach(s => {
+        let workSum = 0, otSum = 0, standbySum = 0, unpaidSum = 0, pendingSum = 0;
         let row = `<tr><td class="sticky-col" style="text-align:left;padding-left:10px;background:#fff;"><b>${escapeHtml(s.name)}</b><br><span class="text-muted" style="font-size:0.72rem;">${escapeHtml(s.role)}</span></td>`;
         for (let d = 1; d <= daysInMonth; d++) {
             const ds = `${year}-${pad2(month)}-${pad2(d)}`;
             const dow = new Date(Date.UTC(year, month - 1, d, 5, 0, 0)).getUTCDay();
             const rec = state.attendance[`${ds}_${s.id}`];
-            let wt = '';
+
+            let label = '—';
             let valCls = 'm-val-empty';
-            if (rec && rec.status === 'approved') {
-                wt = resolveWorkType(rec);
-                if (wt === 'full') { valCls = 'm-val-1'; workSum += 1; if (dow === 6) satSum += 1; }
-                else if (wt === 'half') { valCls = 'm-val-05'; workSum += 0.5; if (dow === 6) satSum += 0.5; }
-                else if (wt === 'paid_leave') { valCls = 'm-val-P'; paidLeaveSum += 1; }
-                else if (wt === 'paid_holiday') { valCls = 'm-val-L'; paidLeaveSum += 1; }
-                else if (wt === 'unpaid') { valCls = 'm-val-unpaid'; unpaidSum += 1; }
+            let statusCls = '';
+            let otHtml = '';
+            let titleTip = `${s.name} · ${formatDateDMY(ds)} · Chưa chấm (bấm để chấm hộ)`;
+            let clickFn = `openAdminManualModal('${s.id}','${ds}')`;
+
+            if (rec) {
+                clickFn = `openAdminEditAttModal('${rec.id}')`;
+                const wt = resolveWorkType(rec);
+                const otH = Number(rec.otHours || 0);
+                const stText = rec.status === 'approved' ? 'Đã duyệt' : (rec.status === 'pending' ? 'Chờ duyệt' : 'Từ chối');
+                if (wt === 'full') { label = rec.isHoliday ? '1🎉' : '1'; valCls = 'm-val-1'; }
+                else if (wt === 'half') { label = '0,5'; valCls = 'm-val-05'; }
+                else if (wt === 'standby') { label = 'CV'; valCls = 'm-val-CV'; }
+                else if (wt === 'paid_leave') { label = 'P'; valCls = 'm-val-P'; }
+                else if (wt === 'paid_holiday') { label = 'L'; valCls = 'm-val-L'; }
+                else if (wt === 'unpaid') { label = '0'; valCls = 'm-val-unpaid'; }
+
+                if (otH > 0) otHtml = `<span class="m-field-ot">+${otH}h</span>`;
+
+                if (rec.status === 'approved') {
+                    if (wt === 'full') workSum += 1;
+                    else if (wt === 'half') workSum += 0.5;
+                    else if (wt === 'standby') standbySum += 1;
+                    else if (wt === 'unpaid') unpaidSum += 1;
+                    if (wt === 'full' || wt === 'half') otSum += otH;
+                } else if (rec.status === 'pending') {
+                    statusCls = 'is-pending';
+                    label = `⏳${label}`;
+                    pendingSum += 1;
+                    totalPendingAll += 1;
+                } else if (rec.status === 'rejected') {
+                    statusCls = 'is-rejected';
+                }
+
+                const siteInfo = rec.siteName ? ` · CT: ${rec.siteName}` : '';
+                const otInfo = otH > 0 ? ` · TC: ${formatOtDisplay(rec)}` : '';
+                titleTip = `${s.name} · ${formatDateDMY(ds)} · ${stText}${otInfo}${siteInfo} (bấm để xem/sửa)`;
             }
-            row += `<td class="${dow === 0 && wt === '' ? 'sun' : ''}">
-                <select class="m-select ${valCls}" ${lockedForUser ? 'disabled' : ''} onchange="onOfficeSelectChange('${s.id}','${ds}',this.value)">
-                    <option value="" ${wt === '' ? 'selected' : ''}>—</option>
-                    <option value="full" ${wt === 'full' ? 'selected' : ''}>1</option>
-                    <option value="half" ${wt === 'half' ? 'selected' : ''}>0,5</option>
-                    <option value="paid_leave" ${wt === 'paid_leave' ? 'selected' : ''}>P</option>
-                    <option value="paid_holiday" ${wt === 'paid_holiday' ? 'selected' : ''}>L</option>
-                    <option value="unpaid" ${wt === 'unpaid' ? 'selected' : ''}>0</option>
-                </select>
+
+            row += `<td class="${dow === 0 && !rec ? 'sun' : ''}">
+                <button type="button" class="m-field-btn ${valCls} ${statusCls}" title="${escapeHtml(titleTip)}" onclick="${clickFn}">
+                    <span>${label}</span>${otHtml}
+                </button>
             </td>`;
         }
-        const satColor = satSum === OFFICE_SAT_QUOTA ? '#065f46' : (satSum > OFFICE_SAT_QUOTA ? '#1d4ed8' : '#b45309');
-        row += `<td><b>${workSum}</b></td><td style="font-weight:800;color:${satColor};">${satSum}/${OFFICE_SAT_QUOTA}</td><td>${paidLeaveSum}</td><td style="font-weight:800;color:${unpaidSum > 0 ? '#dc2626' : '#94a3b8'};">${unpaidSum}</td><td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum + paidLeaveSum}</td></tr>`;
+        row += `<td style="background:#eff6ff;font-weight:800;color:var(--primary-dark);">${workSum}</td>`
+             + `<td style="font-weight:700;color:${otSum > 0 ? '#1d4ed8' : '#94a3b8'};">${otSum > 0 ? otSum + 'h' : '0'}</td>`
+             + `<td style="font-weight:700;color:${standbySum > 0 ? '#0369a1' : '#94a3b8'};">${standbySum}</td>`
+             + `<td style="font-weight:800;color:${unpaidSum > 0 ? '#dc2626' : '#94a3b8'};">${unpaidSum}</td>`
+             + `<td style="font-weight:800;color:${pendingSum > 0 ? '#b45309' : '#94a3b8'};">${pendingSum}</td></tr>`;
         tbody += row;
     });
     tbody += '</tbody>';
-    document.getElementById('officeMatrixTable').innerHTML = thead + tbody;
-    syncTopScrollbar('officeTopScroll', 'officeTopScrollInner', 'officeTableWrap');
+    document.getElementById('fieldMatrixTable').innerHTML = thead + tbody;
+
+    const pBadge = document.getElementById('fieldPendingMatrixBadge');
+    if (pBadge) {
+        if (totalPendingAll > 0) {
+            pBadge.textContent = `⏳ Còn ${totalPendingAll} phiếu Kỹ thuật chờ duyệt`;
+            pBadge.className = 'badge badge-pending';
+            pBadge.classList.remove('hidden');
+        } else {
+            pBadge.textContent = '✅ Đã duyệt hết phiếu Kỹ thuật';
+            pBadge.className = 'badge badge-approved';
+            pBadge.classList.remove('hidden');
+        }
+    }
+    syncTopScrollbar('fieldTopScroll', 'fieldTopScrollInner', 'fieldTableWrap');
 }
 
 function onOfficeSelectChange(staffId, dateStr, nextWt) {
@@ -4052,15 +4202,19 @@ function openAdminEditAttModal(id) {
     openModal('modalAdminEditAtt');
 }
 
-function openAdminManualModal() {
-    const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
-    if (!checkMonthEditable(monthStr)) return;
+function openAdminManualModal(presetStaffId, presetDate) {
+    const targetMonth = presetDate ? presetDate.slice(0, 7) : (document.getElementById('adminMonthFilter').value || getVNMonthStr());
+    if (!checkMonthEditable(targetMonth)) return;
     document.getElementById('adminEditAttTitle').textContent = '➕ Kế toán chấm hộ / Bổ sung';
     document.getElementById('manualStaffWrap').style.display = 'block';
     document.getElementById('manualDateWrap').style.display = 'block';
     document.getElementById('editAttStaffId').value = '';
     document.getElementById('editAttDate').value = '';
-    setVNDatePicker('manualDateInput', getVNDateStr(-1));
+    if (presetStaffId) {
+        const sel = document.getElementById('manualStaffSelect');
+        if (sel) sel.value = presetStaffId;
+    }
+    setVNDatePicker('manualDateInput', presetDate || getVNDateStr(-1));
     document.getElementById('editAttWork').value = 'full';
     document.getElementById('editAttCheckIn').value = '';
     document.getElementById('editAttCheckOut').value = '';
@@ -4803,6 +4957,7 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', () => {
         if (isManagerRole()) {
             syncTopScrollbar('officeTopScroll', 'officeTopScrollInner', 'officeTableWrap');
+            syncTopScrollbar('fieldTopScroll', 'fieldTopScrollInner', 'fieldTableWrap');
             syncTopScrollbar('payrollTopScroll', 'payrollTopScrollInner', 'payrollTableWrap');
         }
     });

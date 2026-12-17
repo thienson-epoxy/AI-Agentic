@@ -9,10 +9,10 @@
 
 ## 1. CÁC HẠNG MỤC ĐÃ HOÀN THÀNH TRONG `cham-cong-cong-nghiep.html`
 
-### A. Chấm công Văn phòng: Tách rõ `0` (Nghỉ không lương) vs `—` (Chưa chấm)
-- `—` (`value=""`): Chưa chấm, xóa bản ghi khỏi Firebase; khi bấm **Chấm nhanh cả tháng** chỉ điền vào ô `—`.
-- `0` (`value="unpaid"`): Nghỉ không lương (ô nền đỏ `.m-val-unpaid`), lưu trên Firebase, **không bị ghi đè** khi chấm nhanh.
-- Thêm cột **`Nghỉ KL (0)`**, huy hiệu cảnh báo **`⚠️ Còn X ô chưa chấm (—) đến hôm nay`**, và tách rõ ô trống vs `0` khi xuất Excel.
+### A. Bảng chấm công tháng (Văn phòng + Kỹ thuật) & Bảng lương 1 màn hình
+- **Chấm công Văn phòng**: Tách rõ `—` (`value=""` — Chưa chấm, xóa bản ghi khỏi Firebase, Chấm nhanh chỉ điền vào ô `—`) vs `0` (`value="unpaid"` — Nghỉ không lương, nền đỏ `.m-val-unpaid`, không bị ghi đè khi chấm nhanh); cột `Nghỉ KL (0)` & huy hiệu `⚠️ Còn X ô chưa chấm (—) đến hôm nay`.
+- **Bảng chấm công Kỹ thuật theo tháng** (`#fieldMatrixCard` / `renderFieldMatrix()`): Hiển thị ma trận đủ ngày trong tháng cho Bộ phận Kỹ thuật công trình (công ngày `1`/`0,5`, tăng ca `+Xh`, chờ việc `CV`, nghỉ không lương `0`, phiếu chờ duyệt `⏳`), kèm 5 cột tổng hợp (`Đi làm`, `Giờ TC`, `Chờ việc`, `Nghỉ KL`, `Chờ duyệt`). Bấm vào từng ô để **Sửa** hoặc **Chấm hộ** trực tiếp; đồng bộ hoàn chỉnh với bộ lọc **Bộ phận** và **Nhân sự** phía trên.
+- **Bảng lương tổng hợp 1 màn hình** (`#payrollTable`): Giữ 1 dòng cho tiêu đề ngắn, chỉ tách 2 dòng cho 4 cột hẹp (`Công/chuẩn`, `Công/thực tế`, `Chờ việc/(120.000đ)`, `Chi phí/duyệt`), làm mờ số `0`, nổi bật cột `Thực lĩnh` và tự ẩn thanh cuộn ngang khi vừa 1 màn hình.
 
 ### B. Phân quyền 3 cấp (`STAFF` / `ACCOUNTANT` / `CEO`) & Bảo mật Nhân sự/Cài đặt
 - **Màn hình đăng nhập**: Tách 2 nút quản trị:
