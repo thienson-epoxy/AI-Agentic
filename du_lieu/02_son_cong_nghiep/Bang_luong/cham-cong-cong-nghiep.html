@@ -2966,8 +2966,8 @@ function updateTechDeadlineBanner() {
             const remH = Math.floor(remMs / 3600000);
             const remM = Math.floor((remMs % 3600000) / 60000);
             const line1 = selectedDayMode === 'yesterday'
-                ? `<div class="banner-line-info" style="color:#92400e;">⏳ Báo công hôm qua muộn nhất vào <b>12:00 trưa hôm nay</b> (còn ${remH}g${remM}p)</div>`
-                : `<div class="banner-line-info">ℹ️ Báo công hôm nay muộn nhất vào <b>12:00 trưa ngày mai</b></div>`;
+                ? `<div class="banner-line-info" style="color:#92400e;">⏳ Báo công hôm qua muộn nhất vào <b>12:00 hôm nay</b> (còn ${remH}g${remM}p)</div>`
+                : `<div class="banner-line-info">ℹ️ Báo công hôm nay muộn nhất vào <b>12:00 ngày mai</b></div>`;
             bannerEl.innerHTML = `<div class="banner-combined">${line1}<div class="banner-line-warn">⚠️ LƯU Ý: Không chấm công = Không lương.</div></div>`;
         } else {
             bannerEl.innerHTML = '';
