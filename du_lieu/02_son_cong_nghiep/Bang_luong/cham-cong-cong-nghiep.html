@@ -1291,12 +1291,12 @@
                 <div class="flex-gap">
                     <span style="font-weight:800;color:var(--primary-dark);">📅 Kỳ lương đang xem:</span>
                     <select id="adminMonthFilter" class="select" style="width:auto;padding:7px 14px;font-weight:700;" onchange="onAdminMonthChange()"></select>
-                    <select id="adminDeptFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="onAdminFilterChange()">
+                    <select id="adminDeptFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="onAdminFilterChange('dept')">
                         <option value="ALL">Tất cả bộ phận</option>
                         <option value="field">👷 Kỹ thuật công trình</option>
                         <option value="office">🏢 Bộ phận Văn phòng</option>
                     </select>
-                    <select id="adminStaffFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="onAdminFilterChange()">
+                    <select id="adminStaffFilter" class="select" style="width:auto;padding:7px 12px;font-size:0.88rem;" onchange="onAdminFilterChange('staff')">
                         <option value="ALL">Tất cả nhân sự</option>
                     </select>
                 </div>
@@ -3772,9 +3772,25 @@ function getFirstTwoSaturdays(year, month) {
 }
 
 /* ==================== MONTHLY ATTENDANCE MATRICES (OFFICE + FIELD) ==================== */
-function onAdminFilterChange() {
+function onAdminFilterChange(source) {
+    const deptEl = document.getElementById('adminDeptFilter');
+    const staffEl = document.getElementById('adminStaffFilter');
+    if (deptEl && staffEl) {
+        const deptVal = deptEl.value;
+        const staffVal = staffEl.value;
+        if (source === 'dept' && deptVal !== 'ALL' && staffVal !== 'ALL') {
+            const st = state.staff[staffVal];
+            const stDept = (st && st.dept === 'office') ? 'office' : 'field';
+            if (stDept !== deptVal) staffEl.value = 'ALL';
+        } else if (source === 'staff' && staffVal !== 'ALL' && deptVal !== 'ALL') {
+            const st = state.staff[staffVal];
+            const stDept = (st && st.dept === 'office') ? 'office' : 'field';
+            if (stDept !== deptVal) deptEl.value = 'ALL';
+        }
+    }
     renderAdminApprovals();
     renderOfficeMatrix();
+    renderPayrollTable();
 }
 
 function renderOfficeMatrix() {
@@ -4584,15 +4600,28 @@ function computeMonthlyPayroll(monthStr) {
 function renderPayrollTable() {
     const monthStr = document.getElementById('adminMonthFilter').value || getVNMonthStr();
     document.getElementById('lblPayrollMonth').textContent = monthStr.split('-').reverse().join('/');
-    const rows = computeMonthlyPayroll(monthStr);
+    const deptFilter = document.getElementById('adminDeptFilter') ? document.getElementById('adminDeptFilter').value : 'ALL';
+    const staffFilter = document.getElementById('adminStaffFilter') ? document.getElementById('adminStaffFilter').value : 'ALL';
+
+    let rows = computeMonthlyPayroll(monthStr);
+    if (deptFilter === 'office') rows = rows.filter(r => r.staff.dept === 'office');
+    else if (deptFilter === 'field') rows = rows.filter(r => r.staff.dept !== 'office');
+    if (staffFilter !== 'ALL') rows = rows.filter(r => r.staff.id === staffFilter);
 
     const officeRows = rows.filter(r => r.staff.dept === 'office');
     const fieldRows = rows.filter(r => r.staff.dept !== 'office');
+    const showBothGroups = officeRows.length > 0 && fieldRows.length > 0;
+
+    if (!rows.length) {
+        document.getElementById('payrollBody').innerHTML = `<tr><td colspan="15" style="text-align:center;padding:24px;color:#64748b;">Không có nhân sự phù hợp với bộ lọc hiện tại.</td></tr>`;
+        syncTopScrollbar('payrollTopScroll', 'payrollTopScrollInner', 'payrollTableWrap');
+        return;
+    }
 
     const fmtMoneyCell = (v) => Number(v || 0) === 0 ? '<span class="val-zero">0</span>' : formatMoney(v);
     const fmtNumCell = (v) => Number(v || 0) === 0 ? '<span class="val-zero">0</span>' : String(v);
 
-    const renderGroup = (title, list) => {
+    const renderGroup = (title, list, includeSubtotal) => {
         if (!list.length) return { html: '', sums: { time: 0, ot: 0, st: 0, lunch: 0, exp: 0, bhxh: 0, adv: 0, net: 0 } };
         const sums = { time: 0, ot: 0, st: 0, lunch: 0, exp: 0, bhxh: 0, adv: 0, net: 0 };
         let html = `<tr class="dept-row"><td colspan="15">${title}</td></tr>`;
@@ -4620,34 +4649,42 @@ function renderPayrollTable() {
                 </tr>
             `;
         });
-        html += `
-            <tr class="subtotal-row">
-                <td colspan="6">Cộng ${title}</td>
-                <td class="num">${fmtMoneyCell(sums.time)}</td>
-                <td></td>
-                <td class="num">${fmtMoneyCell(sums.ot)}</td>
-                <td class="num">${fmtMoneyCell(sums.st)}</td>
-                <td class="num">${fmtMoneyCell(sums.lunch)}</td>
-                <td class="num">${fmtMoneyCell(sums.exp)}</td>
-                <td class="num">${fmtMoneyCell(sums.bhxh)}</td>
-                <td class="num">${fmtMoneyCell(sums.adv)}</td>
-                <td class="num col-net">${formatMoney(sums.net)}</td>
-            </tr>
-        `;
+        if (includeSubtotal) {
+            html += `
+                <tr class="subtotal-row">
+                    <td colspan="6">Cộng ${title}</td>
+                    <td class="num">${fmtMoneyCell(sums.time)}</td>
+                    <td></td>
+                    <td class="num">${fmtMoneyCell(sums.ot)}</td>
+                    <td class="num">${fmtMoneyCell(sums.st)}</td>
+                    <td class="num">${fmtMoneyCell(sums.lunch)}</td>
+                    <td class="num">${fmtMoneyCell(sums.exp)}</td>
+                    <td class="num">${fmtMoneyCell(sums.bhxh)}</td>
+                    <td class="num">${fmtMoneyCell(sums.adv)}</td>
+                    <td class="num col-net">${formatMoney(sums.net)}</td>
+                </tr>
+            `;
+        }
         return { html, sums };
     };
 
-    const g1 = renderGroup('I. BỘ PHẬN VĂN PHÒNG', officeRows);
-    const g2 = renderGroup('II. BỘ PHẬN KỸ THUẬT CÔNG TRÌNH', fieldRows);
+    const g1 = renderGroup('I. BỘ PHẬN VĂN PHÒNG', officeRows, showBothGroups);
+    const g2 = renderGroup('II. BỘ PHẬN KỸ THUẬT CÔNG TRÌNH', fieldRows, showBothGroups);
     const tot = {
         time: g1.sums.time + g2.sums.time, ot: g1.sums.ot + g2.sums.ot, st: g1.sums.st + g2.sums.st,
         lunch: g1.sums.lunch + g2.sums.lunch, exp: g1.sums.exp + g2.sums.exp,
         bhxh: g1.sums.bhxh + g2.sums.bhxh, adv: g1.sums.adv + g2.sums.adv, net: g1.sums.net + g2.sums.net
     };
 
+    const grandLabel = showBothGroups
+        ? 'TỔNG CỘNG TOÀN BỘ PHẬN'
+        : (staffFilter !== 'ALL'
+            ? `TỔNG CỘNG (${escapeHtml(rows[0].staff.name)})`
+            : (officeRows.length > 0 ? 'TỔNG CỘNG BỘ PHẬN VĂN PHÒNG' : 'TỔNG CỘNG BỘ PHẬN KỸ THUẬT'));
+
     document.getElementById('payrollBody').innerHTML = g1.html + g2.html + `
         <tr class="grandtotal-row">
-            <td colspan="6">TỔNG CỘNG TOÀN BỘ PHẬN</td>
+            <td colspan="6">${grandLabel}</td>
             <td class="num">${formatMoney(tot.time)}</td>
             <td></td>
             <td class="num">${formatMoney(tot.ot)}</td>
