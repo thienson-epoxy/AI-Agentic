@@ -2021,11 +2021,39 @@
             </div>
             <div class="form-group">
                 <label style="display:flex;align-items:center;gap:10px;font-weight:700;">
-                    <input type="checkbox" id="stActive" style="width:20px;height:20px;" checked>
-                    <span>Đang làm việc (Bỏ tích để đóng băng — giữ nguyên lịch sử)</span>
+                    <input type="checkbox" id="stActive" style="width:20px;height:20px;" checked onchange="toggleStaffInactiveMonthBox()">
+                    <span>Đang làm việc (Bỏ tích để ẩn từ tháng ngừng làm việc — giữ nguyên lịch sử)</span>
                 </label>
             </div>
+            <div class="form-group hidden" id="stInactiveMonthWrap" style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;">
+                <label class="field-label" style="color:#b91c1c;">Tháng ngừng làm việc (Ẩn từ tháng):</label>
+                <input type="month" id="stInactiveFromMonth" class="input">
+                <div class="text-muted" style="font-size:0.78rem;margin-top:4px;line-height:1.45;">
+                    • Tháng chọn <b>không có phát sinh công/chi phí</b> ➔ ẩn ngay khỏi bảng lương, bảng chấm công.<br>
+                    • Tháng chọn <b>có phát sinh công/chi phí</b> ➔ vẫn giữ trong tháng đó và <b>tự động ẩn từ tháng tiếp theo</b>.
+                </div>
+            </div>
             <button class="btn btn-primary btn-block" onclick="saveStaffInfo()">💾 Lưu thông tin</button>
+        </div>
+    </div>
+
+    <!-- ===================== MODAL: CEO HIDE STAFF BY MONTH ===================== -->
+    <div class="modal-backdrop" id="modalHideStaff">
+        <div class="modal-sheet">
+            <div class="flex-between mb-2">
+                <h3 style="margin:0;font-size:1.05rem;color:#b91c1c;" id="hideStaffTitle">🚫 Ẩn nhân sự ngừng làm việc</h3>
+                <button class="btn btn-light btn-sm" onclick="closeModal('modalHideStaff')">Đóng</button>
+            </div>
+            <input type="hidden" id="hideStaffId">
+            <div class="form-group">
+                <label class="field-label">Chọn thời điểm (Tháng / Năm) ngừng làm việc tại Thiên Sơn:</label>
+                <input type="month" id="hideStaffMonth" class="input" onchange="updateHideStaffPreview()">
+            </div>
+            <div id="hideStaffPreviewBox" class="banner banner-info" style="margin-bottom:12px;font-size:0.83rem;line-height:1.5;"></div>
+            <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-light" style="flex:1;" onclick="closeModal('modalHideStaff')">Hủy</button>
+                <button type="button" class="btn btn-danger" style="flex:2;" onclick="confirmHideStaff()">🚫 Xác nhận ẩn nhân sự</button>
+            </div>
         </div>
     </div>
 
@@ -2427,6 +2455,7 @@ function normalizeStaffRecord(id, rec) {
         lunchFixed: Number(rec.lunchFixed !== undefined ? rec.lunchFixed : (def.lunchFixed || 0)),
         pin: String(rec.pin || def.pin || '1111'),
         active: rec.active !== false,
+        inactiveFromMonth: rec.inactiveFromMonth || '',
         order: rec.order !== undefined ? rec.order : (def.order || 50)
     };
 }
@@ -2435,6 +2464,71 @@ function getSortedStaff(deptFilter = 'ALL', includeInactive = false) {
     return Object.values(state.staff)
         .filter(s => (includeInactive || s.active !== false) && (deptFilter === 'ALL' || s.dept === deptFilter))
         .sort((a, b) => (a.order || 50) - (b.order || 50) || a.name.localeCompare(b.name, 'vi'));
+}
+
+function formatMonthVN(monthStr) {
+    if (!monthStr || !/^\d{4}-\d{2}$/.test(monthStr)) return monthStr || '';
+    const [y, m] = monthStr.split('-');
+    return `T${m}/${y}`;
+}
+
+function nextMonthStr(monthStr) {
+    if (!monthStr || !/^\d{4}-\d{2}$/.test(monthStr)) return '';
+    let [y, m] = monthStr.split('-').map(Number);
+    m += 1;
+    if (m > 12) { m = 1; y += 1; }
+    return `${y}-${pad2(m)}`;
+}
+
+function staffHasMonthActivity(staffId, monthStr) {
+    if (!staffId || !monthStr) return false;
+    const hasAtt = Object.values(state.attendance || {}).some(a => {
+        if (!a || a.staffId !== staffId || !a.date || !a.date.startsWith(monthStr)) return false;
+        if (a.status === 'rejected') return false;
+        const wt = resolveWorkType(a);
+        return Number(a.workDays || 0) > 0 || Number(a.otHours || 0) > 0 || ['full', 'half', 'standby', 'paid_leave', 'paid_holiday'].includes(wt);
+    });
+    if (hasAtt) return true;
+
+    const hasExp = Object.values(state.expenses || {}).some(e =>
+        e && e.staffId === staffId && e.date && e.date.startsWith(monthStr) && e.status !== 'rejected' && Number(e.amount || 0) > 0
+    );
+    if (hasExp) return true;
+
+    const hasAdv = Object.values(state.advances || {}).some(adv =>
+        adv && adv.staffId === staffId && adv.date && adv.date.startsWith(monthStr) && resolveAdvanceStatus(adv) !== 'rejected' && Number(adv.amount || 0) > 0
+    );
+    if (hasAdv) return true;
+
+    const b = state.bonuses && state.bonuses[`${monthStr}_${staffId}`];
+    if (b && (Number(b.bonus || 0) !== 0 || Number(b.penalty || 0) !== 0)) return true;
+
+    return false;
+}
+
+function isStaffVisibleInMonth(s, monthStr) {
+    if (!s) return false;
+    const m = monthStr || getVNMonthStr();
+    const stopM = s.inactiveFromMonth || '';
+    if (stopM) {
+        if (m < stopM) return true;
+        if (m === stopM) return staffHasMonthActivity(s.id, m);
+        return false; // Từ tháng tiếp theo trở đi luôn ẩn
+    }
+    if (s.active === false) return staffHasMonthActivity(s.id, m);
+    return true;
+}
+
+function isStaffVisibleForLogin(s) {
+    if (!s) return false;
+    const curM = getVNMonthStr();
+    if (s.inactiveFromMonth && curM >= s.inactiveFromMonth) return false;
+    if (!s.inactiveFromMonth && s.active === false) return false;
+    return true;
+}
+
+function getSortedStaffForMonth(deptFilter = 'ALL', monthStr = getVNMonthStr()) {
+    return getSortedStaff(deptFilter, true).filter(s => isStaffVisibleInMonth(s, monthStr));
 }
 
 function resolveWorkType(rec) {
@@ -2748,8 +2842,8 @@ function renderLoginStaff() {
         `;
     }).join('');
 
-    document.getElementById('loginFieldGrid').innerHTML = renderCards(getSortedStaff('field'), false);
-    document.getElementById('loginOfficeGrid').innerHTML = renderCards(getSortedStaff('office'), true);
+    document.getElementById('loginFieldGrid').innerHTML = renderCards(getSortedStaff('field', true).filter(isStaffVisibleForLogin), false);
+    document.getElementById('loginOfficeGrid').innerHTML = renderCards(getSortedStaff('office', true).filter(isStaffVisibleForLogin), true);
 }
 
 function openPinStep(id, name) {
@@ -3655,7 +3749,7 @@ function countOfficeUnmarkedUpToToday(monthStr) {
     const daysInMonth = new Date(year, month, 0).getDate();
     const todayStr = getVNDateStr(0);
     const firstTwoSats = getFirstTwoSaturdays(year, month);
-    const officeStaff = getSortedStaff('office', false);
+    const officeStaff = getSortedStaffForMonth('office', monthStr);
     let unmarked = 0;
     for (let d = 1; d <= daysInMonth; d++) {
         const ds = `${year}-${pad2(month)}-${pad2(d)}`;
@@ -3784,16 +3878,16 @@ function renderCeoDashboard() {
 }
 
 function populateAdminStaffSelects() {
-    const allStaff = getSortedStaff('ALL', true);
-    const activeStaff = getSortedStaff('ALL', false);
+    const monthStr = (document.getElementById('adminMonthFilter') && document.getElementById('adminMonthFilter').value) || getVNMonthStr();
+    const visibleStaff = getSortedStaffForMonth('ALL', monthStr);
 
     const filterSel = document.getElementById('adminStaffFilter');
     const curVal = filterSel.value || 'ALL';
     filterSel.innerHTML = '<option value="ALL">Tất cả nhân sự</option>' +
-        allStaff.map(s => `<option value="${s.id}">${s.dept === 'office' ? '[VP] ' : '[KT] '}${escapeHtml(s.name)}${s.active === false ? ' (Đã nghỉ)' : ''}</option>`).join('');
-    filterSel.value = curVal;
+        visibleStaff.map(s => `<option value="${s.id}">${s.dept === 'office' ? '[VP] ' : '[KT] '}${escapeHtml(s.name)}${s.inactiveFromMonth ? ` (Nghỉ từ ${formatMonthVN(s.inactiveFromMonth)})` : (s.active === false ? ' (Đã nghỉ)' : '')}</option>`).join('');
+    filterSel.value = visibleStaff.some(s => s.id === curVal) ? curVal : 'ALL';
 
-    const opts = activeStaff.map(s => `<option value="${s.id}">${s.dept === 'office' ? '[VP] ' : '[KT] '}${escapeHtml(s.name)}</option>`).join('');
+    const opts = visibleStaff.map(s => `<option value="${s.id}">${s.dept === 'office' ? '[VP] ' : '[KT] '}${escapeHtml(s.name)}</option>`).join('');
     document.getElementById('advStaffId').innerHTML = opts;
     document.getElementById('manualStaffSelect').innerHTML = opts;
 }
@@ -3806,6 +3900,7 @@ function setAdminFilter(mode) {
 }
 
 function onAdminMonthChange() {
+    populateAdminStaffSelects();
     renderMonthLockUI();
     if (isCeo()) renderCeoDashboard();
     renderAdminApprovals();
@@ -4010,7 +4105,7 @@ function renderOfficeMatrix() {
         }
     }
 
-    let officeStaff = getSortedStaff('office', false);
+    let officeStaff = getSortedStaffForMonth('office', monthStr);
     if (staffFilter !== 'ALL') officeStaff = officeStaff.filter(s => s.id === staffFilter);
 
     const showOffice = (deptFilter === 'ALL' || deptFilter === 'office') && officeStaff.length > 0;
@@ -4082,7 +4177,7 @@ function renderFieldMatrix() {
     const deptFilter = document.getElementById('adminDeptFilter') ? document.getElementById('adminDeptFilter').value : 'ALL';
     const staffFilter = document.getElementById('adminStaffFilter') ? document.getElementById('adminStaffFilter').value : 'ALL';
 
-    let fieldStaff = getSortedStaff('field', false);
+    let fieldStaff = getSortedStaffForMonth('field', monthStr);
     if (staffFilter !== 'ALL') fieldStaff = fieldStaff.filter(s => s.id === staffFilter);
 
     const showField = (deptFilter === 'ALL' || deptFilter === 'field') && fieldStaff.length > 0;
@@ -4231,7 +4326,7 @@ function autoFillOfficeMonth() {
     const [year, month] = monthStr.split('-').map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
     const firstTwoSats = getFirstTwoSaturdays(year, month);
-    const officeStaff = getSortedStaff('office', false);
+    const officeStaff = getSortedStaffForMonth('office', monthStr);
     if (!confirm(`Chấm đủ công (1) cho Thứ 2 – Thứ 6 và 2 ngày Thứ 7 đầu tiên (ngày ${firstTwoSats.join(' & ')}) trong Tháng ${pad2(month)}/${year} cho ${officeStaff.length} nhân sự Văn phòng? (Không ghi đè các ngày đã chấm, kể cả ngày đã đánh dấu 0 - Nghỉ không lương)`)) return;
 
     const updates = {};
@@ -4716,10 +4811,7 @@ function deleteAdvance(id) {
 /* ==================== PAYROLL CALCULATION & EXCEL EXPORT ==================== */
 function computeMonthlyPayroll(monthStr) {
     const officeStd = getOfficeStandardDays(monthStr);
-    const staffList = getSortedStaff('ALL', true).filter(s => {
-        if (s.active !== false) return true;
-        return Object.values(state.attendance).some(a => a.staffId === s.id && a.date.startsWith(monthStr));
-    });
+    const staffList = getSortedStaffForMonth('ALL', monthStr);
 
     return staffList.map(s => {
         let normalDays = 0, holidayWorkDays = 0, paidLeaveDays = 0, paidHolidayDays = 0, standbyDays = 0;
