@@ -5095,12 +5095,17 @@ function renderAdminSettings() {
 
     const renderList = (title, list) => `
         <div class="dept-heading" style="margin-top:8px;">${title}</div>
-        ${list.map(s => `
-            <div class="exp-item">
+        ${list.map(s => {
+            const isHidden = !!(s.inactiveFromMonth || s.active === false);
+            const statusBadge = s.inactiveFromMonth
+                ? `<span class="badge badge-locked">🚫 Nghỉ từ ${formatMonthVN(s.inactiveFromMonth)}</span>`
+                : (s.active === false ? '<span class="badge badge-locked">Đã nghỉ</span>' : '<span class="badge badge-approved">Đang làm</span>');
+            return `
+            <div class="exp-item" style="${isHidden ? 'opacity:0.78;background:#f8fafc;' : ''}">
                 <div>
                     <div style="font-weight:700;">
                         ${escapeHtml(s.name)} <span class="text-muted">(${escapeHtml(s.role)})</span>
-                        ${s.active === false ? '<span class="badge badge-locked">Đã nghỉ</span>' : '<span class="badge badge-approved">Đang làm</span>'}
+                        ${statusBadge}
                     </div>
                     <div class="text-muted">
                         Lương CB: <b>${formatMoney(s.dailyRate)}đ${s.payType === 'monthly' ? '/tháng' : '/ngày'}</b>
@@ -5110,9 +5115,14 @@ function renderAdminSettings() {
                         · PIN: <b>${ceo ? escapeHtml(s.pin) : '••••'}</b>
                     </div>
                 </div>
-                ${ceo ? `<button class="btn btn-outline btn-sm" onclick="openEditStaffModal('${s.id}')">Sửa</button>` : ''}
-            </div>
-        `).join('')}
+                ${ceo ? `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                    <button class="btn btn-outline btn-sm" onclick="openEditStaffModal('${s.id}')">Sửa</button>
+                    ${isHidden
+                        ? `<button class="btn btn-success btn-sm" onclick="restoreStaff('${s.id}')">✅ Mở lại</button>`
+                        : `<button class="btn btn-danger btn-sm" onclick="openHideStaffModal('${s.id}')">🚫 Ẩn / Nghỉ</button>`}
+                </div>` : ''}
+            </div>`;
+        }).join('')}
     `;
     document.getElementById('adminStaffList').innerHTML =
         renderList('🏢 I. Bộ phận Văn phòng', getSortedStaff('office', true)) +
@@ -5161,6 +5171,16 @@ function onStaffDeptChange() {
     document.getElementById('stPayType').value = dept === 'office' ? 'monthly' : 'daily';
 }
 
+function toggleStaffInactiveMonthBox() {
+    const isActive = document.getElementById('stActive').checked;
+    const wrap = document.getElementById('stInactiveMonthWrap');
+    const inp = document.getElementById('stInactiveFromMonth');
+    if (wrap) wrap.classList.toggle('hidden', isActive);
+    if (!isActive && inp && !inp.value) {
+        inp.value = (document.getElementById('adminMonthFilter') && document.getElementById('adminMonthFilter').value) || getVNMonthStr();
+    }
+}
+
 function openEditStaffModal(id) {
     if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền thêm/sửa nhân sự & mức lương!'); return; }
     if (id && state.staff[id]) {
@@ -5176,7 +5196,9 @@ function openEditStaffModal(id) {
         document.getElementById('stLunchPerDay').value = s.lunchPerDay || 0;
         document.getElementById('stLunchFixed').value = s.lunchFixed || 0;
         document.getElementById('stPin').value = s.pin || '1111';
-        document.getElementById('stActive').checked = s.active !== false;
+        const isWorking = !s.inactiveFromMonth && s.active !== false;
+        document.getElementById('stActive').checked = isWorking;
+        document.getElementById('stInactiveFromMonth').value = s.inactiveFromMonth || '';
     } else {
         document.getElementById('editStaffTitle').textContent = '➕ Thêm Nhân sự mới';
         document.getElementById('stId').value = '';
@@ -5190,7 +5212,9 @@ function openEditStaffModal(id) {
         document.getElementById('stLunchFixed').value = 0;
         document.getElementById('stPin').value = '1234';
         document.getElementById('stActive').checked = true;
+        document.getElementById('stInactiveFromMonth').value = '';
     }
+    toggleStaffInactiveMonthBox();
     openModal('modalEditStaff');
 }
 
@@ -5208,22 +5232,104 @@ function saveStaffInfo() {
     const lunchFixed = Number(document.getElementById('stLunchFixed').value) || 0;
     const pin = document.getElementById('stPin').value.trim();
     const active = document.getElementById('stActive').checked;
+    const inactiveFromMonth = active ? '' : (document.getElementById('stInactiveFromMonth').value || getVNMonthStr());
 
     if (!name || !/^\d{4}$/.test(pin)) { showToast('⚠️ Nhập tên đầy đủ và mã PIN 4 chữ số'); return; }
     if (!id) id = (dept === 'office' ? 'vp_' : 'ktv_') + Date.now();
 
     const prevOrder = (state.staff[id] && state.staff[id].order) || (dept === 'office' ? 9 : 50);
-    const payload = { id, name, role: role || (dept === 'office' ? 'Văn phòng' : 'KTV'), dept, payType, dailyRate, standardDays: payType === 'monthly' ? 25 : 30, bhxh, lunchPerDay, lunchFixed, pin, active, order: prevOrder };
+    const payload = { id, name, role: role || (dept === 'office' ? 'Văn phòng' : 'KTV'), dept, payType, dailyRate, standardDays: payType === 'monthly' ? 25 : 30, bhxh, lunchPerDay, lunchFixed, pin, active, inactiveFromMonth, order: prevOrder };
     state.staff[id] = payload;
     dbSet(`staff/${id}`, payload).then(() => {
-        logAudit(isNew ? 'ADD_STAFF' : 'EDIT_STAFF', `${isNew ? 'Thêm' : 'Cập nhật'} nhân sự: ${name} — Lương CB ${formatMoney(dailyRate)}đ, BHXH ${formatMoney(bhxh)}đ`, getVNMonthStr());
+        const statusNote = inactiveFromMonth ? `, Ngừng làm từ ${formatMonthVN(inactiveFromMonth)}` : '';
+        logAudit(isNew ? 'ADD_STAFF' : 'EDIT_STAFF', `${isNew ? 'Thêm' : 'Cập nhật'} nhân sự: ${name} — Lương CB ${formatMoney(dailyRate)}đ, BHXH ${formatMoney(bhxh)}đ${statusNote}`, getVNMonthStr());
         closeModal('modalEditStaff');
         showToast('✅ Đã lưu thông tin nhân sự');
         populateAdminStaffSelects();
         renderAdminSettings();
         renderOfficeMatrix();
+        renderFieldMatrix();
         renderPayrollTable();
         renderCeoDashboard();
+        renderLoginStaff();
+    });
+}
+
+function openHideStaffModal(id) {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền ẩn nhân sự ngừng làm việc!'); return; }
+    const s = state.staff[id];
+    if (!s) return;
+    document.getElementById('hideStaffId').value = id;
+    document.getElementById('hideStaffTitle').textContent = `🚫 Ẩn nhân sự: ${s.name}`;
+    const defaultM = s.inactiveFromMonth || (document.getElementById('adminMonthFilter') && document.getElementById('adminMonthFilter').value) || getVNMonthStr();
+    document.getElementById('hideStaffMonth').value = defaultM;
+    updateHideStaffPreview();
+    openModal('modalHideStaff');
+}
+
+function updateHideStaffPreview() {
+    const id = document.getElementById('hideStaffId').value;
+    const m = document.getElementById('hideStaffMonth').value || getVNMonthStr();
+    const s = state.staff[id];
+    const box = document.getElementById('hideStaffPreviewBox');
+    if (!s || !box) return;
+    const hasAct = staffHasMonthActivity(id, m);
+    const nextM = nextMonthStr(m);
+    if (hasAct) {
+        box.className = 'banner banner-warn';
+        box.innerHTML = `📌 <b>${escapeHtml(s.name)}</b> <b>ĐÃ CÓ phát sinh công/chi phí</b> trong <b>${formatMonthVN(m)}</b>:<br>` +
+            `• Trong <b>${formatMonthVN(m)}</b>: <b>Vẫn hiển thị</b> đầy đủ trên bảng chấm công &amp; bảng lương để quyết toán.<br>` +
+            `• Từ <b>${formatMonthVN(nextM)}</b> trở đi: <b>Tự động ẩn toàn bộ</b> khỏi bảng chấm công, bảng lương &amp; xuất Excel.`;
+    } else {
+        box.className = 'banner banner-info';
+        box.innerHTML = `✅ <b>${escapeHtml(s.name)}</b> <b>KHÔNG có phát sinh công/chi phí</b> nào trong <b>${formatMonthVN(m)}</b>:<br>` +
+            `• <b>Ẩn ngay lập tức</b> khỏi bảng chấm công, bảng lương &amp; xuất Excel từ <b>${formatMonthVN(m)}</b> trở đi.<br>` +
+            `• Lịch sử các tháng trước <b>${formatMonthVN(m)}</b> vẫn được bảo toàn nguyên vẹn.`;
+    }
+}
+
+function confirmHideStaff() {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền ẩn nhân sự!'); return; }
+    const id = document.getElementById('hideStaffId').value;
+    const m = document.getElementById('hideStaffMonth').value;
+    const s = state.staff[id];
+    if (!s || !/^\d{4}-\d{2}$/.test(m || '')) { showToast('⚠️ Vui lòng chọn tháng/năm ngừng làm việc'); return; }
+    s.active = false;
+    s.inactiveFromMonth = m;
+    dbUpdate(`staff/${id}`, { active: false, inactiveFromMonth: m }).then(() => {
+        const hasAct = staffHasMonthActivity(id, m);
+        logAudit('HIDE_STAFF', `Ẩn nhân sự ${s.name} từ ${formatMonthVN(m)} (${hasAct ? 'có phát sinh tháng này → ẩn từ ' + formatMonthVN(nextMonthStr(m)) : 'ẩn ngay từ ' + formatMonthVN(m)})`, m);
+        closeModal('modalHideStaff');
+        showToast(hasAct
+            ? `✅ Đã đánh dấu ${s.name} nghỉ từ ${formatMonthVN(m)} (tự ẩn từ ${formatMonthVN(nextMonthStr(m))})`
+            : `✅ Đã ẩn ${s.name} khỏi bảng công & lương từ ${formatMonthVN(m)}`);
+        populateAdminStaffSelects();
+        renderAdminSettings();
+        renderOfficeMatrix();
+        renderFieldMatrix();
+        renderPayrollTable();
+        renderCeoDashboard();
+        renderLoginStaff();
+    });
+}
+
+function restoreStaff(id) {
+    if (!isCeo()) { showToast('⛔ Chỉ Giám đốc mới có quyền khôi phục nhân sự!'); return; }
+    const s = state.staff[id];
+    if (!s) return;
+    if (!confirm(`Khôi phục trạng thái ĐANG LÀM VIỆC cho ${s.name}?`)) return;
+    s.active = true;
+    s.inactiveFromMonth = '';
+    dbUpdate(`staff/${id}`, { active: true, inactiveFromMonth: '' }).then(() => {
+        logAudit('RESTORE_STAFF', `Khôi phục nhân sự ${s.name} về trạng thái Đang làm việc`, getVNMonthStr());
+        showToast(`✅ Đã khôi phục ${s.name} hoạt động trở lại`);
+        populateAdminStaffSelects();
+        renderAdminSettings();
+        renderOfficeMatrix();
+        renderFieldMatrix();
+        renderPayrollTable();
+        renderCeoDashboard();
+        renderLoginStaff();
     });
 }
 
