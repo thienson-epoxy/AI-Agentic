@@ -1156,8 +1156,6 @@
         @media (max-width: 720px) { .ceo-kpi-grid { grid-template-columns: 1fr; } }
         .audit-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
         .audit-row:last-child { border-bottom: none; }
-        .ceo-login-btn { width: 100%; padding: 13px; margin-top: 10px; border-radius: 12px; border: 2px solid #f59e0b; background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #92400e; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
-        .ceo-login-btn:hover { filter: brightness(0.97); }
         .sec-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1.5px solid #e2e8f0; }
         .sec-heading-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
         .sec-icon { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #ffffff; box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14); }
@@ -1234,10 +1232,30 @@
             .payslip-row { font-size: 0.83rem; padding: 5px 0; }
             .my-day-grid { gap: 3px; }
             .my-day-cell { padding: 4px 1px; font-size: 0.69rem; border-radius: 7px; }
-            .staff-grid { gap: 8px; }
-            .staff-btn { padding: 12px 8px; border-radius: 13px; }
-            .staff-avatar { width: 40px; height: 40px; font-size: 0.95rem; margin-bottom: 6px; }
-            .staff-name { font-size: 0.88rem; }
+            #viewLogin { padding: 8px 10px 18px; }
+            .login-hero { padding: 4px 4px 2px; }
+            .login-hero h1 { font-size: 1.05rem; }
+            .dept-heading { font-size: 0.72rem; margin: 10px 2px 6px; padding-left: 7px; }
+            .dept-heading.dept-portal { margin-top: 11px; }
+            .staff-grid { gap: 7px; }
+            .staff-btn { padding: 8px 8px; gap: 8px; border-radius: 11px; }
+            .staff-avatar { width: 32px; height: 32px; border-radius: 9px; font-size: 0.78rem; }
+            .staff-name { font-size: 0.83rem; line-height: 1.2; }
+            .staff-role { font-size: 0.69rem; margin-top: 1px; }
+            .portal-grid { gap: 7px; }
+            .portal-btn { padding: 8px 9px; gap: 8px; border-radius: 11px; }
+            .portal-btn-icon { width: 30px; height: 30px; border-radius: 8px; font-size: 1rem; }
+            .portal-btn-title { font-size: 0.83rem; }
+            .portal-btn-sub { font-size: 0.67rem; }
+        }
+        @media (max-width: 390px) {
+            .staff-btn { padding: 7px 7px; gap: 6px; }
+            .staff-avatar { width: 29px; height: 29px; font-size: 0.72rem; border-radius: 8px; }
+            .staff-name { font-size: 0.78rem; }
+            .portal-btn { padding: 7px 7px; gap: 6px; }
+            .portal-btn-icon { width: 28px; height: 28px; font-size: 0.92rem; }
+            .portal-btn-title { font-size: 0.79rem; }
+            .portal-btn-sub { font-size: 0.63rem; }
         }
     </style>
 </head>
@@ -1300,18 +1318,37 @@
         </div>
 
         <div id="stepSelectUser">
-            <div class="dept-heading">👷 Bộ phận Kỹ thuật công trình</div>
+            <div class="dept-heading">
+                <span>👷 Bộ phận Kỹ thuật công trình</span>
+                <span class="dept-count" id="loginFieldCount"></span>
+            </div>
             <div class="staff-grid" id="loginFieldGrid"></div>
 
-            <div class="dept-heading">🏢 Bộ phận Văn phòng</div>
+            <div class="dept-heading dept-office">
+                <span>🏢 Bộ phận Văn phòng</span>
+                <span class="dept-count" id="loginOfficeCount"></span>
+            </div>
             <div class="staff-grid" id="loginOfficeGrid"></div>
 
-            <button class="admin-login-btn" onclick="openPinStep('ACCOUNTANT', 'Kế toán')">
-                📊 Cổng Kế toán (Duyệt công, Công VP & Bảng lương)
-            </button>
-            <button class="ceo-login-btn" onclick="openPinStep('CEO', 'Giám đốc / Quản trị')">
-                👑 Cổng Quản trị Giám đốc (Giám sát, Khóa sổ & Nhân sự)
-            </button>
+            <div class="dept-heading dept-portal">
+                <span>🔐 Cổng Quản trị</span>
+            </div>
+            <div class="portal-grid">
+                <button class="portal-btn admin-login-btn" onclick="openPinStep('ACCOUNTANT', 'Kế toán')">
+                    <span class="portal-btn-icon">📊</span>
+                    <span class="portal-btn-text">
+                        <span class="portal-btn-title">Kế toán</span>
+                        <span class="portal-btn-sub">Duyệt công &amp; Lương</span>
+                    </span>
+                </button>
+                <button class="portal-btn ceo-login-btn" onclick="openPinStep('CEO', 'Giám đốc / Quản trị')">
+                    <span class="portal-btn-icon">👑</span>
+                    <span class="portal-btn-text">
+                        <span class="portal-btn-title">Giám đốc</span>
+                        <span class="portal-btn-sub">Giám sát &amp; Nhân sự</span>
+                    </span>
+                </button>
+            </div>
         </div>
 
         <div id="stepEnterPin" class="card hidden" style="margin-top:16px;text-align:center;">
@@ -2982,16 +3019,26 @@ function renderLoginStaff() {
     const renderCards = (list, isOffice) => list.map(s => {
         const initials = s.name.trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
         return `
-            <button class="staff-btn" onclick="openPinStep('${s.id}', '${escapeHtml(s.name)}')">
+            <button class="staff-btn ${isOffice ? 'office-card' : ''}" onclick="openPinStep('${s.id}', '${escapeHtml(s.name)}')">
                 <div class="staff-avatar ${isOffice ? 'office' : ''}">${initials}</div>
-                <div class="staff-name">${escapeHtml(s.name)}</div>
-                <div class="staff-role">${escapeHtml(s.role)}</div>
+                <div class="staff-info">
+                    <div class="staff-name">${escapeHtml(s.name)}</div>
+                    <div class="staff-role">${escapeHtml(s.role)}</div>
+                </div>
             </button>
         `;
     }).join('');
 
-    document.getElementById('loginFieldGrid').innerHTML = renderCards(getSortedStaff('field', true).filter(isStaffVisibleForLogin), false);
-    document.getElementById('loginOfficeGrid').innerHTML = renderCards(getSortedStaff('office', true).filter(isStaffVisibleForLogin), true);
+    const fieldList = getSortedStaff('field', true).filter(isStaffVisibleForLogin);
+    const officeList = getSortedStaff('office', true).filter(isStaffVisibleForLogin);
+
+    document.getElementById('loginFieldGrid').innerHTML = renderCards(fieldList, false);
+    document.getElementById('loginOfficeGrid').innerHTML = renderCards(officeList, true);
+
+    const fieldCntEl = document.getElementById('loginFieldCount');
+    const officeCntEl = document.getElementById('loginOfficeCount');
+    if (fieldCntEl) fieldCntEl.textContent = `${fieldList.length} người`;
+    if (officeCntEl) officeCntEl.textContent = `${officeList.length} người`;
 }
 
 function openPinStep(id, name) {

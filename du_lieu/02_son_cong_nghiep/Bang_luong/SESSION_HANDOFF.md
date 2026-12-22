@@ -28,6 +28,7 @@
 ## 2. CÁC TÍNH NĂNG & CẢI TIẾN ĐÃ HOÀN THÀNH
 
 ### A. Giao diện & Trải nghiệm Mobile cho Kỹ thuật
+- **Màn hình chọn nhân sự (`#viewLogin`)**: Nâng cấp sang dạng **thẻ ngang gọn hiện đại (2 cột)** — Avatar bo góc mềm phân màu bộ phận (Xanh dương KT / Xanh ngọc VP) + Tên rõ nét & chức vụ, tiêu đề bộ phận có vạch màu và bộ đếm (`5 người`, `4 người`), gom **2 Cổng Quản trị (Kế toán & Giám đốc)** nằm cạnh nhau trên cùng 1 hàng (`.portal-grid`), rút ngắn >40% chiều dọc (hiển thị trọn vẹn trong 1 màn hình điện thoại & desktop không cần cuộn).
 - **Header & Thương hiệu**: Tiêu đề `THIÊN SƠN EPOXY - CÔNG NGHIỆP`, nhúng đúng logo gốc từ `du_lieu/00_dung_chung/logo-thien-son1.pdf` (`160×160` base64 PNG), xử lý `line-height` chống che mũ chữ tiếng Việt (`Ê`, `Ô`, `Ệ`).
 - **Thông báo gộp đầu trang (`.banner-combined`)**: 2 dòng gọn trên cùng 1 khung:
   - `ℹ️ Báo công hôm nay muộn nhất vào 12:00 ngày mai`
