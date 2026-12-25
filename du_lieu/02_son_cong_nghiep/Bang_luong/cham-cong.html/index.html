@@ -738,52 +738,71 @@
         .exp-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; flex-shrink: 0; }
         .exp-amount { font-size: 1.02rem; font-weight: 800; color: var(--primary-dark); }
 
-        /* Staff Sticky Top Segmented Tabs (tránh hoàn toàn badge Powered by Netlify ở góc dưới) */
+        /* Staff Sticky Top Tabs — 2 nút, 2 khung độc lập, màu sắc phân biệt rõ ràng */
         .tech-top-tabs {
             position: sticky;
             top: 62px;
             z-index: 44;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            background: rgba(226, 232, 240, 0.94);
+            gap: 10px;
+            background: rgba(241, 245, 249, 0.94);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            padding: 4px;
-            border-radius: 14px;
-            margin-bottom: 11px;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
-            border: 1px solid #cbd5e1;
+            padding: 6px 0 8px;
+            margin: -4px 0 6px;
         }
         .tech-top-tab-btn {
-            border: none;
-            background: transparent;
-            padding: 9px 8px;
-            border-radius: 10px;
+            border-radius: 13px;
+            padding: 10px 10px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
             font-size: 0.86rem;
-            font-weight: 700;
-            color: #475569;
+            font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
-            transition: background 0.16s, color 0.16s, box-shadow 0.16s, transform 0.1s;
+            transition: background 0.16s, color 0.16s, border-color 0.16s, box-shadow 0.16s, transform 0.12s;
             touch-action: manipulation;
         }
         .tech-top-tab-btn:active { transform: scale(0.98); }
         .tech-top-tab-btn .nav-icon { font-size: 1rem; line-height: 1; }
-        .tech-top-tab-btn.active {
+
+        /* Nút 1: Báo công & Chi phí (Tông Xanh dương) */
+        #navTechDaily {
             background: #ffffff;
-            color: var(--primary);
-            font-weight: 800;
-            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+            color: #1e40af;
+            border: 1.5px solid #93c5fd;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
         }
+        #navTechDaily:hover { background: #eff6ff; border-color: #3b82f6; }
+        #navTechDaily.active {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Nút 2: Lịch sử tháng (Tông Xanh lục bảo) */
+        #navTechHistory {
+            background: #ffffff;
+            color: #065f46;
+            border: 1.5px solid #6ee7b7;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.08);
+        }
+        #navTechHistory:hover { background: #ecfdf5; border-color: #10b981; }
+        #navTechHistory.active {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            border-color: #047857;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+        }
+
         @media (max-width: 520px) {
-            .tech-top-tabs { top: 52px; margin-bottom: 9px; padding: 3.5px; border-radius: 12px; gap: 5px; }
-            .tech-top-tab-btn { padding: 8px 6px; font-size: 0.81rem; gap: 5px; border-radius: 9px; }
-            .tech-top-tab-btn .nav-icon { font-size: 0.95rem; }
+            .tech-top-tabs { top: 50px; gap: 8px; padding: 5px 0 7px; margin: -2px 0 5px; }
+            .tech-top-tab-btn { padding: 9px 7px; font-size: 0.82rem; gap: 5px; border-radius: 11px; }
+            .tech-top-tab-btn .nav-icon { font-size: 0.96rem; }
         }
 
         /* Bottom Nav (Mobile) */
