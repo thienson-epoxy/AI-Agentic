@@ -1250,13 +1250,14 @@
             .container-narrow { padding: 10px; }
             .card { padding: 12px; border-radius: 14px; margin-bottom: 10px; }
             .card-title { font-size: 0.92rem; margin-bottom: 10px; gap: 6px; }
-            .sec-heading { gap: 6px; padding-bottom: 8px; margin-bottom: 10px; }
-            .sec-heading-left { gap: 7px; flex: 1; min-width: 0; }
-            .sec-icon { width: 26px; height: 26px; border-radius: 8px; }
-            .sec-icon svg { width: 15px; height: 15px; }
-            .sec-title { font-size: clamp(0.76rem, 3.45vw, 0.92rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .sec-heading .badge { font-size: 0.67rem; padding: 2px 7px; white-space: nowrap; flex-shrink: 0; }
-            #attStatusBadge { flex-shrink: 0; }
+            .sec-heading { gap: 6px; row-gap: 4px; flex-wrap: wrap; padding-bottom: 8px; margin-bottom: 10px; }
+            .sec-heading-left { gap: 6px; flex: 1 1 auto; min-width: 0; }
+            .sec-icon { width: 24px; height: 24px; border-radius: 7px; }
+            .sec-icon svg { width: 14px; height: 14px; }
+            .sec-title { font-size: clamp(0.78rem, 3.55vw, 0.92rem); white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+            .sec-date { white-space: nowrap; }
+            .sec-heading .badge { font-size: 0.66rem; padding: 2px 7px; white-space: nowrap; flex-shrink: 0; }
+            #attStatusBadge { flex-shrink: 0; margin-left: auto; }
             .day-switcher { gap: 8px; margin-bottom: 10px; }
             .day-card { padding: 9px 10px; border-radius: 13px; }
             .day-card-date { font-size: 0.94rem; margin: 2px 0 4px; }
@@ -1470,7 +1471,7 @@
                         <span class="sec-icon sec-icon-blue" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
                         </span>
-                        <span class="sec-title sec-title-blue">Chấm công ngày <span class="sec-date" id="lblSelectedDateShort"></span></span>
+                        <span class="sec-title sec-title-blue">Chấm công <span class="sec-date" id="lblSelectedDateShort"></span></span>
                     </div>
                     <span id="attStatusBadge"></span>
                 </div>
@@ -1619,7 +1620,7 @@
                         <span class="sec-icon sec-icon-amber" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2-3-2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>
                         </span>
-                        <span class="sec-title sec-title-amber">Chi phí mua ngoài ngày <span id="lblSelectedDateShort2"></span></span>
+                        <span class="sec-title sec-title-amber">Chi phí mua ngoài <span class="sec-date" id="lblSelectedDateShort2"></span></span>
                     </div>
                 </div>
                 <div id="techDayExpensesList"></div>
