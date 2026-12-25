@@ -28,6 +28,7 @@
 ## 2. CÁC TÍNH NĂNG & CẢI TIẾN ĐÃ HOÀN THÀNH
 
 ### A. Giao diện & Trải nghiệm Mobile cho Kỹ thuật
+- **Thanh chuyển Tab ghim trên đầu (`.tech-top-tabs` & `.admin-top-nav`)**: Chuyển nút `📝 Báo công & Chi phí` / `📅 Lịch sử tháng` lên dạng thanh viên thuốc ghim cố định ngay dưới Header (và bật cuộn ngang cho `.admin-top-nav` trên mobile), loại bỏ hoàn toàn thanh điều hướng sát đáy để **không bị logo `Powered by Netlify` góc dưới phải** hay thanh vuốt điện thoại che khuất nút.
 - **Màn hình chọn nhân sự (`#viewLogin`)**: Nâng cấp sang dạng **thẻ ngang gọn hiện đại (2 cột)** — Avatar bo góc mềm phân màu bộ phận (Xanh dương KT / Xanh ngọc VP) + Tên rõ nét & chức vụ, tiêu đề bộ phận có vạch màu và bộ đếm (`5 người`, `4 người`), gom **2 Cổng Quản trị (Kế toán & Giám đốc)** nằm cạnh nhau trên cùng 1 hàng (`.portal-grid`), rút ngắn >40% chiều dọc (hiển thị trọn vẹn trong 1 màn hình điện thoại & desktop không cần cuộn).
 - **Header & Thương hiệu**: Tiêu đề `THIÊN SƠN EPOXY - CÔNG NGHIỆP`, nhúng đúng logo gốc từ `du_lieu/00_dung_chung/logo-thien-son1.pdf` (`160×160` base64 PNG), xử lý `line-height` chống che mũ chữ tiếng Việt (`Ê`, `Ô`, `Ệ`).
 - **Thông báo gộp đầu trang (`.banner-combined`)**: 2 dòng gọn trên cùng 1 khung:
@@ -41,7 +42,7 @@
 
 ### B. Quản trị Kế toán & Giám đốc (Desktop)
 - **Bảng chấm công tháng**: Đầy đủ cả **I. Văn phòng** (`renderOfficeMatrix`) và **II. Kỹ thuật** (`renderFieldMatrix`), đồng bộ hoàn toàn với bộ lọc Bộ phận (`#adminDeptFilter`) & Nhân sự (`#adminStaffFilter`) qua `onAdminFilterChange()`.
-- **Bảng lương tổng hợp 1 màn hình (`#payrollTable`)**: Giữ 1 dòng cho 11 tiêu đề ngắn, chỉ tách 2 dòng cho 4 cột hẹp (`Công/chuẩn`, `Công/thực tế`, `Chờ việc/(120.000đ)`, `Chi phí/duyệt`), xuất Excel 4 sheet.
+- **Bảng lương tổng hợp 1 màn hình (`#payrollTable`)**: Giữ 1 dòng cho 11 tiêu đề ngắn, chỉ tách 2 dòng cho 4 cột hẹp (`Công/chuẩn`, `Công/thực tế`, `Chờ việc/(100.000đ)`, `Chi phí/duyệt`), xuất Excel 4 sheet. Chế độ hỗ trợ nghỉ chờ việc đồng bộ toàn hệ thống = **100.000đ/ngày** (`STANDBY_ALLOWANCE = 100000`).
 - **Phân quyền 3 cấp (`STAFF` / `ACCOUNTANT` / `CEO`)**: Khóa sổ tháng, Audit Log, Tạm ứng 3 bước (`pending` ➔ `approved` bởi CEO ➔ `disbursed` bởi KT/CEO; bảng lương chỉ trừ `disbursed`).
 - **Ẩn nhân sự ngừng làm việc theo Tháng/Năm (chỉ Cổng Giám đốc)**:
   - Trường `inactiveFromMonth` (`YYYY-MM`) + bộ hàm `staffHasMonthActivity()`, `isStaffVisibleInMonth()`, `isStaffVisibleForLogin()`, `getSortedStaffForMonth()`.

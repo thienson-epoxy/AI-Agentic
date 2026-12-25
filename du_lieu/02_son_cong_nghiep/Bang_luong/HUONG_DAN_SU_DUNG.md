@@ -19,10 +19,10 @@
 ### II. Bộ phận Kỹ thuật công trình (Lương ngày)
 | Họ và tên | Chức vụ | Lương CB / ngày | Hỗ trợ chờ việc | BHXH (10.5%) | Mã PIN |
 |---|---|---:|---:|---:|:---:|
-| **Mạch Văn Khanh** | KTV | 650.000đ | 120.000đ/ngày duyệt | 557.550đ | `1111` |
-| **Lê Ngọc Hường** | KTV | 600.000đ | 120.000đ/ngày duyệt | 557.550đ | `2222` |
-| **Ngân Văn Tuấn** | KTV | 500.000đ | 120.000đ/ngày duyệt | 557.550đ | `3333` |
-| **Mạch Văn Khải** | KTV | 650.000đ | 120.000đ/ngày duyệt | 557.550đ | `4444` |
+| **Mạch Văn Khanh** | KTV | 650.000đ | 100.000đ/ngày duyệt | 557.550đ | `1111` |
+| **Lê Ngọc Hường** | KTV | 600.000đ | 100.000đ/ngày duyệt | 557.550đ | `2222` |
+| **Ngân Văn Tuấn** | KTV | 500.000đ | 100.000đ/ngày duyệt | 557.550đ | `3333` |
+| **Mạch Văn Khải** | KTV | 650.000đ | 100.000đ/ngày duyệt | 557.550đ | `4444` |
 
 ### III. Cổng Kế toán / Quản trị (Ưu tiên Máy tính)
 - **Tài khoản:** `Kế toán / Quản trị` — Mã PIN mặc định: **`9999`** *(nên đổi trong tab Cài đặt sau khi triển khai)*.
@@ -36,7 +36,7 @@
    - Báo công & báo chi phí muộn nhất **12:00 trưa ngày hôm sau** (theo giờ máy chủ).
    - **Không chấm công** (hoặc quá 12:00 trưa) = **Nghỉ không lương, không hỗ trợ phí sinh hoạt**.
 3. **4 nút chấm công & Dải tăng ca 1 dòng**:
-   - `✅ Đủ công (1 ngày)` · `🌗 Nửa công (0.5 ngày)` · `⏳ Nghỉ chờ việc (Hỗ trợ 120k/người)` · `❌ Nghỉ phép (Không lương)`.
+   - `✅ Đủ công (1 ngày)` · `🌗 Nửa công (0.5 ngày)` · `⏳ Nghỉ chờ việc (Hỗ trợ 100k/ngày)` · `❌ Nghỉ phép (Không lương)`.
    - Tăng ca chọn nhanh trên 1 dòng từ `0.5h` đến `4h` (chạm lại để bỏ chọn).
    - Chi phí mua ngoài: bấm **`➕ THÊM KHOẢN CHI PHÍ`**, chọn loại chi, nhập tiền, chụp ảnh hóa đơn.
 

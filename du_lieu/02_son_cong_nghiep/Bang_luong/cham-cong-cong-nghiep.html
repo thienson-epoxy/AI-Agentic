@@ -166,15 +166,15 @@
             padding: 16px 20px;
         }
 
-        /* Admin Desktop Top Nav */
+        /* Admin Top Nav (Desktop & Mobile — tránh bị badge góc dưới che nút) */
         .admin-top-nav {
             background: #ffffff;
             border-bottom: 1px solid var(--border);
             position: sticky;
-            top: 66px;
+            top: 62px;
             z-index: 45;
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-            display: none;
+            display: block;
         }
         .admin-top-nav-inner {
             max-width: 1640px;
@@ -183,7 +183,11 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
         }
+        .admin-top-nav-inner::-webkit-scrollbar { display: none; }
         .top-tab-btn {
             border: none;
             background: transparent;
@@ -196,6 +200,8 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
             transition: all 0.15s;
         }
         .top-tab-btn:hover { color: var(--primary); background: #f8fafc; }
@@ -212,10 +218,9 @@
             border-radius: 999px;
             font-weight: 800;
         }
+        .admin-bottom-nav { display: none !important; }
 
         @media (min-width: 900px) {
-            .admin-top-nav { display: block; }
-            .admin-bottom-nav { display: none !important; }
             .admin-two-col {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -237,6 +242,9 @@
         }
         @media (max-width: 899px) {
             .container-admin { padding: 12px; }
+            .admin-top-nav { top: 52px; }
+            .admin-top-nav-inner { padding: 0 8px; gap: 2px; }
+            .top-tab-btn { padding: 10px 12px; font-size: 0.82rem; gap: 5px; }
         }
 
         /* Cards */
@@ -729,6 +737,54 @@
         }
         .exp-thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; flex-shrink: 0; }
         .exp-amount { font-size: 1.02rem; font-weight: 800; color: var(--primary-dark); }
+
+        /* Staff Sticky Top Segmented Tabs (tránh hoàn toàn badge Powered by Netlify ở góc dưới) */
+        .tech-top-tabs {
+            position: sticky;
+            top: 62px;
+            z-index: 44;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: rgba(226, 232, 240, 0.94);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 4px;
+            border-radius: 14px;
+            margin-bottom: 11px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+            border: 1px solid #cbd5e1;
+        }
+        .tech-top-tab-btn {
+            border: none;
+            background: transparent;
+            padding: 9px 8px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.16s, color 0.16s, box-shadow 0.16s, transform 0.1s;
+            touch-action: manipulation;
+        }
+        .tech-top-tab-btn:active { transform: scale(0.98); }
+        .tech-top-tab-btn .nav-icon { font-size: 1rem; line-height: 1; }
+        .tech-top-tab-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            font-weight: 800;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+        }
+        @media (max-width: 520px) {
+            .tech-top-tabs { top: 52px; margin-bottom: 9px; padding: 3.5px; border-radius: 12px; gap: 5px; }
+            .tech-top-tab-btn { padding: 8px 6px; font-size: 0.81rem; gap: 5px; border-radius: 9px; }
+            .tech-top-tab-btn .nav-icon { font-size: 0.95rem; }
+        }
 
         /* Bottom Nav (Mobile) */
         .bottom-nav {
@@ -1378,6 +1434,18 @@
     <!-- ===================== VIEW 2: STAFF MOBILE PORTAL ===================== -->
     <main id="viewTech" class="container-narrow hidden">
 
+        <!-- STAFF STICKY TOP TABS (tránh bị badge Powered by Netlify che ở góc dưới) -->
+        <nav class="tech-top-tabs" aria-label="Chuyển mục chấm công và lịch sử">
+            <button type="button" class="tech-top-tab-btn active" id="navTechDaily" onclick="switchTechTab('daily')">
+                <span class="nav-icon">📝</span>
+                <span>Báo công &amp; Chi phí</span>
+            </button>
+            <button type="button" class="tech-top-tab-btn" id="navTechHistory" onclick="switchTechTab('history')">
+                <span class="nav-icon">📅</span>
+                <span>Lịch sử tháng</span>
+            </button>
+        </nav>
+
         <!-- STAFF TAB 1: DAILY REPORT -->
         <section id="techTabDaily">
             <div class="day-switcher">
@@ -1460,7 +1528,7 @@
                         <span class="big-icon">⏳</span>
                         <span class="work-opt-text">
                             <span class="work-opt-title" id="lblStandbyTitle">Nghỉ chờ việc</span>
-                            <small id="lblStandbySub">Hỗ trợ 120k/người</small>
+                            <small id="lblStandbySub">Hỗ trợ 100k/ngày</small>
                         </span>
                     </button>
                     <button type="button" class="work-opt" id="workOptUnpaid" onclick="setWorkType('unpaid')">
@@ -1624,18 +1692,6 @@
 
             <div id="techHistoryList"></div>
         </section>
-
-        <!-- STAFF BOTTOM NAV -->
-        <nav class="bottom-nav">
-            <button class="nav-item active" id="navTechDaily" onclick="switchTechTab('daily')">
-                <span class="nav-icon">📝</span>
-                <span>Báo công & Chi phí</span>
-            </button>
-            <button class="nav-item" id="navTechHistory" onclick="switchTechTab('history')">
-                <span class="nav-icon">📅</span>
-                <span>Lịch sử tháng</span>
-            </button>
-        </nav>
     </main>
 
     <!-- ===================== VIEW 3: ACCOUNTANT / ADMIN (DESKTOP-FIRST) ===================== -->
@@ -1758,7 +1814,7 @@
                         <b style="color:#166534;">1</b>: Đủ công (đã duyệt) &nbsp;|&nbsp;
                         <b style="color:#92400e;">0,5</b>: Nửa công &nbsp;|&nbsp;
                         <b style="color:#1d4ed8;">+Xh</b>: Số giờ tăng ca &nbsp;|&nbsp;
-                        <b style="color:#0369a1;">CV</b>: Nghỉ chờ việc (hỗ trợ 120.000đ) &nbsp;|&nbsp;
+                        <b style="color:#0369a1;">CV</b>: Nghỉ chờ việc (hỗ trợ 100.000đ) &nbsp;|&nbsp;
                         <b style="color:#dc2626;">0</b>: Nghỉ không lương &nbsp;|&nbsp;
                         <b style="color:#b45309;">⏳ (viền nét đứt)</b>: Đang chờ Kế toán duyệt (chưa cộng vào lương) &nbsp;|&nbsp;
                         <b>—</b>: Chưa chấm
@@ -1842,7 +1898,7 @@
                                 <th class="num">Lương TG</th>
                                 <th class="num">Giờ TC</th>
                                 <th class="num">Tiền TC</th>
-                                <th class="num th-wrap">Chờ việc<span class="th-sub">(120.000đ)</span></th>
+                                <th class="num th-wrap">Chờ việc<span class="th-sub">(100.000đ)</span></th>
                                 <th class="num">Ăn trưa</th>
                                 <th class="num th-wrap">Chi phí<br>duyệt</th>
                                 <th class="num">BHXH</th>
@@ -1865,7 +1921,7 @@
                         <b>Lương CB</b>: Lương cơ bản (<i>/th</i>: theo tháng · <i>/ng</i>: theo ngày) &nbsp;|&nbsp;
                         <b>Lương TG</b>: Lương thời gian &nbsp;|&nbsp;
                         <b>TC</b>: Tăng ca (ngày thường ×1,5 · ngày lễ ×3) &nbsp;|&nbsp;
-                        <b>Chờ việc</b>: Nghỉ chờ thi công được hỗ trợ 120.000đ/ngày &nbsp;|&nbsp;
+                        <b>Chờ việc</b>: Nghỉ chờ thi công được hỗ trợ 100.000đ/ngày &nbsp;|&nbsp;
                         <b>BHXH</b>: Bảo hiểm xã hội (10,5%)
                     </div>
                 </div>
@@ -2052,7 +2108,7 @@
                 <select id="editAttWork" class="select">
                     <option value="full">✅ Đủ công (1 ngày)</option>
                     <option value="half">🌗 Nửa công (0,5 ngày)</option>
-                    <option value="standby">⏳ Nghỉ chờ việc (Hỗ trợ 120.000đ — KTV)</option>
+                    <option value="standby">⏳ Nghỉ chờ việc (Hỗ trợ 100.000đ — KTV)</option>
                     <option value="paid_leave">🟣 Nghỉ phép hưởng lương (P — Văn phòng)</option>
                     <option value="paid_holiday">🔵 Nghỉ lễ hưởng lương (L — Văn phòng)</option>
                     <option value="unpaid">❌ Nghỉ không lương (0)</option>
@@ -2270,7 +2326,7 @@ const FIREBASE_CONFIG = {
 const DB_ROOT = 'son_cong_nghiep/cham_cong_v1';
 const LOCAL_CACHE_KEY = 'TS_CN_CHAM_CONG_CACHE_V3';
 const SESSION_KEY = 'TS_CN_SESSION_V1';
-const STANDBY_ALLOWANCE = 120000;
+const STANDBY_ALLOWANCE = 100000;
 
 const DEFAULT_STAFF = {
     // I. BỘ PHẬN VĂN PHÒNG (bao gồm Trần Đại Vương theo chỉ đạo Boss)
@@ -3341,7 +3397,7 @@ function renderTechDaily(preserveForm = false) {
 
     // Tùy biến nhãn nút thứ 3 cho Văn phòng vs Kỹ thuật công trình
     document.getElementById('lblStandbyTitle').textContent = isOffice ? 'Nghỉ phép (P)' : 'Nghỉ chờ việc';
-    document.getElementById('lblStandbySub').textContent = isOffice ? 'Hưởng lương' : 'Hỗ trợ 120k/người';
+    document.getElementById('lblStandbySub').textContent = isOffice ? 'Hưởng lương' : 'Hỗ trợ 100k/ngày';
     document.getElementById('lblSiteName').textContent = isOffice ? 'Nơi làm việc / Công trình (nếu đi CT):' : 'Tên công trình đang làm:';
     const ruleEl = document.getElementById('lblNoCheckinRule');
     if (ruleEl) {
@@ -5054,7 +5110,7 @@ function computeMonthlyPayroll(monthStr) {
             if (Number(s.lunchPerDay || 0) > 0) lunchAllowance = (normalDays + holidayWorkDays) * Number(s.lunchPerDay);
             else if (Number(s.lunchFixed || 0) > 0) lunchAllowance = Number(s.lunchFixed);
         } else {
-            // Công thức Bộ phận Kỹ thuật công trình (khớp T11.2026 + hỗ trợ chờ việc 120k)
+            // Công thức Bộ phận Kỹ thuật công trình (khớp T11.2026 + hỗ trợ chờ việc 100k)
             salaryTime = (rate * normalDays) + (rate * holidayWorkDays * 2);
             salaryOt = (rate / 8 * normalOt * 1.5) + (rate / 8 * holidayOt * 3);
             standbyTotal = standbyDays * STANDBY_ALLOWANCE;
@@ -5192,7 +5248,7 @@ function exportExcelWorkbook() {
         ['CÔNG TY TNHH ĐẦU TƯ XÂY DỰNG THIÊN SƠN'],
         [`BẢNG LƯƠNG SƠN CÔNG NGHIỆP - THÁNG ${pad2(month)}/${year}`],
         [],
-        ['STT', 'Họ và tên', 'Bộ phận', 'Chức vụ', 'Lương CB', 'Công chuẩn', 'Công thực tế', 'Phép/Lễ hưởng lương', 'Lương thời gian', 'Giờ tăng ca', 'Tiền tăng ca', 'Ngày chờ việc', 'Hỗ trợ chờ việc (120.000đ)', 'Phụ cấp ăn trưa', 'Chi phí mua ngoài', 'Tổng thu nhập', 'BHXH (10,5%)', 'Tạm ứng', 'Thu nhập thực lĩnh']
+        ['STT', 'Họ và tên', 'Bộ phận', 'Chức vụ', 'Lương CB', 'Công chuẩn', 'Công thực tế', 'Phép/Lễ hưởng lương', 'Lương thời gian', 'Giờ tăng ca', 'Tiền tăng ca', 'Ngày chờ việc', 'Hỗ trợ chờ việc (100.000đ)', 'Phụ cấp ăn trưa', 'Chi phí mua ngoài', 'Tổng thu nhập', 'BHXH (10,5%)', 'Tạm ứng', 'Thu nhập thực lĩnh']
     ];
     const pushRows = (label, list) => {
         s1.push([label]);
@@ -5215,7 +5271,7 @@ function exportExcelWorkbook() {
     const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => i + 1);
     const s2 = [
         [`BẢNG CHẤM CÔNG - THÁNG ${pad2(month)}/${year}`],
-        ['Ký hiệu: 1 = Đủ công | 0,5 = Nửa công | P = Nghỉ phép hưởng lương | L = Nghỉ lễ | CV = Nghỉ chờ việc (120.000đ) | 0 = Nghỉ không lương'],
+        ['Ký hiệu: 1 = Đủ công | 0,5 = Nửa công | P = Nghỉ phép hưởng lương | L = Nghỉ lễ | CV = Nghỉ chờ việc (100.000đ) | 0 = Nghỉ không lương'],
         ['STT', 'Họ và tên', 'Bộ phận', ...dayHeaders, 'Tổng công đi làm', 'Phép/Lễ', 'Ngày chờ việc']
     ];
     rows.forEach((r, i) => {
