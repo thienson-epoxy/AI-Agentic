@@ -35,8 +35,9 @@
   - `ℹ️ Báo công hôm nay muộn nhất vào 12:00 ngày mai`
   - `⚠️ LƯU Ý: Không chấm công = Không lương.`
 - **Tách riêng 2 khu vực chấm công**:
-  - **Khu 1**: Tiêu đề icon chuyên nghiệp `Chấm công ngày Thứ ..., DD/MM` (ép gọn 1 dòng trên điện thoại) + 4 nút trạng thái gọn hiện đại (`.work-opt`) + **Báo giờ tăng ca** nằm trên **1 dòng 3 cột** (`Bắt đầu` | `Kết thúc` | `Tăng ca`), tính **số thực chính xác** (đã bỏ làm tròn 0,5h, bỏ nút Xóa tăng ca & chú thích thừa).
-  - **Khu 2**: Tên công trình (đã bỏ ghim KCN Đồng Văn) + Ghi chú + **Ảnh tại công trình** tách rõ **2 nút cạnh nhau**: `📷 Chụp ảnh` (`capture="environment"`) và `🖼️ Bộ sưu tập` (chọn ảnh trên máy, áp dụng đồng bộ cho cả Ảnh hóa đơn chi phí) + nút Gửi chấm công.
+  - **Khu 1**: Tiêu đề icon chuyên nghiệp `Chấm công Thứ ..., DD/MM` (chống bị badge `Chờ duyệt` che mất ngày trên mobile) + 4 nút trạng thái gọn hiện đại (`.work-opt`) + **Khóa thời điểm chấm công theo giờ máy chủ Firebase** (chặn ngày mai, khóa sau 12:00 hôm sau, `Đủ công` mở từ **17:00**, `Nửa công` mở từ **12:00**, `Chờ việc/Nghỉ phép` mở từ **07:00**, giờ kết thúc tăng ca không lớn hơn giờ hiện tại, chặn gửi khi mất mạng) + **Báo giờ tăng ca** nằm trên **1 dòng 3 cột** (`Bắt đầu` | `Kết thúc` | `Tăng ca`), tính **số thực chính xác**.
+  - **Khu 2 (`Thông tin công trình`)**: Tinh gọn bỏ mục Ảnh tại công trình không bắt buộc; chỉ giữ Tên công trình (bắt buộc khi đi làm) + Ghi chú công việc (bắt buộc nếu tăng ca > 4h) + nút Gửi chấm công có **Hộp thoại Xác nhận nhanh 1 chạm (`#modalConfirmAttendance`)** chống chấm nhầm ngày/trạng thái.
+  - **Chi phí mua ngoài (`#modalExpense`)**: **BẮT BUỘC đính kèm ảnh chứng từ** (phiếu thu, phiếu mua hàng, hóa đơn hoặc dụng cụ/thiết bị thực tế mua) với 2 nút `📷 Chụp ảnh` và `🖼️ Bộ sưu tập`.
 - **Sửa triệt để lỗi tự reset form (~30–60s)**: Tách bộ đếm ngược vào `updateTechDeadlineBanner()`, thêm cơ chế `techDailyDirty` + `preserveForm` chống ghi đè khi người dùng đang nhập dở.
 - **Lịch sử tháng & Bảng công cá nhân**: Hiển thị `💰 THỰC LĨNH` trên 1 dòng, rút gọn nhãn `Lương cơ bản`, cập nhật realtime theo công thức `computeMonthlyPayroll()`.
 
