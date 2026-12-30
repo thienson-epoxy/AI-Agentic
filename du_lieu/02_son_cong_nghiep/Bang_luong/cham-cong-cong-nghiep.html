@@ -635,6 +635,33 @@
         .work-opt.selected-unpaid .work-opt-title { color: #991b1b; }
         .work-opt.selected-unpaid small { color: #b91c1c; }
         .work-opt.selected-unpaid::after { background: #ef4444; }
+        .work-opt.is-time-locked {
+            opacity: 0.56;
+            background: #f1f5f9;
+            border-style: dashed;
+            border-color: #cbd5e1;
+            filter: grayscale(0.25);
+        }
+        .work-opt.is-time-locked small { color: #b45309; font-weight: 700; }
+        .confirm-summary-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 13px;
+            padding: 12px 14px;
+            margin: 10px 0 14px;
+        }
+        .confirm-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        .confirm-summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .confirm-summary-row span { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+        .confirm-summary-row b { color: var(--text); text-align: right; word-break: break-word; }
 
         /* Single-row OT selector (0.5h -> 4h on 1 row) */
         .ot-row {
@@ -1534,14 +1561,14 @@
                         <span class="big-icon">✅</span>
                         <span class="work-opt-text">
                             <span class="work-opt-title">Đủ công</span>
-                            <small>1 ngày công</small>
+                            <small id="lblFullSub">1 ngày công</small>
                         </span>
                     </button>
                     <button type="button" class="work-opt" id="workOptHalf" onclick="setWorkType('half')">
                         <span class="big-icon">🌗</span>
                         <span class="work-opt-text">
                             <span class="work-opt-title">Nửa công</span>
-                            <small>0.5 ngày công</small>
+                            <small id="lblHalfSub">0.5 ngày công</small>
                         </span>
                     </button>
                     <button type="button" class="work-opt" id="workOptStandby" onclick="setWorkType('standby')">
@@ -1555,7 +1582,7 @@
                         <span class="big-icon">❌</span>
                         <span class="work-opt-text">
                             <span class="work-opt-title">Nghỉ phép</span>
-                            <small>Không lương</small>
+                            <small id="lblUnpaidSub">Không lương</small>
                         </span>
                     </button>
                 </div>
@@ -1593,14 +1620,14 @@
                 </div>
             </div>
 
-            <!-- Khu 2: Thông tin công trình & Ảnh công trình -->
+            <!-- Khu 2: Thông tin công trình -->
             <div class="card">
                 <div class="sec-heading">
                     <div class="sec-heading-left">
                         <span class="sec-icon sec-icon-teal" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
                         </span>
-                        <span class="sec-title sec-title-teal">Thông tin &amp; Ảnh công trình</span>
+                        <span class="sec-title sec-title-teal">Thông tin công trình</span>
                     </div>
                 </div>
 
@@ -1612,19 +1639,6 @@
                 <div class="form-group">
                     <label class="field-label">Ghi chú công việc (không bắt buộc):</label>
                     <input type="text" id="inputAttNote" class="input" placeholder="Vd: Đổ lớp phủ, mài sàn...">
-                </div>
-
-                <div class="form-group">
-                    <label class="field-label">Ảnh tại công trình (không bắt buộc — tự nén nhẹ):</label>
-                    <input type="file" id="attPhotoCamInput" accept="image/*" capture="environment" class="hidden" onchange="markTechDailyDirty();handlePhotoUpload(this, 'att')">
-                    <input type="file" id="attPhotoInput" accept="image/*" class="hidden" onchange="markTechDailyDirty();handlePhotoUpload(this, 'att')">
-                    <div class="photo-actions-grid">
-                        <button type="button" class="photo-pick-btn cam" onclick="triggerPhoto('attPhotoCamInput')">📷 Chụp ảnh</button>
-                        <button type="button" class="photo-pick-btn gal" onclick="triggerPhoto('attPhotoInput')">🖼️ Bộ sưu tập</button>
-                    </div>
-                    <div id="attPhotoPrompt" class="text-muted" style="font-size:0.76rem;margin-top:5px;text-align:center;"></div>
-                    <img id="attPhotoPreview" class="photo-preview hidden" alt="Ảnh công trình">
-                    <button type="button" id="btnRemoveAttPhoto" class="btn btn-light btn-sm mt-2 hidden" onclick="clearPhoto('att')">Xóa ảnh này</button>
                 </div>
 
                 <button type="button" class="btn btn-success btn-block" id="btnSaveAttendance" onclick="saveTechAttendance()">
@@ -2062,7 +2076,8 @@
                 <input type="text" id="expDesc" class="input" placeholder="Vd: Đổ xăng đi CT Hải Dương / Mua lưỡi cắt">
             </div>
             <div class="form-group">
-                <label class="field-label">Ảnh hóa đơn / chứng từ <span id="lblPhotoReq" class="text-muted">(Khuyến khích chụp rõ)</span>:</label>
+                <label class="field-label">Ảnh chứng từ <span id="lblPhotoReq" style="color:var(--danger);font-weight:800;">(BẮT BUỘC)</span>:</label>
+                <div class="text-muted" style="font-size:0.76rem;margin:-2px 0 6px;">Chụp hoặc chọn ảnh phiếu thu, phiếu mua hàng, hóa đơn, hoặc dụng cụ/thiết bị thực tế mua.</div>
                 <input type="file" id="expPhotoCamInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
                 <input type="file" id="expPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
                 <div class="photo-actions-grid">
@@ -2070,10 +2085,26 @@
                     <button type="button" class="photo-pick-btn gal" onclick="triggerPhoto('expPhotoInput')">🖼️ Bộ sưu tập</button>
                 </div>
                 <div id="expPhotoPrompt" class="text-muted" style="font-size:0.76rem;margin-top:5px;text-align:center;"></div>
-                <img id="expPhotoPreview" class="photo-preview hidden" alt="Ảnh hóa đơn">
+                <img id="expPhotoPreview" class="photo-preview hidden" alt="Ảnh chứng từ">
                 <button type="button" id="btnRemoveExpPhoto" class="btn btn-light btn-sm mt-2 hidden" onclick="clearPhoto('exp')">Xóa ảnh</button>
             </div>
             <button type="button" class="btn btn-success btn-block" onclick="submitTechExpense()">💾 GỬI KHOẢN CHI PHÍ</button>
+        </div>
+    </div>
+
+    <!-- ===================== MODAL: CONFIRM ATTENDANCE (CHỐNG CHẤM NHẦM) ===================== -->
+    <div class="modal-backdrop" id="modalConfirmAttendance">
+        <div class="modal-sheet">
+            <div class="flex-between mb-2">
+                <h3 style="margin:0;font-size:1.06rem;color:var(--primary-dark);">✅ Xác nhận thông tin chấm công</h3>
+                <button type="button" class="btn btn-light btn-sm" onclick="closeModal('modalConfirmAttendance')">Đóng</button>
+            </div>
+            <div class="text-muted" style="font-size:0.83rem;">Vui lòng kiểm tra kỹ ngày và trạng thái trước khi gửi để tránh chấm nhầm:</div>
+            <div class="confirm-summary-box" id="confirmAttSummary"></div>
+            <div class="form-row-2">
+                <button type="button" class="btn btn-light btn-block" onclick="closeModal('modalConfirmAttendance')">✏️ Sửa lại</button>
+                <button type="button" class="btn btn-success btn-block" onclick="confirmSaveTechAttendance()">✅ Xác nhận gửi</button>
+            </div>
         </div>
     </div>
 
@@ -2365,13 +2396,14 @@ const DEFAULT_STAFF = {
 const DEFAULT_SETTINGS = {
     adminPin: '9999',
     ceoPin: '8888',
-    requireExpensePhoto: false,
+    requireExpensePhoto: true,
     officeStdDaysByMonth: {}, // e.g. { '2026-12': 24 }
     lockedMonths: {}          // e.g. { '2026-11': { lockedAt, lockedBy } }
 };
 
 let db = null;
 let serverOffsetMs = 0;
+let pendingAttPayload = null;
 let isConnected = false;
 
 let state = {
