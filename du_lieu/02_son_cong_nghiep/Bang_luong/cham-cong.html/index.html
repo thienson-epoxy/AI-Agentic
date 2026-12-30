@@ -635,6 +635,33 @@
         .work-opt.selected-unpaid .work-opt-title { color: #991b1b; }
         .work-opt.selected-unpaid small { color: #b91c1c; }
         .work-opt.selected-unpaid::after { background: #ef4444; }
+        .work-opt.is-time-locked {
+            opacity: 0.56;
+            background: #f1f5f9;
+            border-style: dashed;
+            border-color: #cbd5e1;
+            filter: grayscale(0.25);
+        }
+        .work-opt.is-time-locked small { color: #b45309; font-weight: 700; }
+        .confirm-summary-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 13px;
+            padding: 12px 14px;
+            margin: 10px 0 14px;
+        }
+        .confirm-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            font-size: 0.9rem;
+        }
+        .confirm-summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .confirm-summary-row span { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+        .confirm-summary-row b { color: var(--text); text-align: right; word-break: break-word; }
 
         /* Single-row OT selector (0.5h -> 4h on 1 row) */
         .ot-row {
@@ -1534,14 +1561,14 @@
                         <span class="big-icon">✅</span>
                         <span class="work-opt-text">
                             <span class="work-opt-title">Đủ công</span>
-                            <small>1 ngày công</small>
+                            <small id="lblFullSub">1 ngày công</small>
                         </span>
                     </button>
                     <button type="button" class="work-opt" id="workOptHalf" onclick="setWorkType('half')">
                         <span class="big-icon">🌗</span>
                         <span class="work-opt-text">
                             <span class="work-opt-title">Nửa công</span>
-                            <small>0.5 ngày công</small>
+                            <small id="lblHalfSub">0.5 ngày công</small>
                         </span>
                     </button>
                     <button type="button" class="work-opt" id="workOptStandby" onclick="setWorkType('standby')">
@@ -1555,7 +1582,7 @@
                         <span class="big-icon">❌</span>
                         <span class="work-opt-text">
                             <span class="work-opt-title">Nghỉ phép</span>
-                            <small>Không lương</small>
+                            <small id="lblUnpaidSub">Không lương</small>
                         </span>
                     </button>
                 </div>
@@ -1593,14 +1620,14 @@
                 </div>
             </div>
 
-            <!-- Khu 2: Thông tin công trình & Ảnh công trình -->
+            <!-- Khu 2: Thông tin công trình -->
             <div class="card">
                 <div class="sec-heading">
                     <div class="sec-heading-left">
                         <span class="sec-icon sec-icon-teal" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
                         </span>
-                        <span class="sec-title sec-title-teal">Thông tin &amp; Ảnh công trình</span>
+                        <span class="sec-title sec-title-teal">Thông tin công trình</span>
                     </div>
                 </div>
 
@@ -1612,19 +1639,6 @@
                 <div class="form-group">
                     <label class="field-label">Ghi chú công việc (không bắt buộc):</label>
                     <input type="text" id="inputAttNote" class="input" placeholder="Vd: Đổ lớp phủ, mài sàn...">
-                </div>
-
-                <div class="form-group">
-                    <label class="field-label">Ảnh tại công trình (không bắt buộc — tự nén nhẹ):</label>
-                    <input type="file" id="attPhotoCamInput" accept="image/*" capture="environment" class="hidden" onchange="markTechDailyDirty();handlePhotoUpload(this, 'att')">
-                    <input type="file" id="attPhotoInput" accept="image/*" class="hidden" onchange="markTechDailyDirty();handlePhotoUpload(this, 'att')">
-                    <div class="photo-actions-grid">
-                        <button type="button" class="photo-pick-btn cam" onclick="triggerPhoto('attPhotoCamInput')">📷 Chụp ảnh</button>
-                        <button type="button" class="photo-pick-btn gal" onclick="triggerPhoto('attPhotoInput')">🖼️ Bộ sưu tập</button>
-                    </div>
-                    <div id="attPhotoPrompt" class="text-muted" style="font-size:0.76rem;margin-top:5px;text-align:center;"></div>
-                    <img id="attPhotoPreview" class="photo-preview hidden" alt="Ảnh công trình">
-                    <button type="button" id="btnRemoveAttPhoto" class="btn btn-light btn-sm mt-2 hidden" onclick="clearPhoto('att')">Xóa ảnh này</button>
                 </div>
 
                 <button type="button" class="btn btn-success btn-block" id="btnSaveAttendance" onclick="saveTechAttendance()">
@@ -2062,7 +2076,8 @@
                 <input type="text" id="expDesc" class="input" placeholder="Vd: Đổ xăng đi CT Hải Dương / Mua lưỡi cắt">
             </div>
             <div class="form-group">
-                <label class="field-label">Ảnh hóa đơn / chứng từ <span id="lblPhotoReq" class="text-muted">(Khuyến khích chụp rõ)</span>:</label>
+                <label class="field-label">Ảnh chứng từ <span id="lblPhotoReq" style="color:var(--danger);font-weight:800;">(BẮT BUỘC)</span>:</label>
+                <div class="text-muted" style="font-size:0.76rem;margin:-2px 0 6px;">Chụp hoặc chọn ảnh phiếu thu, phiếu mua hàng, hóa đơn, hoặc dụng cụ/thiết bị thực tế mua.</div>
                 <input type="file" id="expPhotoCamInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
                 <input type="file" id="expPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'exp')">
                 <div class="photo-actions-grid">
@@ -2070,10 +2085,26 @@
                     <button type="button" class="photo-pick-btn gal" onclick="triggerPhoto('expPhotoInput')">🖼️ Bộ sưu tập</button>
                 </div>
                 <div id="expPhotoPrompt" class="text-muted" style="font-size:0.76rem;margin-top:5px;text-align:center;"></div>
-                <img id="expPhotoPreview" class="photo-preview hidden" alt="Ảnh hóa đơn">
+                <img id="expPhotoPreview" class="photo-preview hidden" alt="Ảnh chứng từ">
                 <button type="button" id="btnRemoveExpPhoto" class="btn btn-light btn-sm mt-2 hidden" onclick="clearPhoto('exp')">Xóa ảnh</button>
             </div>
             <button type="button" class="btn btn-success btn-block" onclick="submitTechExpense()">💾 GỬI KHOẢN CHI PHÍ</button>
+        </div>
+    </div>
+
+    <!-- ===================== MODAL: CONFIRM ATTENDANCE (CHỐNG CHẤM NHẦM) ===================== -->
+    <div class="modal-backdrop" id="modalConfirmAttendance">
+        <div class="modal-sheet">
+            <div class="flex-between mb-2">
+                <h3 style="margin:0;font-size:1.06rem;color:var(--primary-dark);">✅ Xác nhận thông tin chấm công</h3>
+                <button type="button" class="btn btn-light btn-sm" onclick="closeModal('modalConfirmAttendance')">Đóng</button>
+            </div>
+            <div class="text-muted" style="font-size:0.83rem;">Vui lòng kiểm tra kỹ ngày và trạng thái trước khi gửi để tránh chấm nhầm:</div>
+            <div class="confirm-summary-box" id="confirmAttSummary"></div>
+            <div class="form-row-2">
+                <button type="button" class="btn btn-light btn-block" onclick="closeModal('modalConfirmAttendance')">✏️ Sửa lại</button>
+                <button type="button" class="btn btn-success btn-block" onclick="confirmSaveTechAttendance()">✅ Xác nhận gửi</button>
+            </div>
         </div>
     </div>
 
@@ -2365,13 +2396,14 @@ const DEFAULT_STAFF = {
 const DEFAULT_SETTINGS = {
     adminPin: '9999',
     ceoPin: '8888',
-    requireExpensePhoto: false,
+    requireExpensePhoto: true,
     officeStdDaysByMonth: {}, // e.g. { '2026-12': 24 }
     lockedMonths: {}          // e.g. { '2026-11': { lockedAt, lockedBy } }
 };
 
 let db = null;
 let serverOffsetMs = 0;
+let pendingAttPayload = null;
 let isConnected = false;
 
 let state = {
@@ -2847,6 +2879,73 @@ function getDeadlineMsForDate(dateStr) {
 function isDateLockedForTech(dateStr) { return getServerNow().getTime() > getDeadlineMsForDate(dateStr); }
 function getRemainingMsForDate(dateStr) { return getDeadlineMsForDate(dateStr) - getServerNow().getTime(); }
 
+// Quy tắc thời điểm chấm công theo giờ máy chủ Firebase (UTC+7)
+const WORK_OPEN_MIN = { full: 17 * 60, half: 12 * 60, standby: 7 * 60, unpaid: 7 * 60 };
+
+function isFutureDateForTech(dateStr) {
+    return !!dateStr && dateStr > getVNDateStr(0);
+}
+
+function isNetworkReadyForCheckin() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+    return true;
+}
+
+function getWorkTypeTimeBlock(wt, dateStr) {
+    const todayStr = getVNDateStr(0);
+    if (!dateStr || dateStr > todayStr) {
+        return { blocked: true, reason: '⛔ Không được phép chấm công ngày tương lai!', shortTag: '🔒 Chưa đến ngày' };
+    }
+    if (dateStr < todayStr) {
+        return { blocked: false, reason: '', shortTag: '' };
+    }
+    const p = getVNParts(getServerNow());
+    const nowMin = p.hh * 60 + p.mm;
+    if (wt === 'full' && nowMin < WORK_OPEN_MIN.full) {
+        return {
+            blocked: true,
+            reason: `⏰ Chưa hết ca làm việc (hiện tại ${pad2(p.hh)}:${pad2(p.mm)}). Chỉ được chấm Đủ công từ 17:00 trở đi!`,
+            shortTag: '🔒 Mở sau 17:00'
+        };
+    }
+    if (wt === 'half' && nowMin < WORK_OPEN_MIN.half) {
+        return {
+            blocked: true,
+            reason: `⏰ Hiện tại mới ${pad2(p.hh)}:${pad2(p.mm)}. Chỉ được chấm Nửa công từ 12:00 trưa trở đi!`,
+            shortTag: '🔒 Mở sau 12:00'
+        };
+    }
+    if ((wt === 'standby' || wt === 'unpaid') && nowMin < WORK_OPEN_MIN.standby) {
+        return {
+            blocked: true,
+            reason: `⏰ Chỉ được chấm công từ 07:00 sáng trở đi (hiện tại ${pad2(p.hh)}:${pad2(p.mm)})!`,
+            shortTag: '🔒 Mở sau 07:00'
+        };
+    }
+    return { blocked: false, reason: '', shortTag: '' };
+}
+
+function checkOtEndNotFuture(otEnd, dateStr) {
+    if (!otEnd || !dateStr) return { ok: true };
+    const todayStr = getVNDateStr(0);
+    if (dateStr > todayStr) {
+        return { ok: false, error: 'Không được phép báo tăng ca cho ngày tương lai!' };
+    }
+    if (dateStr < todayStr) return { ok: true };
+    const parts = otEnd.split(':').map(Number);
+    if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) return { ok: true };
+    const endMin = parts[0] * 60 + parts[1];
+    const p = getVNParts(getServerNow());
+    const nowMin = p.hh * 60 + p.mm;
+    if (endMin > nowMin) {
+        return {
+            ok: false,
+            error: `Giờ kết thúc tăng ca (${otEnd}) chưa tới (hiện tại ${pad2(p.hh)}:${pad2(p.mm)}). Chỉ báo tăng ca sau khi đã làm xong!`
+        };
+    }
+    return { ok: true };
+}
+
 function formatDateVN(dateStr) {
     if (!dateStr) return '';
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -3309,11 +3408,14 @@ function clearPhoto(target) {
         attPhotoDataUrl = '';
         const elGal = document.getElementById('attPhotoInput');
         const elCam = document.getElementById('attPhotoCamInput');
+        const elPrev = document.getElementById('attPhotoPreview');
+        const elPrompt = document.getElementById('attPhotoPrompt');
+        const elRem = document.getElementById('btnRemoveAttPhoto');
         if (elGal) elGal.value = '';
         if (elCam) elCam.value = '';
-        document.getElementById('attPhotoPreview').classList.add('hidden');
-        document.getElementById('attPhotoPrompt').textContent = '';
-        document.getElementById('btnRemoveAttPhoto').classList.add('hidden');
+        if (elPrev) elPrev.classList.add('hidden');
+        if (elPrompt) elPrompt.textContent = '';
+        if (elRem) elRem.classList.add('hidden');
     } else {
         expPhotoDataUrl = '';
         const elGal = document.getElementById('expPhotoInput');
@@ -3408,6 +3510,7 @@ function updateTechDeadlineBanner() {
         btnAddExp.disabled = lockedByTime;
         btnAddExp.textContent = lockedByTime ? '🔒 ĐÃ QUÁ HẠN BÁO CHI PHÍ' : '➕ THÊM KHOẢN CHI PHÍ';
     }
+    updateWorkButtonsUI();
 }
 
 function renderTechDaily(preserveForm = false) {
@@ -3471,29 +3574,24 @@ function renderTechDaily(preserveForm = false) {
     if (shouldHydrateForm) {
         let wt = rec ? resolveWorkType(rec) : 'full';
         if (isOffice && wt === 'paid_leave') wt = 'standby'; // Map button 3 visually for Office
+        if (!rec && getWorkTypeTimeBlock(wt, activeDate).blocked) {
+            wt = '';
+        }
         selectedWorkType = wt;
         setAlarmTime('inputOtStartH', 'inputOtStartM', (!isOffice && rec && rec.otStart) ? rec.otStart : '');
         setAlarmTime('inputOtEndH', 'inputOtEndM', (!isOffice && rec && rec.otEnd) ? rec.otEnd : '');
         selectedOtVal = (!isOffice && rec && rec.otStart && rec.otEnd) ? calcOtHoursRounded(rec.otStart, rec.otEnd) : 0;
-        updateWorkButtonsUI();
         updateTechOtCalcUI();
 
         document.getElementById('inputSiteName').value = rec ? (rec.siteName || '') : '';
         document.getElementById('inputAttNote').value = rec ? (rec.note || '') : '';
 
-        if (rec && rec.photo) {
-            attPhotoDataUrl = rec.photo;
-            document.getElementById('attPhotoPreview').src = rec.photo;
-            document.getElementById('attPhotoPreview').classList.remove('hidden');
-            document.getElementById('attPhotoPrompt').textContent = '✅ Đã có ảnh';
-            document.getElementById('btnRemoveAttPhoto').classList.toggle('hidden', isLocked);
-        } else {
-            clearPhoto('att');
-        }
+        attPhotoDataUrl = (rec && rec.photo) ? rec.photo : '';
         techDailyDirty = false;
         techDailyLoadedSig = recSig;
     }
 
+    updateWorkButtonsUI();
     renderRecentSites();
 
     const btnSave = document.getElementById('btnSaveAttendance');
@@ -3556,6 +3654,13 @@ function officePunch(type) {
 }
 
 function setWorkType(wt) {
+    const activeDate = getSelectedTechDateStr();
+    const blk = getWorkTypeTimeBlock(wt, activeDate);
+    if (blk.blocked) {
+        showToast(blk.reason);
+        updateWorkButtonsUI();
+        return;
+    }
     markTechDailyDirty();
     selectedWorkType = wt;
     if (wt === 'standby' || wt === 'unpaid') {
@@ -3565,14 +3670,50 @@ function setWorkType(wt) {
 }
 
 function updateWorkButtonsUI() {
-    document.getElementById('workOptFull').className = 'work-opt' + (selectedWorkType === 'full' ? ' selected-full' : '');
-    document.getElementById('workOptHalf').className = 'work-opt' + (selectedWorkType === 'half' ? ' selected-half' : '');
-    document.getElementById('workOptStandby').className = 'work-opt' + (selectedWorkType === 'standby' ? ' selected-standby' : '');
-    document.getElementById('workOptUnpaid').className = 'work-opt' + (selectedWorkType === 'unpaid' ? ' selected-unpaid' : '');
+    const activeDate = getSelectedTechDateStr();
     const st = currentUser && state.staff[currentUser.id];
     const isOffice = st && st.dept === 'office';
+
+    const blkFull = getWorkTypeTimeBlock('full', activeDate);
+    const blkHalf = getWorkTypeTimeBlock('half', activeDate);
+    const blkStandby = getWorkTypeTimeBlock('standby', activeDate);
+    const blkUnpaid = getWorkTypeTimeBlock('unpaid', activeDate);
+
+    document.getElementById('workOptFull').className = 'work-opt'
+        + (selectedWorkType === 'full' ? ' selected-full' : '')
+        + (blkFull.blocked ? ' is-time-locked' : '');
+    document.getElementById('workOptHalf').className = 'work-opt'
+        + (selectedWorkType === 'half' ? ' selected-half' : '')
+        + (blkHalf.blocked ? ' is-time-locked' : '');
+    document.getElementById('workOptStandby').className = 'work-opt'
+        + (selectedWorkType === 'standby' ? ' selected-standby' : '')
+        + (blkStandby.blocked ? ' is-time-locked' : '');
+    document.getElementById('workOptUnpaid').className = 'work-opt'
+        + (selectedWorkType === 'unpaid' ? ' selected-unpaid' : '')
+        + (blkUnpaid.blocked ? ' is-time-locked' : '');
+
+    const elFullSub = document.getElementById('lblFullSub');
+    const elHalfSub = document.getElementById('lblHalfSub');
+    const elStandbySub = document.getElementById('lblStandbySub');
+    const elUnpaidSub = document.getElementById('lblUnpaidSub');
+    if (elFullSub) elFullSub.textContent = blkFull.blocked ? blkFull.shortTag : '1 ngày công';
+    if (elHalfSub) elHalfSub.textContent = blkHalf.blocked ? blkHalf.shortTag : '0.5 ngày công';
+    if (elStandbySub) elStandbySub.textContent = blkStandby.blocked ? blkStandby.shortTag : (isOffice ? 'Hưởng lương' : 'Hỗ trợ 100k/ngày');
+    if (elUnpaidSub) elUnpaidSub.textContent = blkUnpaid.blocked ? blkUnpaid.shortTag : 'Không lương';
+
     const showOt = !isOffice && (selectedWorkType === 'full' || selectedWorkType === 'half');
     document.getElementById('otSectionWrap').classList.toggle('hidden', !showOt);
+
+    const lblSite = document.getElementById('lblSiteName');
+    if (lblSite) {
+        if (isOffice) {
+            lblSite.textContent = 'Nơi làm việc / Công trình (nếu đi CT):';
+        } else if (selectedWorkType === 'full' || selectedWorkType === 'half') {
+            lblSite.innerHTML = 'Tên công trình đang làm <span style="color:var(--danger);">*</span>:';
+        } else {
+            lblSite.textContent = 'Tên công trình (không bắt buộc khi nghỉ):';
+        }
+    }
 }
 
 function onTechOtTimeChange() {
@@ -3609,11 +3750,18 @@ function updateTechOtCalcUI() {
         box.className = 'ot-result-box is-error';
         box.innerHTML = '<span class="ot-result-val">—</span><span class="ot-result-sub">Chưa đủ</span>';
         if (errEl) { errEl.textContent = `⚠️ ${res.error}`; errEl.classList.remove('hidden'); }
-    } else {
-        box.className = 'ot-result-box is-active';
-        box.innerHTML = `<span class="ot-result-val">${res.rounded} giờ</span><span class="ot-result-sub">${res.rawMinutes} phút</span>`;
-        if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+        return;
     }
+    const futChk = checkOtEndNotFuture(e, getSelectedTechDateStr());
+    if (!futChk.ok) {
+        box.className = 'ot-result-box is-error';
+        box.innerHTML = '<span class="ot-result-val">Chưa tới</span><span class="ot-result-sub">Giờ máy chủ</span>';
+        if (errEl) { errEl.textContent = `⏰ ${futChk.error}`; errEl.classList.remove('hidden'); }
+        return;
+    }
+    box.className = 'ot-result-box is-active';
+    box.innerHTML = `<span class="ot-result-val">${res.rounded} giờ</span><span class="ot-result-sub">${res.rawMinutes} phút</span>`;
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
 }
 
 function renderRecentSites() {
@@ -3622,9 +3770,17 @@ function renderRecentSites() {
 }
 
 function saveTechAttendance() {
+    if (!isNetworkReadyForCheckin()) {
+        showToast('📶 Cần kết nối mạng để xác thực giờ chấm công!');
+        return;
+    }
     const st = state.staff[currentUser.id] || {};
     const isOffice = st.dept === 'office';
     const dateStr = getSelectedTechDateStr();
+    if (isFutureDateForTech(dateStr)) {
+        showToast('⛔ Không được phép chấm công ngày tương lai!');
+        return;
+    }
     if (isMonthLocked(dateStr.slice(0, 7))) {
         showToast('🔒 Tháng này đã được Giám đốc khóa sổ!');
         return;
@@ -3638,6 +3794,16 @@ function saveTechAttendance() {
     const existing = state.attendance[key] || {};
     if (existing.status === 'approved') {
         showToast('Ngày này đã được Kế toán duyệt!');
+        return;
+    }
+    if (!selectedWorkType) {
+        showToast('⚠️ Vui lòng chọn trạng thái chấm công phù hợp!');
+        return;
+    }
+    const timeBlk = getWorkTypeTimeBlock(selectedWorkType, dateStr);
+    if (timeBlk.blocked) {
+        showToast(timeBlk.reason);
+        updateWorkButtonsUI();
         return;
     }
 
@@ -3654,12 +3820,23 @@ function saveTechAttendance() {
             showToast(`⚠️ ${otRes.error}`);
             return;
         }
+        const futChk = checkOtEndNotFuture(otEnd, dateStr);
+        if (!futChk.ok) {
+            showToast(`⏰ ${futChk.error}`);
+            updateTechOtCalcUI();
+            return;
+        }
         otHours = otRes.rounded;
     }
 
     if (!isOffice && workDays > 0 && !siteName) {
-        showToast('⚠️ Vui lòng nhập Tên công trình đang làm');
+        showToast('⚠️ Vui lòng nhập Tên công trình đang làm!');
         document.getElementById('inputSiteName').focus();
+        return;
+    }
+    if (otHours > 4 && !note) {
+        showToast('⚠️ Tăng ca trên 4 giờ cần nhập Ghi chú công việc để Kế toán duyệt!');
+        document.getElementById('inputAttNote').focus();
         return;
     }
 
@@ -3684,6 +3861,34 @@ function saveTechAttendance() {
         adminNote: ''
     };
 
+    // Mở hộp thoại Xác nhận nhanh 1 chạm chống chấm nhầm ngày / trạng thái
+    pendingAttPayload = { key, payload };
+    const isToday = dateStr === getVNDateStr(0);
+    const dayTag = isToday
+        ? '<span class="badge badge-field">Hôm nay</span>'
+        : '<span class="badge badge-pending">Hôm qua</span>';
+    const wtLabel = workTypeLabel(actualWorkType);
+    const otText = otHours > 0 ? `${otHours} giờ (${otStart} – ${otEnd})` : 'Không có';
+    document.getElementById('confirmAttSummary').innerHTML = `
+        <div class="confirm-summary-row"><span>Ngày chấm công</span><b>${formatDateVN(dateStr)} ${dayTag}</b></div>
+        <div class="confirm-summary-row"><span>Trạng thái</span><b>${wtLabel}</b></div>
+        ${(!isOffice && workDays > 0) ? `<div class="confirm-summary-row"><span>Tăng ca</span><b>${otText}</b></div>` : ''}
+        ${payload.siteName ? `<div class="confirm-summary-row"><span>Công trình</span><b>${escapeHtml(payload.siteName)}</b></div>` : ''}
+        ${payload.note ? `<div class="confirm-summary-row"><span>Ghi chú</span><b>${escapeHtml(payload.note)}</b></div>` : ''}
+    `;
+    openModal('modalConfirmAttendance');
+}
+
+function confirmSaveTechAttendance() {
+    if (!pendingAttPayload) return;
+    if (!isNetworkReadyForCheckin()) {
+        showToast('📶 Mất kết nối mạng! Vui lòng bật mạng rồi gửi lại.');
+        return;
+    }
+    const { key, payload } = pendingAttPayload;
+    payload.submittedAt = getServerNow().getTime();
+    pendingAttPayload = null;
+    closeModal('modalConfirmAttendance');
     state.attendance[key] = payload;
     dbSet(`attendance/${key}`, payload).then(() => {
         showToast('✅ Đã gửi chấm công! Chờ Kế toán duyệt.');
@@ -3717,13 +3922,16 @@ function renderTechDayExpenses(dateStr, lockedByTime) {
 function openAddExpenseModal() {
     const st = state.staff[currentUser.id] || {};
     const dateStr = getSelectedTechDateStr();
+    if (isFutureDateForTech(dateStr)) { showToast('⛔ Không được phép báo chi phí ngày tương lai!'); return; }
     if (st.dept !== 'office' && isDateLockedForTech(dateStr)) { showToast('⛔ Đã quá hạn 12:00 trưa!'); return; }
     document.getElementById('expAmount').value = '';
     document.getElementById('expDesc').value = '';
     clearPhoto('exp');
-    const req = !!state.settings.requireExpensePhoto;
-    document.getElementById('lblPhotoReq').textContent = req ? '(BẮT BUỘC chụp hóa đơn)' : '(Khuyến khích chụp rõ)';
-    document.getElementById('lblPhotoReq').style.color = req ? 'var(--danger)' : 'var(--muted)';
+    const lblReq = document.getElementById('lblPhotoReq');
+    if (lblReq) {
+        lblReq.textContent = '(BẮT BUỘC)';
+        lblReq.style.color = 'var(--danger)';
+    }
     openModal('modalExpense');
 }
 
@@ -3735,13 +3943,18 @@ function selectExpCat(btn) {
 function setExpAmount(val) { document.getElementById('expAmount').value = val; }
 
 function submitTechExpense() {
+    if (!isNetworkReadyForCheckin()) { showToast('📶 Cần kết nối mạng để gửi khoản chi phí!'); return; }
     const st = state.staff[currentUser.id] || {};
     const dateStr = getSelectedTechDateStr();
+    if (isFutureDateForTech(dateStr)) { showToast('⛔ Không được phép báo chi phí ngày tương lai!'); closeModal('modalExpense'); return; }
     if (st.dept !== 'office' && isDateLockedForTech(dateStr)) { showToast('⛔ Đã quá hạn 12:00 trưa!'); closeModal('modalExpense'); return; }
     const amount = Number(document.getElementById('expAmount').value);
     const desc = document.getElementById('expDesc').value.trim();
     if (!amount || amount <= 0) { showToast('⚠️ Vui lòng nhập số tiền hợp lệ'); return; }
-    if (state.settings.requireExpensePhoto && !expPhotoDataUrl) { showToast('📷 Quy định yêu cầu chụp ảnh hóa đơn!'); return; }
+    if (!expPhotoDataUrl) {
+        showToast('📷 Bắt buộc đính kèm ảnh chứng từ (phiếu thu, phiếu mua hàng, hóa đơn hoặc dụng cụ/thiết bị thực tế mua)!');
+        return;
+    }
 
     const id = `exp_${dateStr}_${currentUser.id}_${Date.now()}`;
     const payload = {
