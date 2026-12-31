@@ -118,5 +118,7 @@ de_xuat_hanh_dong:   <Đề xuất bước tiếp theo (chờ TS-TGD phê duyệ
 - **#02 (09/12/2026)** — **Phiếu & Form Khảo sát nhà xưởng chuẩn (Sơn Công Nghiệp)**: `du_lieu/02_son_cong_nghiep/01_khao_sat/PHIEU_KHAO_SAT_NHA_XUONG.md` & `du_lieu/02_son_cong_nghiep/01_khao_sat/khao-sat-nha-xuong.html` *(Đầu vào sạch 0đ/0 Token cho `TS-KTCN` ➔ `TS-KDCN`: nút thêm/bớt hạng mục, 2 ngưỡng `%` xử lý nền, 3 chế độ chủng loại sơn, nút chuyển sang Kinh doanh xuất `.json` & Thẻ bàn giao Zalo).*
 - **#03 (11/12/2026)** — **Lộ trình Tự động hóa 6 tháng Thiên Sơn Epoxy**: `du_lieu/00_dung_chung/LO_TRINH_TU_DONG_HOA_6_THANG.md` *(Bản đồ 3 chặng: Tháng 1–2 chuẩn hóa & sinh tiền 0đ ➔ Tháng 3–4 nhịp chốt sale 2–4–7 ngày, báo cáo Thứ 2 & hậu mãi ➔ Tháng 5–6 nâng cấp Cấp 3 MCP + n8n/Zalo OA khi quy trình đã mượt).*
 - **#04 (11/12/2026)** — **Agent Trợ lý Giám đốc & Hành chính nội bộ (`TS-TROLY`)**: `skills/TS-TROLY/SKILL.md` kết nối trực tiếp kho `du_lieu/04_tro_ly_noi_bo/` *(Quản lý lịch làm việc Boss, sổ đăng ký văn bản, mẫu Thông báo/Quyết định/Nội quy/Biên bản, ghi chú chỉ đạo; mọi văn bản mới đều ở trạng thái Nháp chờ Boss duyệt).*
+- **#05 (31/12/2026)** — **Nền tảng Studio Thiệp Lễ Tết Thiên Sơn Epoxy (0đ / 0 Token)**: `du_lieu/00_dung_chung/thiep_le_tet/studio-thiep-le-tet.html` & `README.md` *(Công cụ thiết kế & xuất ảnh PNG siêu nét 2x chạy offline trên trình duyệt, đã nhúng sẵn Logo chuẩn + 5 Presets lễ Tết: Tết Dương lịch, Tết Âm lịch, 30/4–1/5, Quốc khánh 2/9, Giỗ Tổ Hùng Vương 10/3 ÂL; hỗ trợ 3 khổ 4:5, 1:1, 16:9).*
+
 
 
