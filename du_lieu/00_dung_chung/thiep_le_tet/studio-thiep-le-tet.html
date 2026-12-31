@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Thiệp Lễ Tết — Thiên Sơn Epoxy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Montserrat:wght@700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      /* Studio UI */
+      --ui-bg: #0b1220;
+      --ui-panel: #111a2e;
+      --ui-border: rgba(255, 255, 255, 0.1);
+      --ui-text: #e2e8f0;
+      --ui-muted: #94a3b8;
+      --ui-accent: #00aeef;
+
+      /* Card Theme Defaults: Tết Dương Lịch 2027 (Modern Global Thiên Sơn) */
+      --bg-1: #041322;
+      --bg-2: #082742;
+      --bg-3: #0d3b5c;
+      --accent-primary: #f5d076;
+      --accent-secondary: #38bdf8;
+      --accent-glow: rgba(0, 174, 239, 0.35);
+      --gold-glow: rgba(245, 208, 118, 0.35);
+      --glass-bg: rgba(7, 26, 44, 0.66);
+      --glass-border: rgba(245, 208, 118, 0.38);
+      --title-grad: linear-gradient(135deg, #fff5d6 0%, #f5d076 42%, #d4a438 72%, #fff0c2 100%);
+      --pill-bg: rgba(56, 189, 248, 0.14);
+      --pill-border: rgba(56, 189, 248, 0.45);
+      --pill-text: #bae6fd;
+      --footer-bg: rgba(3, 14, 26, 0.82);
+      --card-w: 1080px;
+      --card-h: 1350px;
+      --preview-scale: 0.62;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ===== EXPORT MODE (for 1:1 headless capture) ===== */
+    body.export-mode {
+      background: transparent;
+      display: block;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body.export-mode .sidebar,
+    body.export-mode .preview-toolbar {
+      display: none !important;
+    }
+    body.export-mode .workspace {
+      padding: 0;
+      margin: 0;
+      display: block;
+      overflow: hidden;
+    }
+    body.export-mode .stage-scaler {
+      transform: none !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    /* ===== SIDEBAR CONTROLS ===== */
+    .sidebar {
+      width: 390px;
+      min-width: 390px;
+      background: var(--ui-panel);
+      border-right: 1px solid var(--ui-border);
+      padding: 20px;
+      overflow-y: auto;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+    .brand-bar img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 2px;
+    }
+    .brand-bar h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+    .brand-bar p {
+      font-size: 11.5px;
+      color: var(--ui-muted);
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--ui-border);
+      color: var(--ui-text);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(0, 174, 239, 0.25), rgba(245, 208, 118, 0.2));
+      border-color: #f5d076;
+      color: #fff;
+    }
+    .preset-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ratio-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .ratio-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--ui-border);
+      color: var(--ui-text);
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .ratio-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    .field input,
+    .field textarea {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #38bdf8;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--ui-border);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #00aeef, #0077b6);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 174, 239, 0.3);
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* ===== PREVIEW WORKSPACE ===== */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px;
+      overflow: auto;
+      background: radial-gradient(circle at top center, #13223b 0%, #070d19 75%);
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--ui-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--ui-border);
+    }
+
+    .stage-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .stage-scaler {
+      transform-origin: top center;
+      transform: scale(var(--preview-scale));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    /* =====================================================================
+       THE HOLIDAY CARD CANVAS (1080x1350 default, responsive to 1:1 & 16:9)
+       ===================================================================== */
+    #card-canvas {
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      background:
+        radial-gradient(ellipse 95% 60% at 50% 0%, var(--bg-3) 0%, transparent 72%),
+        radial-gradient(ellipse 80% 55% at 85% 22%, var(--accent-glow) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 50% at 15% 78%, var(--gold-glow) 0%, transparent 65%),
+        linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-1) 100%);
+      color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 58px 66px 46px;
+      user-select: none;
+    }
+
+    /* Theme overrides */
+    #card-canvas.theme-tet-am-lich {
+      --bg-1: #3b070e;
+      --bg-2: #6b0f1a;
+      --bg-3: #991b22;
+      --accent-primary: #fde08d;
+      --accent-secondary: #fbbf24;
+      --accent-glow: rgba(245, 158, 11, 0.32);
+      --gold-glow: rgba(253, 224, 141, 0.25);
+      --glass-bg: rgba(58, 8, 16, 0.68);
+      --glass-border: rgba(253, 224, 141, 0.48);
+      --title-grad: linear-gradient(135deg, #fff9e6 0%, #fde08d 45%, #e5a93c 78%, #fff3cc 100%);
+      --pill-bg: rgba(253, 224, 141, 0.16);
+      --pill-border: rgba(253, 224, 141, 0.55);
+      --pill-text: #fef3c7;
+      --footer-bg: rgba(38, 4, 9, 0.85);
+    }
+
+    #card-canvas.theme-le-30-4 {
+      --bg-1: #1a0c16;
+      --bg-2: #5b1020;
+      --bg-3: #0b3b5c;
+      --accent-primary: #fcd34d;
+      --accent-secondary: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --gold-glow: rgba(252, 211, 77, 0.3);
+      --glass-bg: rgba(24, 14, 28, 0.72);
+      --glass-border: rgba(252, 211, 77, 0.45);
+      --title-grad: linear-gradient(135deg, #fff8dc 0%, #fcd34d 48%, #f59e0b 80%, #fef08a 100%);
+      --pill-bg: rgba(252, 211, 77, 0.16);
+      --pill-border: rgba(252, 211, 77, 0.5);
+      --pill-text: #fef08a;
+      --footer-bg: rgba(14, 10, 20, 0.85);
+    }
+
+    #card-canvas.theme-quoc-khanh-2-9 {
+      --bg-1: #36070c;
+      --bg-2: #721118;
+      --bg-3: #9b1c22;
+      --accent-primary: #facc15;
+      --accent-secondary: #fbbf24;
+      --accent-glow: rgba(250, 204, 21, 0.25);
+      --gold-glow: rgba(250, 204, 21, 0.28);
+      --glass-bg: rgba(52, 7, 12, 0.7);
+      --glass-border: rgba(250, 204, 21, 0.5);
+      --title-grad: linear-gradient(135deg, #fffbeb 0%, #fde047 45%, #eab308 80%, #fef9c3 100%);
+      --pill-bg: rgba(250, 204, 21, 0.16);
+      --pill-border: rgba(250, 204, 21, 0.55);
+      --pill-text: #fef9c3;
+      --footer-bg: rgba(34, 4, 8, 0.88);
+    }
+
+    #card-canvas.theme-le-trong-dai {
+      --bg-1: #061b26;
+      --bg-2: #0d3b4c;
+      --bg-3: #145369;
+      --accent-primary: #f2c97d;
+      --accent-secondary: #56ccf2;
+      --accent-glow: rgba(86, 204, 242, 0.28);
+      --gold-glow: rgba(242, 201, 125, 0.3);
+      --glass-bg: rgba(6, 27, 38, 0.72);
+      --glass-border: rgba(242, 201, 125, 0.45);
+      --title-grad: linear-gradient(135deg, #fff6e0 0%, #f2c97d 50%, #c8963e 85%, #fae2b0 100%);
+      --pill-bg: rgba(242, 201, 125, 0.15);
+      --pill-border: rgba(242, 201, 125, 0.5);
+      --pill-text: #fde6b8;
+      --footer-bg: rgba(4, 18, 26, 0.86);
+    }
+
+    /* Decorative SVG layers */
+    .bg-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Architectural Double Frame */
+    .card-frame-outer {
+      position: absolute;
+      inset: 22px;
+      border: 1.5px solid rgba(245, 208, 118, 0.36);
+      border-radius: 18px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .card-frame-inner {
+      position: absolute;
+      inset: 30px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Corner Accents */
+    .corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .corner.tl { top: 22px; left: 22px; border-top: 3px solid var(--accent-primary); border-left: 3px solid var(--accent-primary); border-top-left-radius: 18px; }
+    .corner.tr { top: 22px; right: 22px; border-top: 3px solid var(--accent-primary); border-right: 3px solid var(--accent-primary); border-top-right-radius: 18px; }
+    .corner.bl { bottom: 22px; left: 22px; border-bottom: 3px solid var(--accent-primary); border-left: 3px solid var(--accent-primary); border-bottom-left-radius: 18px; }
+    .corner.br { bottom: 22px; right: 22px; border-bottom: 3px solid var(--accent-primary); border-right: 3px solid var(--accent-primary); border-bottom-right-radius: 18px; }
+
+    /* Glossy Epoxy Reflection Floor Horizon */
+    .epoxy-floor-sheen {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 220px;
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.08) 45%, rgba(0, 174, 239, 0.14) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Content Layer */
+    .card-content {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    /* 1. HEADER WITH LOGO */
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .logo-ring {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 0 3px var(--accent-primary),
+        0 0 0 8px rgba(245, 208, 118, 0.18),
+        0 14px 40px rgba(0, 0, 0, 0.45),
+        0 0 55px var(--accent-glow);
+    }
+    .logo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .company-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .company-legal {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 3.2px;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      opacity: 0.95;
+    }
+    .company-brand {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 4.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 2px 16px rgba(0, 174, 239, 0.4);
+    }
+
+    /* 2. HERO TITLE */
+    .hero-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 28px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1.5px solid var(--pill-border);
+      color: var(--pill-text);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2.8px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-kicker {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: var(--title-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.45));
+    }
+
+    .hero-year-bg {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 92px;
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: 12px;
+      margin-top: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--accent-primary) 55%, rgba(212, 164, 56, 0.78) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.45));
+    }
+
+    .ornament-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 68%;
+      margin: 18px auto 0;
+    }
+    .ornament-line {
+      flex: 1;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+    }
+    .ornament-diamond {
+      width: 11px;
+      height: 11px;
+      background: var(--accent-primary);
+      transform: rotate(45deg);
+      box-shadow: 0 0 14px var(--accent-primary);
+    }
+
+    /* 3. SCHEDULE GLASS CARD */
+    .schedule-card {
+      position: relative;
+      background: var(--glass-bg);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 34px 36px;
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .schedule-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-secondary), var(--accent-primary), var(--accent-secondary), transparent);
+    }
+
+    .schedule-divider {
+      width: 1px;
+      height: 82%;
+      background: linear-gradient(180deg, transparent, rgba(245, 208, 118, 0.55), transparent);
+    }
+
+    .schedule-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .sch-label {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--accent-secondary);
+    }
+
+    .sch-badge {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(245, 208, 118, 0.16);
+      border: 1px solid rgba(245, 208, 118, 0.45);
+      color: var(--accent-primary);
+    }
+
+    .sch-date-main {
+      font-size: 31px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.22;
+      letter-spacing: 0.2px;
+    }
+    .sch-date-main.gold {
+      color: var(--accent-primary);
+      font-size: 34px;
+    }
+
+    .sch-connector {
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .sch-sub {
+      font-size: 18px;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.9);
+      line-height: 1.4;
+    }
+
+    /* 4. WISHES BLOCK */
+    .wishes-box {
+      text-align: center;
+      padding: 6px 26px;
+    }
+    .wishes-quote {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 27px;
+      font-weight: 500;
+      line-height: 1.55;
+      color: #f8fafc;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    .wishes-quote strong {
+      color: var(--accent-primary);
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    /* 5. FOOTER */
+    .card-footer {
+      background: var(--footer-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .footer-philosophy {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+    }
+
+    .footer-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .footer-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-item svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent-secondary);
+      flex-shrink: 0;
+    }
+
+    .footer-address {
+      font-size: 15.5px;
+      font-weight: 400;
+      color: rgba(226, 232, 240, 0.85);
+    }
+
+    /* ===== RATIO 1:1 (1080x1080) ===== */
+    #card-canvas.ratio-1-1 {
+      --card-w: 1080px;
+      --card-h: 1080px;
+      padding: 42px 58px 36px;
+    }
+    #card-canvas.ratio-1-1 .logo-ring { width: 112px; height: 112px; }
+    #card-canvas.ratio-1-1 .company-legal { font-size: 13.5px; }
+    #card-canvas.ratio-1-1 .company-brand { font-size: 23px; }
+    #card-canvas.ratio-1-1 .event-pill { font-size: 15px; padding: 7px 22px; margin-bottom: 12px; }
+    #card-canvas.ratio-1-1 .hero-kicker { font-size: 22px; }
+    #card-canvas.ratio-1-1 .hero-title { font-size: 52px; }
+    #card-canvas.ratio-1-1 .hero-year-bg { font-size: 72px; }
+    #card-canvas.ratio-1-1 .ornament-divider { margin-top: 12px; }
+    #card-canvas.ratio-1-1 .schedule-card { padding: 24px 28px; }
+    #card-canvas.ratio-1-1 .sch-date-main { font-size: 27px; }
+    #card-canvas.ratio-1-1 .sch-date-main.gold { font-size: 30px; }
+    #card-canvas.ratio-1-1 .wishes-quote { font-size: 22px; line-height: 1.48; }
+    #card-canvas.ratio-1-1 .card-footer { padding: 15px 22px; gap: 7px; }
+    #card-canvas.ratio-1-1 .footer-philosophy { font-size: 14px; }
+    #card-canvas.ratio-1-1 .footer-contacts { font-size: 16px; }
+    #card-canvas.ratio-1-1 .footer-address { font-size: 14px; }
+
+    /* ===== RATIO 16:9 (1600x900 Banner) ===== */
+    #card-canvas.ratio-16-9 {
+      --card-w: 1600px;
+      --card-h: 900px;
+      padding: 44px 72px 38px;
+    }
+    #card-canvas.ratio-16-9 .card-header {
+      flex-direction: row;
+      justify-content: center;
+      gap: 20px;
+      text-align: left;
+    }
+    #card-canvas.ratio-16-9 .company-lockup { align-items: flex-start; }
+    #card-canvas.ratio-16-9 .logo-ring { width: 96px; height: 96px; }
+    #card-canvas.ratio-16-9 .company-legal { font-size: 14px; }
+    #card-canvas.ratio-16-9 .company-brand { font-size: 26px; }
+    #card-canvas.ratio-16-9 .event-pill { font-size: 15px; padding: 6px 22px; margin-bottom: 10px; }
+    #card-canvas.ratio-16-9 .hero-kicker { font-size: 22px; }
+    #card-canvas.ratio-16-9 .hero-title { font-size: 56px; }
+    #card-canvas.ratio-16-9 .hero-year-bg { font-size: 64px; margin-top: 2px; }
+    #card-canvas.ratio-16-9 .ornament-divider { margin-top: 10px; width: 46%; }
+    #card-canvas.ratio-16-9 .schedule-card { padding: 22px 44px; max-width: 1180px; width: 100%; margin: 0 auto; }
+    #card-canvas.ratio-16-9 .sch-date-main { font-size: 28px; }
+    #card-canvas.ratio-16-9 .sch-date-main.gold { font-size: 31px; }
+    #card-canvas.ratio-16-9 .wishes-quote { font-size: 23px; max-width: 1160px; margin: 0 auto; }
+    #card-canvas.ratio-16-9 .card-footer { padding: 14px 32px; gap: 6px; flex-direction: row; justify-content: space-between; }
+    #card-canvas.ratio-16-9 .footer-philosophy { font-size: 14px; }
+    #card-canvas.ratio-16-9 .footer-contacts { font-size: 15.5px; gap: 18px; }
+    #card-canvas.ratio-16-9 .footer-address { display: none; }
+
+    /* Print styling */
+    @media print {
+      body { background: #fff !important; }
+      .sidebar, .preview-toolbar { display: none !important; }
+      .workspace { padding: 0 !important; }
+      .stage-scaler { transform: none !important; box-shadow: none !important; }
+      @page { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LEFT CONTROL PANEL -->
+  <aside class="sidebar">
+    <div class="brand-bar">
+      <img id="sidebar-logo" src="{{LOGO_DATA_URI}}" alt="Thiên Sơn Epoxy" />
+      <div>
+        <h1>STUDIO THIỆP LỄ TẾT</h1>
+        <p>Nền tảng chuẩn Thiên Sơn Epoxy • 0đ / Tái sử dụng</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">1. Chọn Dịp Lễ (5 Presets Chuẩn)</div>
+      <div class="preset-grid" id="preset-grid">
+        <button class="preset-btn active" data-preset="tet-duong-lich">
+          <span class="preset-dot" style="background:#38bdf8"></span> Tết Dương lịch
+        </button>
+        <button class="preset-btn" data-preset="tet-am-lich">
+          <span class="preset-dot" style="background:#ef4444"></span> Tết Âm lịch
+        </button>
+        <button class="preset-btn" data-preset="le-30-4">
+          <span class="preset-dot" style="background:#f59e0b"></span> Lễ 30/4 - 01/5
+        </button>
+        <button class="preset-btn" data-preset="quoc-khanh-2-9">
+          <span class="preset-dot" style="background:#dc2626"></span> Quốc khánh 2/9
+        </button>
+        <button class="preset-btn" data-preset="le-trong-dai" style="grid-column: span 2;">
+          <span class="preset-dot" style="background:#eab308"></span> Giỗ Tổ Hùng Vương 10/3 ÂL / Lễ trọng đại
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">2. Khổ Ảnh Xuất Bản</div>
+      <div class="ratio-row">
+        <button class="ratio-btn active" data-ratio="4-5">4:5 (1080×1350)</button>
+        <button class="ratio-btn" data-ratio="1-1">1:1 (1080×1080)</button>
+        <button class="ratio-btn" data-ratio="16-9">16:9 (1600×900)</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">3. Nội Dung Thiệp</div>
+      <div class="field">
+        <label>Nhãn sự kiện (Badge)</label>
+        <input id="in-pill" type="text" value="✦  HAPPY NEW YEAR  •  2026 ➔ 2027  ✦" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Tiêu đề nhỏ</label>
+          <input id="in-kicker" type="text" value="THÔNG BÁO LỊCH NGHỈ" />
+        </div>
+        <div class="field">
+          <label>Năm / Điểm nhấn</label>
+          <input id="in-year" type="text" value="2027" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Tiêu đề chính</label>
+        <input id="in-title" type="text" value="TẾT DƯƠNG LỊCH" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Bắt đầu nghỉ</label>
+          <input id="in-start" type="text" value="Thứ 6, 01/01/2027" />
+        </div>
+        <div class="field">
+          <label>Hết ngày nghỉ</label>
+          <input id="in-end" type="text" value="Chủ nhật, 03/01/2027" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Nhãn số ngày nghỉ</label>
+          <input id="in-days-badge" type="text" value="03 NGÀY NGHỈ" />
+        </div>
+        <div class="field">
+          <label>Ngày đi làm lại</label>
+          <input id="in-return" type="text" value="Thứ 2, 04/01/2027" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Ghi chú làm việc lại</label>
+        <input id="in-return-sub" type="text" value="Hoạt động & thi công trở lại bình thường" />
+      </div>
+      <div class="field">
+        <label>Lời chúc Khách hàng & Đối tác</label>
+        <textarea id="in-wishes">Thiên Sơn Epoxy kính chúc Quý Khách hàng & Quý Đối tác một kỳ nghỉ lễ hạnh phúc, ấm áp và tràn đầy niềm vui bên gia đình. Chúc năm mới 2027 an khang, thịnh vượng và bứt phá thành công!</textarea>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">4. Thông Tin Chân Thiệp (Chuẩn Nội Bộ)</div>
+      <div class="field">
+        <label>Triết lý / Slogan</label>
+        <input id="in-slogan" type="text" value="Kỹ thuật chuẩn mực  •  Trách nhiệm trọn vẹn  •  Nói thật, làm thật" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Hotline / Zalo</label>
+          <input id="in-hotline" type="text" value="0972.478.171 — 0936.344.398" />
+        </div>
+        <div class="field">
+          <label>Website</label>
+          <input id="in-web" type="text" value="thiensoncatmau.netlify.app" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Địa chỉ trụ sở</label>
+        <input id="in-address" type="text" value="Số 558 đường Bạch Đằng, Phường Hồng Hà, TP. Hà Nội" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="btn-export-png">⬇ Tải ảnh PNG siêu nét (2x)</button>
+      <button class="btn-secondary" id="btn-print">🖨 In / Lưu PDF chất lượng cao</button>
+    </div>
+  </aside>
+
+  <!-- RIGHT LIVE PREVIEW -->
+  <main class="workspace">
+    <div class="preview-toolbar">
+      <span>Xem trước trực tiếp • Tỷ lệ chuẩn in ấn & mạng xã hội</span>
+      <span>|</span>
+      <span id="size-indicator">1080 × 1350 px</span>
+    </div>
+
+    <div class="stage-wrapper">
+      <div class="stage-scaler" id="stage-scaler">
+        <div id="card-canvas" class="theme-tet-duong-lich">
+          <!-- DECORATIVE GLOBAL / SUNRISE / FIREWORKS SVG LAYER -->
+          <svg class="bg-svg-layer" viewBox="0 0 1080 1350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="sunriseGlow" cx="50%" cy="16%" r="58%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+                <stop offset="45%" stop-color="#00aeef" stop-opacity="0.10" />
+                <stop offset="100%" stop-color="#00aeef" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="goldStarGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff5d6" stop-opacity="0.95" />
+                <stop offset="35%" stop-color="#f5d076" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#f5d076" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="globeStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+                <stop offset="50%" stop-color="#f5d076" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.06" />
+              </linearGradient>
+              <linearGradient id="mountainLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+                <stop offset="30%" stop-color="#38bdf8" stop-opacity="0.26" />
+                <stop offset="50%" stop-color="#f5d076" stop-opacity="0.38" />
+                <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.26" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft Sunrise Halo behind Logo (echoing Thiên Sơn logo rays) -->
+            <rect width="1080" height="1350" fill="url(#sunriseGlow)" />
+
+            <!-- Subtle Radial Sunrise Beams -->
+            <g stroke="#7dd3fc" stroke-opacity="0.11" stroke-width="1.5">
+              <line x1="540" y1="150" x2="540" y2="0" />
+              <line x1="540" y1="150" x2="290" y2="0" />
+              <line x1="540" y1="150" x2="790" y2="0" />
+              <line x1="540" y1="150" x2="60" y2="0" />
+              <line x1="540" y1="150" x2="1020" y2="0" />
+              <line x1="540" y1="150" x2="0" y2="180" />
+              <line x1="540" y1="150" x2="1080" y2="180" />
+              <line x1="540" y1="150" x2="0" y2="390" />
+              <line x1="540" y1="150" x2="1080" y2="390" />
+            </g>
+
+            <!-- Modern Global Wireframe Globe (representing Toàn cầu & Hiện đại) -->
+            <g transform="translate(540, 520)" fill="none" stroke="url(#globeStroke)" stroke-width="1.2">
+              <circle r="440" />
+              <circle r="360" stroke-dasharray="6 10" opacity="0.65" />
+              <ellipse rx="230" ry="440" />
+              <ellipse rx="360" ry="440" opacity="0.55" />
+              <ellipse rx="440" ry="150" />
+              <ellipse rx="440" ry="300" opacity="0.55" />
+              <line x1="-440" y1="0" x2="440" y2="0" opacity="0.5" />
+              <line x1="0" y1="-440" x2="0" y2="440" opacity="0.45" />
+            </g>
+
+            <!-- Subtle Thiên Sơn Mountain Silhouette Horizon -->
+            <path d="M 0 1120 L 180 1055 L 310 1095 L 470 1020 L 585 1068 L 710 1010 L 890 1085 L 1080 1035 L 1080 1350 L 0 1350 Z"
+                  fill="rgba(0, 174, 239, 0.045)" stroke="url(#mountainLine)" stroke-width="1.5" />
+
+            <!-- Elegant Geometric Fireworks Starbursts (Top Left & Top Right) -->
+            <g transform="translate(155, 200)" stroke="#f5d076" stroke-linecap="round">
+              <circle r="46" fill="url(#goldStarGlow)" stroke="none" opacity="0.55" />
+              <g stroke-width="2" opacity="0.72">
+                <line x1="0" y1="-16" x2="0" y2="-66" />
+                <line x1="0" y1="16" x2="0" y2="66" />
+                <line x1="-16" y1="0" x2="-66" y2="0" />
+                <line x1="16" y1="0" x2="66" y2="0" />
+                <line x1="-11" y1="-11" x2="-48" y2="-48" />
+                <line x1="11" y1="-11" x2="48" y2="-48" />
+                <line x1="-11" y1="11" x2="-48" y2="48" />
+                <line x1="11" y1="11" x2="48" y2="48" />
+              </g>
+              <g stroke="#7dd3fc" stroke-width="1.5" opacity="0.65">
+                <line x1="-6" y1="-22" x2="-18" y2="-56" />
+                <line x1="6" y1="-22" x2="18" y2="-56" />
+                <line x1="-22" y1="-6" x2="-56" y2="-18" />
+                <line x1="22" y1="-6" x2="56" y2="-18" />
+                <line x1="-22" y1="6" x2="-56" y2="18" />
+                <line x1="22" y1="6" x2="56" y2="18" />
+                <line x1="-6" y1="22" x2="-18" y2="56" />
+                <line x1="6" y1="22" x2="18" y2="56" />
+              </g>
+            </g>
+
+            <g transform="translate(925, 220)" stroke="#f5d076" stroke-linecap="round">
+              <circle r="54" fill="url(#goldStarGlow)" stroke="none" opacity="0.6" />
+              <g stroke-width="2" opacity="0.78">
+                <line x1="0" y1="-18" x2="0" y2="-78" />
+                <line x1="0" y1="18" x2="0" y2="78" />
+                <line x1="-18" y1="0" x2="-78" y2="0" />
+                <line x1="18" y1="0" x2="78" y2="0" />
+                <line x1="-13" y1="-13" x2="-56" y2="-56" />
+                <line x1="13" y1="-13" x2="56" y2="-56" />
+                <line x1="-13" y1="13" x2="-56" y2="56" />
+                <line x1="13" y1="13" x2="56" y2="56" />
+              </g>
+              <g stroke="#38bdf8" stroke-width="1.5" opacity="0.65">
+                <line x1="-7" y1="-26" x2="-22" y2="-66" />
+                <line x1="7" y1="-26" x2="22" y2="-66" />
+                <line x1="-26" y1="-7" x2="-66" y2="-22" />
+                <line x1="26" y1="-7" x2="66" y2="-22" />
+                <line x1="-26" y1="7" x2="-66" y2="22" />
+                <line x1="26" y1="7" x2="66" y2="22" />
+                <line x1="-7" y1="26" x2="-22" y2="66" />
+                <line x1="7" y1="26" x2="22" y2="66" />
+              </g>
+            </g>
+
+            <!-- Sparkle Bokeh Dots -->
+            <g fill="#f5d076">
+              <circle cx="96" cy="96" r="3" opacity="0.7" />
+              <circle cx="245" cy="128" r="2.2" opacity="0.55" />
+              <circle cx="835" cy="112" r="2.8" opacity="0.65" />
+              <circle cx="980" cy="94" r="3.5" opacity="0.7" />
+              <circle cx="118" cy="430" r="2.5" opacity="0.45" />
+              <circle cx="962" cy="450" r="2.8" opacity="0.5" />
+              <circle cx="88" cy="960" r="2.6" opacity="0.5" />
+              <circle cx="992" cy="940" r="3" opacity="0.55" />
+            </g>
+            <g fill="#7dd3fc">
+              <circle cx="195" cy="310" r="2.2" opacity="0.6" />
+              <circle cx="875" cy="335" r="2.5" opacity="0.6" />
+              <circle cx="310" cy="78" r="2" opacity="0.5" />
+              <circle cx="770" cy="72" r="2.2" opacity="0.5" />
+            </g>
+          </svg>
+
+          <!-- Architectural Borders & Epoxy Reflection -->
+          <div class="epoxy-floor-sheen"></div>
+          <div class="card-frame-outer"></div>
+          <div class="card-frame-inner"></div>
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+
+          <!-- CARD FOREGROUND CONTENT -->
+          <div class="card-content">
+            <!-- 1. HEADER -->
+            <header class="card-header">
+              <div class="logo-ring">
+                <img id="card-logo" src="{{LOGO_DATA_URI}}" alt="Logo Thiên Sơn Epoxy" />
+              </div>
+              <div class="company-lockup">
+                <div class="company-legal">CÔNG TY TNHH ĐẦU TƯ XÂY DỰNG THIÊN SƠN</div>
+                <div class="company-brand">THIÊN SƠN EPOXY</div>
+              </div>
+            </header>
+
+            <!-- 2. HERO -->
+            <section class="hero-block">
+              <div class="event-pill" id="out-pill">✦  HAPPY NEW YEAR  •  2026 ➔ 2027  ✦</div>
+              <div class="hero-kicker" id="out-kicker">THÔNG BÁO LỊCH NGHỈ</div>
+              <div class="hero-title" id="out-title">TẾT DƯƠNG LỊCH</div>
+              <div class="hero-year-bg" id="out-year">2027</div>
+              <div class="ornament-divider">
+                <div class="ornament-line"></div>
+                <div class="ornament-diamond"></div>
+                <div class="ornament-line"></div>
+              </div>
+            </section>
+
+            <!-- 3. SCHEDULE PANEL -->
+            <section class="schedule-card">
+              <div class="schedule-col">
+                <div class="sch-label">Thời gian nghỉ lễ</div>
+                <div class="sch-badge" id="out-days-badge">03 NGÀY NGHỈ</div>
+                <div class="sch-date-main" id="out-start">Thứ 6, 01/01/2027</div>
+                <div class="sch-connector">đến hết</div>
+                <div class="sch-date-main" id="out-end">Chủ nhật, 03/01/2027</div>
+              </div>
+
+              <div class="schedule-divider"></div>
+
+              <div class="schedule-col">
+                <div class="sch-label">Thời gian làm việc lại</div>
+                <div class="sch-badge">HOẠT ĐỘNG BÌNH THƯỜNG</div>
+                <div class="sch-date-main gold" id="out-return">Thứ 2, 04/01/2027</div>
+                <div class="sch-sub" id="out-return-sub">Hoạt động &amp; thi công trở lại bình thường</div>
+              </div>
+            </section>
+
+            <!-- 4. WISHES -->
+            <section class="wishes-box">
+              <p class="wishes-quote" id="out-wishes">
+                “Thiên Sơn Epoxy kính chúc Quý Khách hàng &amp; Quý Đối tác một kỳ nghỉ lễ <strong>hạnh phúc, ấm áp</strong> và tràn đầy niềm vui bên gia đình. Chúc năm mới <strong>2027</strong> an khang, thịnh vượng và bứt phá thành công!”
+              </p>
+            </section>
+
+            <!-- 5. FOOTER -->
+            <footer class="card-footer">
+              <div class="footer-philosophy" id="out-slogan">Kỹ thuật chuẩn mực  •  Trách nhiệm trọn vẹn  •  Nói thật, làm thật</div>
+              <div class="footer-contacts">
+                <span class="footer-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span id="out-hotline">0972.478.171 — 0936.344.398</span>
+                </span>
+                <span class="footer-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  <span id="out-web">thiensoncatmau.netlify.app</span>
+                </span>
+              </div>
+              <div class="footer-address" id="out-address">Số 558 đường Bạch Đằng, Phường Hồng Hà, TP. Hà Nội</div>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {
+      'tet-duong-lich': {
+        themeClass: 'theme-tet-duong-lich',
+        pill: '✦  HAPPY NEW YEAR  •  2026 ➔ 2027  ✦',
+        kicker: 'THÔNG BÁO LỊCH NGHỈ',
+        title: 'TẾT DƯƠNG LỊCH',
+        year: '2027',
+        daysBadge: '03 NGÀY NGHỈ',
+        start: 'Thứ 6, 01/01/2027',
+        end: 'Chủ nhật, 03/01/2027',
+        ret: 'Thứ 2, 04/01/2027',
+        retSub: 'Hoạt động & thi công trở lại bình thường',
+        wishes: 'Thiên Sơn Epoxy kính chúc Quý Khách hàng & Quý Đối tác một kỳ nghỉ lễ hạnh phúc, ấm áp và tràn đầy niềm vui bên gia đình. Chúc năm mới 2027 an khang, thịnh vượng và bứt phá thành công!'
+      },
+      'tet-am-lich': {
+        themeClass: 'theme-tet-am-lich',
+        pill: '✦  CHÚC MỪNG NĂM MỚI  •  XUÂN ĐINH MÙI  ✦',
+        kicker: 'THÔNG BÁO LỊCH NGHỈ',
+        title: 'TẾT NGUYÊN ĐÁN',
+        year: '2027',
+        daysBadge: 'NGHỈ TẾT ÂM LỊCH',
+        start: 'Thứ 6, 05/02/2027',
+        end: 'Chủ nhật, 14/02/2027',
+        ret: 'Thứ 2, 15/02/2027',
+        retSub: 'Khai xuân hồng phát — Làm việc bình thường',
+        wishes: 'Nhân dịp Xuân mới, Thiên Sơn Epoxy kính chúc Quý Khách hàng & Quý Đối tác năm mới An Khang – Thịnh Vượng – Vạn Sự Như Ý, công trình bền vững và thành công viên mãn!'
+      },
+      'le-30-4': {
+        themeClass: 'theme-le-30-4',
+        pill: '✦  GIẢI PHÓNG MIỀN NAM & QUỐC TẾ LAO ĐỘNG  ✦',
+        kicker: 'THÔNG BÁO LỊCH NGHỈ LỄ',
+        title: '30/04 — 01/05',
+        year: '2027',
+        daysBadge: 'NGHỈ LỄ QUỐC GIA',
+        start: 'Thứ 6, 30/04/2027',
+        end: 'Chủ nhật, 02/05/2027',
+        ret: 'Thứ 2, 03/05/2027',
+        retSub: 'Hoạt động & thi công trở lại bình thường',
+        wishes: 'Kính chúc Quý Khách hàng & Quý Đối tác kỳ nghỉ lễ 30/4 – 1/5 thật nhiều sức khỏe, bình an, hạnh phúc và trọn vẹn niềm vui bên gia đình cùng những người thân yêu!'
+      },
+      'quoc-khanh-2-9': {
+        themeClass: 'theme-quoc-khanh-2-9',
+        pill: '✦  CHÀO MỪNG QUỐC KHÁNH NƯỚC CHXHCN VIỆT NAM  ✦',
+        kicker: 'THÔNG BÁO LỊCH NGHỈ LỄ',
+        title: 'QUỐC KHÁNH 02/09',
+        year: '2027',
+        daysBadge: 'NGHỈ LỄ QUỐC KHÁNH',
+        start: 'Thứ 5, 02/09/2027',
+        end: 'Chủ nhật, 05/09/2027',
+        ret: 'Thứ 2, 06/09/2027',
+        retSub: 'Hoạt động & thi công trở lại bình thường',
+        wishes: 'Nhân dịp Quốc khánh 2/9, Thiên Sơn Epoxy kính chúc Quý Khách hàng & Quý Đối tác một kỳ nghỉ lễ an vui, đầm ấm và tự hào. Cảm ơn Quý vị đã luôn tin tưởng đồng hành!'
+      },
+      'le-trong-dai': {
+        themeClass: 'theme-le-trong-dai',
+        pill: '✦  NGÀY LỄ TRỌNG ĐẠI VIỆT NAM  ✦',
+        kicker: 'THÔNG BÁO LỊCH NGHỈ LỄ',
+        title: 'GIỖ TỔ HÙNG VƯƠNG',
+        year: '10/03 ÂL',
+        daysBadge: 'NGHỈ LỄ QUỐC GIA',
+        start: 'Thứ 6, 16/04/2027',
+        end: 'Chủ nhật, 18/04/2027',
+        ret: 'Thứ 2, 19/04/2027',
+        retSub: 'Hoạt động & thi công trở lại bình thường',
+        wishes: 'Hướng về cội nguồn dân tộc, Thiên Sơn Epoxy kính chúc Quý Khách hàng & Quý Đối tác kỳ nghỉ lễ bình an, hạnh phúc và tràn đầy năng lượng tích cực!'
+      }
+    };
+
+    const canvas = document.getElementById('card-canvas');
+    const scaler = document.getElementById('stage-scaler');
+    const sizeIndicator = document.getElementById('size-indicator');
+
+    const bindings = [
+      ['in-pill', 'out-pill'],
+      ['in-kicker', 'out-kicker'],
+      ['in-title', 'out-title'],
+      ['in-year', 'out-year'],
+      ['in-days-badge', 'out-days-badge'],
+      ['in-start', 'out-start'],
+      ['in-end', 'out-end'],
+      ['in-return', 'out-return'],
+      ['in-return-sub', 'out-return-sub'],
+      ['in-slogan', 'out-slogan'],
+      ['in-hotline', 'out-hotline'],
+      ['in-web', 'out-web'],
+      ['in-address', 'out-address']
+    ];
+
+    function formatWishes(text) {
+      let safe = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      // Subtle highlight for key warm phrases
+      safe = safe.replace(/(hạnh phúc, ấm áp|An Khang – Thịnh Vượng – Vạn Sự Như Ý|2027)/gi, '<strong>$1</strong>');
+      return '“' + safe + '”';
+    }
+
+    function syncAll() {
+      bindings.forEach(([inId, outId]) => {
+        document.getElementById(outId).textContent = document.getElementById(inId).value;
+      });
+      document.getElementById('out-wishes').innerHTML = formatWishes(document.getElementById('in-wishes').value);
+    }
+
+    bindings.forEach(([inId]) => {
+      document.getElementById(inId).addEventListener('input', syncAll);
+    });
+    document.getElementById('in-wishes').addEventListener('input', syncAll);
+
+    // Preset switching
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = PRESETS[btn.dataset.preset];
+        Object.values(PRESETS).forEach(x => canvas.classList.remove(x.themeClass));
+        canvas.classList.add(p.themeClass);
+
+        document.getElementById('in-pill').value = p.pill;
+        document.getElementById('in-kicker').value = p.kicker;
+        document.getElementById('in-title').value = p.title;
+        document.getElementById('in-year').value = p.year;
+        document.getElementById('in-days-badge').value = p.daysBadge;
+        document.getElementById('in-start').value = p.start;
+        document.getElementById('in-end').value = p.end;
+        document.getElementById('in-return').value = p.ret;
+        document.getElementById('in-return-sub').value = p.retSub;
+        document.getElementById('in-wishes').value = p.wishes;
+        syncAll();
+      });
+    });
+
+    // Ratio switching
+    function updateScale() {
+      if (document.body.classList.contains('export-mode')) return;
+      const is169 = canvas.classList.contains('ratio-16-9');
+      const is11 = canvas.classList.contains('ratio-1-1');
+      const w = is169 ? 1600 : 1080;
+      const h = is169 ? 900 : (is11 ? 1080 : 1350);
+      const availW = Math.max(320, window.innerWidth - 450);
+      const availH = Math.max(320, window.innerHeight - 100);
+      const scale = Math.min(availW / w, availH / h, 0.72);
+      document.documentElement.style.setProperty('--preview-scale', scale.toFixed(3));
+      scaler.parentElement.style.height = Math.round(h * scale) + 'px';
+      sizeIndicator.textContent = `${w} × ${h} px`;
+    }
+
+    document.querySelectorAll('.ratio-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        canvas.classList.remove('ratio-1-1', 'ratio-16-9');
+        if (btn.dataset.ratio === '1-1') canvas.classList.add('ratio-1-1');
+        if (btn.dataset.ratio === '16-9') canvas.classList.add('ratio-16-9');
+        updateScale();
+      });
+    });
+
+    // Export PNG 2x
+    document.getElementById('btn-export-png').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-export-png');
+      const oldText = btn.textContent;
+      btn.textContent = '⏳ Đang xuất ảnh siêu nét...';
+      btn.disabled = true;
+      try {
+        const prevTransform = scaler.style.transform;
+        scaler.style.transform = 'none';
+        const rendered = await html2canvas(canvas, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: null,
+          logging: false
+        });
+        scaler.style.transform = prevTransform;
+        const link = document.createElement('a');
+        const activePreset = document.querySelector('.preset-btn.active')?.dataset.preset || 'thiep-le-tet';
+        link.download = `Thiep_${activePreset}_Thien_Son_Epoxy.png`;
+        link.href = rendered.toDataURL('image/png', 1.0);
+        link.click();
+      } catch (e) {
+        alert('Không thể xuất PNG tự động (có thể do trình duyệt chặn). Hãy dùng nút In / Lưu PDF!');
+      } finally {
+        btn.textContent = oldText;
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    // Handle ?export=1&ratio=4-5&preset=tet-duong-lich for headless rendering
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('export') === '1') {
+      document.body.classList.add('export-mode');
+      const r = params.get('ratio');
+      if (r === '1-1') canvas.classList.add('ratio-1-1');
+      if (r === '16-9') canvas.classList.add('ratio-16-9');
+      const pr = params.get('preset');
+      if (pr && PRESETS[pr]) {
+        document.querySelector(`.preset-btn[data-preset="${pr}"]`)?.click();
+      }
+    }
+
+    syncAll();
+    updateScale();
+    window.addEventListener('resize', updateScale);
+  </script>
+</body>
+</html>
