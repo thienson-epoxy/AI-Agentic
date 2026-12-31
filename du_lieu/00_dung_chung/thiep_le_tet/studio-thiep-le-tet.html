@@ -796,6 +796,10 @@
     #card-canvas.ratio-16-9 .footer-philosophy { font-size: 14px; }
     #card-canvas.ratio-16-9 .footer-contacts { font-size: 15.5px; gap: 18px; }
     #card-canvas.ratio-16-9 .footer-address { display: none; }
+    .banner-burst { display: none; position: absolute; pointer-events: none; z-index: 2; }
+    #card-canvas.ratio-16-9 .banner-burst { display: block; }
+    .banner-burst.left { top: 82px; left: 96px; width: 175px; height: 175px; }
+    .banner-burst.right { top: 94px; right: 96px; width: 195px; height: 195px; }
 
     /* Print styling */
     @media print {
@@ -1072,6 +1076,52 @@
           <div class="corner tr"></div>
           <div class="corner bl"></div>
           <div class="corner br"></div>
+
+          <!-- Wide 16:9 Banner Celebratory Starbursts -->
+          <svg class="banner-burst left" viewBox="-90 -90 180 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bGlowL" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff5d6" stop-opacity="0.95" />
+                <stop offset="40%" stop-color="#f5d076" stop-opacity="0.4" />
+                <stop offset="100%" stop-color="#f5d076" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle r="54" fill="url(#bGlowL)" opacity="0.6" />
+            <g stroke="#f5d076" stroke-width="2.2" stroke-linecap="round" opacity="0.78">
+              <line x1="0" y1="-18" x2="0" y2="-76" /><line x1="0" y1="18" x2="0" y2="76" />
+              <line x1="-18" y1="0" x2="-76" y2="0" /><line x1="18" y1="0" x2="76" y2="0" />
+              <line x1="-13" y1="-13" x2="-54" y2="-54" /><line x1="13" y1="-13" x2="54" y2="-54" />
+              <line x1="-13" y1="13" x2="-54" y2="54" /><line x1="13" y1="13" x2="54" y2="54" />
+            </g>
+            <g stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round" opacity="0.68">
+              <line x1="-7" y1="-24" x2="-21" y2="-64" /><line x1="7" y1="-24" x2="21" y2="-64" />
+              <line x1="-24" y1="-7" x2="-64" y2="-21" /><line x1="24" y1="-7" x2="64" y2="-21" />
+              <line x1="-24" y1="7" x2="-64" y2="21" /><line x1="24" y1="7" x2="64" y2="21" />
+              <line x1="-7" y1="24" x2="-21" y2="64" /><line x1="7" y1="24" x2="21" y2="64" />
+            </g>
+          </svg>
+          <svg class="banner-burst right" viewBox="-90 -90 180 180" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bGlowR" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff5d6" stop-opacity="0.95" />
+                <stop offset="40%" stop-color="#f5d076" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#f5d076" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle r="60" fill="url(#bGlowR)" opacity="0.65" />
+            <g stroke="#f5d076" stroke-width="2.2" stroke-linecap="round" opacity="0.82">
+              <line x1="0" y1="-20" x2="0" y2="-82" /><line x1="0" y1="20" x2="0" y2="82" />
+              <line x1="-20" y1="0" x2="-82" y2="0" /><line x1="20" y1="0" x2="82" y2="0" />
+              <line x1="-14" y1="-14" x2="-58" y2="-58" /><line x1="14" y1="-14" x2="58" y2="-58" />
+              <line x1="-14" y1="14" x2="-58" y2="58" /><line x1="14" y1="14" x2="58" y2="58" />
+            </g>
+            <g stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" opacity="0.7">
+              <line x1="-8" y1="-26" x2="-24" y2="-68" /><line x1="8" y1="-26" x2="24" y2="-68" />
+              <line x1="-26" y1="-8" x2="-68" y2="-24" /><line x1="26" y1="-8" x2="68" y2="-24" />
+              <line x1="-26" y1="8" x2="-68" y2="24" /><line x1="26" y1="8" x2="68" y2="24" />
+              <line x1="-8" y1="26" x2="-24" y2="68" /><line x1="8" y1="26" x2="24" y2="68" />
+            </g>
+          </svg>
 
           <!-- CARD FOREGROUND CONTENT -->
           <div class="card-content">
