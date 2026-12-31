@@ -55,6 +55,7 @@
    - ❌ Chi tiền hoặc bật quảng cáo trả phí.
    - ❌ Xóa bất kỳ file hay dữ liệu nào.
 7. **Bảo tồn dữ liệu**: Không bao giờ xóa file/dữ liệu; chỉ "đóng băng" (giữ nguyên, ghi vào danh sách theo dõi).
+8. **Bàn giao & Mở file nghiệm thu (Bắt buộc)**: Tất cả các sản phẩm hoàn thành (ảnh, PDF, Word, Excel, HTML...) khi báo cáo cho Boss **bắt buộc kèm đường dẫn rõ ràng tới từng file** và **mở trực tiếp file hoàn thành trên máy (`Start-Process`)** để Boss xem và duyệt ngay.
 
 ---
 
