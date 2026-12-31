@@ -47,3 +47,4 @@
 | `02_quyet_dinh/` | Lưu trữ các Quyết định & mẫu chuẩn `_MAU_QUYET_DINH.md` |
 | `03_noi_quy_quy_dinh/` | Lưu trữ Nội quy, Quy chế & mẫu chuẩn `_MAU_NOI_QUY.md` |
 | `04_bien_ban_ho_so_khac/` | Lưu trữ Biên bản họp, Ghi chú chỉ đạo & tài liệu hỗ trợ khác |
+| `05_thuong_le_tet/` | Lưu trữ file chuẩn [Thuong_Le_Tet_Thien_Son_Epoxy.xlsx](file:///d:/AI%20agent%20antigravity%20GG/AI%20AGENTIC/du_lieu/04_tro_ly_noi_bo/05_thuong_le_tet/Thuong_Le_Tet_Thien_Son_Epoxy.xlsx) theo dõi & áp dụng thưởng Lễ/Tết qua các năm |
